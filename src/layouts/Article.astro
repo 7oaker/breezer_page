@@ -7,6 +7,7 @@ import Base from './Base.astro';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
 import StoreButtons from '../components/StoreButtons.astro';
+import StoreBar from '../components/StoreBar.astro';
 import PhoneShot from '../components/PhoneShot.astro';
 import PhoneFrame from '../components/PhoneFrame.astro';
 import type { ImageMetadata } from 'astro';
@@ -73,10 +74,23 @@ const iso = (d: Date) => d.toISOString().slice(0, 10);
 const de = lang === 'de';
 
 const copy = {
-  en: { faqHeading: 'Frequently asked questions', ctaHeading: 'Try Breezer for free', ctaBody: 'Download Breezer and start tracking in under a minute.', updated: 'Updated', published: 'Published', writtenBy: 'Written by', backToIndex: 'All articles', backToHome: 'Back to the app' },
-  de: { faqHeading: 'Häufige Fragen', ctaHeading: 'Breezer kostenlos testen', ctaBody: 'Lade Breezer und starte in unter einer Minute.', updated: 'Aktualisiert', published: 'Veröffentlicht', writtenBy: 'Geschrieben von', backToIndex: 'Alle Artikel', backToHome: 'Zurück zur App' },
-  sv: { faqHeading: 'Vanliga frågor', ctaHeading: 'Testa Breezer gratis', ctaBody: 'Ladda ned Breezer och kom igång på under en minut.', updated: 'Uppdaterad', published: 'Publicerad', writtenBy: 'Skriven av', backToIndex: 'Alla artiklar', backToHome: 'Tillbaka till appen' },
+  en: { faqHeading: 'Frequently asked questions', ctaHeading: 'Try Breezer for free', ctaBody: 'Download Breezer and start tracking in under a minute.', inlineHeading: 'Breezer counts for you', inlineBody: 'Log every pouch with one tap, set a daily limit, or quit with the guided Quit Mode. Free on iOS and Android.', inlineLabel: 'The Breezer app', updated: 'Updated', published: 'Published', writtenBy: 'Written by', backToIndex: 'All articles', backToHome: 'Back to the app' },
+  de: { faqHeading: 'Häufige Fragen', ctaHeading: 'Breezer kostenlos testen', ctaBody: 'Lade Breezer und starte in unter einer Minute.', inlineHeading: 'Breezer zählt mit', inlineBody: 'Logge jeden Beutel mit einem Tipp, setz dir ein Tageslimit oder hör mit dem geführten Quit-Modus auf. Kostenlos für iOS und Android.', inlineLabel: 'Die Breezer-App', updated: 'Aktualisiert', published: 'Veröffentlicht', writtenBy: 'Geschrieben von', backToIndex: 'Alle Artikel', backToHome: 'Zurück zur App' },
+  sv: { faqHeading: 'Vanliga frågor', ctaHeading: 'Testa Breezer gratis', ctaBody: 'Ladda ned Breezer och kom igång på under en minut.', inlineHeading: 'Breezer räknar åt dig', inlineBody: 'Logga varje prilla med ett tryck, sätt en daglig gräns eller sluta med ett guidat Quit-läge. Gratis på iOS och Android.', inlineLabel: 'Breezer-appen', updated: 'Uppdaterad', published: 'Publicerad', writtenBy: 'Skriven av', backToIndex: 'Alla artiklar', backToHome: 'Tillbaka till appen' },
 }[lang];
+
+/**
+ * The body is rendered to a string so a store box can go in after the first
+ * answer section, right before the second H2. The only other store buttons were
+ * at the very end, below the author box, and in November 2026 that produced 6
+ * store clicks from 167 content sessions. The cut point is structural rather
+ * than a marker in each Markdown file, so every guide and post gets it, and a
+ * new one cannot forget it. Bodies with fewer than two H2s keep only the end box.
+ */
+const body = await Astro.slots.render('default');
+const secondH2 = [...body.matchAll(/<h2[\s>]/g)][1]?.index ?? -1;
+const bodyBefore = secondH2 > 0 ? body.slice(0, secondH2) : body;
+const bodyAfter = secondH2 > 0 ? body.slice(secondH2) : '';
 
 // Back to the blog where one exists in this language, back to the homepage
 // where it does not. Sending a Swedish reader to the English blog would be
@@ -262,8 +276,29 @@ const fmt = (d: Date) =>
           />
         )}
         <div class="prose-breezer text-base leading-relaxed text-body">
-          <slot />
+          <Fragment set:html={bodyBefore} />
         </div>
+        {bodyAfter && (
+          <>
+            {/*
+              flow-root makes the box its own block formatting context, so on
+              desktop it sits beside the floated screenshot instead of running
+              its background underneath it.
+            */}
+            <aside
+              data-inline-cta
+              aria-label={copy.inlineLabel}
+              class="mt-8 flow-root rounded-lg bg-[#F8FAFB] p-6 dark:bg-[#15182B]"
+            >
+              <p class="mb-2 text-lg font-semibold text-black dark:text-white">{copy.inlineHeading}</p>
+              <p class="mb-5 text-base leading-relaxed text-body">{copy.inlineBody}</p>
+              <StoreButtons lang={lang} placement="article_inline" />
+            </aside>
+            <div class="prose-breezer text-base leading-relaxed text-body">
+              <Fragment set:html={bodyAfter} />
+            </div>
+          </>
+        )}
       </div>
 
       {gallery.length > 0 && (
@@ -335,10 +370,10 @@ const fmt = (d: Date) =>
         </aside>
       )}
 
-      <div class="wow fadeInUp mt-12 rounded-lg bg-[#F8FAFB] p-8 dark:bg-[#15182B]">
+      <div data-end-cta class="wow fadeInUp mt-12 rounded-lg bg-[#F8FAFB] p-8 dark:bg-[#15182B]">
         <h2 class="mb-4 text-2xl font-bold text-black dark:text-white">{copy.ctaHeading}</h2>
         <p class="mb-6 text-base text-body">{copy.ctaBody}</p>
-        <StoreButtons lang={lang} />
+        <StoreButtons lang={lang} placement="article_end" />
       </div>
 
       <p class="mt-10 text-sm">
@@ -362,5 +397,6 @@ const fmt = (d: Date) =>
       </p>
     </article>
   </main>
+  <StoreBar lang={lang} />
   <Footer lang={lang} />
 </Base>

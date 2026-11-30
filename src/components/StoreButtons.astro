@@ -1,11 +1,17 @@
 ---
 import type { Lang } from '../i18n/routes';
+import { APP_STORE_URL, PLAY_STORE_URL } from '../data/stores';
 
 interface Props {
   lang: Lang;
   class?: string;
+  /**
+   * Where on the page this pair sits. Sent as `placement` on store_clicked, so the
+   * inline, sticky and end positions on an article can be compared.
+   */
+  placement?: string;
 }
-const { lang, class: className = '' } = Astro.props;
+const { lang, class: className = '', placement } = Astro.props;
 
 const copy = {
   en: {
@@ -30,11 +36,11 @@ const copy = {
 
 const t = copy[lang];
 
-const PLAY_URL = 'https://play.google.com/store/apps/details?id=com.breezerapp.breezer';
-const APPLE_URL = 'https://apps.apple.com/at/app/breezer/id6737725511';
+const PLAY_URL = PLAY_STORE_URL;
+const APPLE_URL = APP_STORE_URL;
 ---
 
-<div class:list={['flex flex-wrap items-center gap-4', className]}>
+<div class:list={['flex flex-wrap items-center gap-4', className]} data-cta={placement}>
   <div class="inline-block">
     <a
       href={PLAY_URL}

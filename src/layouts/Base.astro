@@ -1,6 +1,7 @@
 ---
 import Seo, { type Props as SeoProps } from '../components/Seo.astro';
 import { DEFAULT_LOCALE, locales, localeCodes } from '../i18n/locales';
+import { APP_STORE_ID } from '../data/stores';
 // Self-hosted Inter. Google's font CDN is a live GDPR exposure for an Austrian
 // operator (German/Austrian rulings treat the IP transfer as a violation), and
 // it also cost a render-blocking round trip to a third-party origin.
@@ -97,6 +98,15 @@ const themeInit = `(function () {
         it inside the safe area; style.css pads the content back out. */}
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <Seo {...seo} />
+    {/*
+      Safari's Smart App Banner: a native Get/Open strip above the page on iOS.
+      Its taps never reach store_clicked, because Safari handles them outside the
+      page. Whatever Apple attributes to it shows up in App Store Connect, not in
+      PostHog. Not on /invite, which does not use this layout: that page has its
+      own clipboard and redirect flow, and a second way to the store there would
+      skip the referral hand-off.
+    */}
+    <meta name="apple-itunes-app" content={`app-id=${APP_STORE_ID}`} />
     {/* Language first: if it redirects, the theme work belongs to the new page. */}
     <script is:inline set:html={langInit} />
     <script is:inline set:html={themeInit} />

@@ -1,0 +1,114 @@
+---
+/**
+ * A store bar pinned to the bottom of article pages on phones.
+ *
+ * Content pages had 167 sessions in November 2026 and 6 store clicks. The only
+ * buttons sat below the author box at the end of a page of 2,000 words or more,
+ * and two thirds of those readers were on phones, where almost nobody scrolls
+ * that far.
+ *
+ * It appears once the reader has scrolled past the inline store box, so the first
+ * screen stays the article, and leaves when the end box comes into view, so two
+ * sets of buttons are never on screen together. It shows one button for the
+ * visitor's platform rather than both: two badges and a name do not fit a 375px
+ * screen without shrinking all three. On anything that is neither iOS nor Android
+ * it does not show at all.
+ *
+ * Off by default in CSS, so without JavaScript it never appears and the end box
+ * still does the job. Closing it lasts for the page only, deliberately: the site
+ * keeps theme and language in storage and nothing else, and a dismissal is not
+ * worth a third key.
+ */
+import type { Lang } from '../i18n/routes';
+import { APP_STORE_URL, PLAY_STORE_URL } from '../data/stores';
+
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+
+const copy = {
+  en: { sub: 'Count, cut down, quit. Free.', cta: 'Get the app', close: 'Close' },
+  de: { sub: 'Zählen, reduzieren, aufhören. Kostenlos.', cta: 'App laden', close: 'Schließen' },
+  sv: { sub: 'Räkna, minska, sluta. Gratis.', cta: 'Hämta appen', close: 'Stäng' },
+}[lang];
+
+const button =
+  'shrink-0 rounded-md bg-primary px-4 py-2 text-sm font-medium text-white hover:bg-opacity-90';
+---
+
+<div data-store-bar data-cta="article_sticky" class="store-bar fixed inset-x-0 bottom-0 z-[998] md:hidden">
+  <div
+    class="flex items-center gap-3 border-t border-stroke bg-white/95 px-4 pt-3 pb-[calc(0.75rem+env(safe-area-inset-bottom,0px))] shadow-[0_-4px_16px_rgba(0,0,0,0.06)] backdrop-blur dark:border-stroke-dark dark:bg-[#15182B]/95"
+  >
+    <img
+      src="/images/icon-192.png"
+      width="40"
+      height="40"
+      alt=""
+      aria-hidden="true"
+      decoding="async"
+      class="h-10 w-10 shrink-0 rounded-[10px]"
+    />
+    <div class="min-w-0 flex-1">
+      <p class="text-sm font-semibold leading-tight text-black dark:text-white">Breezer</p>
+      <p class="truncate text-xs leading-tight text-body">{copy.sub}</p>
+    </div>
+    <a href={APP_STORE_URL} data-os="ios" rel="noopener" class={button}>{copy.cta}</a>
+    <a href={PLAY_STORE_URL} data-os="android" rel="noopener" class={button}>{copy.cta}</a>
+    <button
+      type="button"
+      data-store-bar-close
+      aria-label={copy.close}
+      class="-mr-2 flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-body hover:text-black dark:hover:text-white"
+    >
+      <svg
+        width="18"
+        height="18"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+        stroke-linecap="round"
+        aria-hidden="true"
+      >
+        <path d="M18 6 6 18M6 6l12 12" />
+      </svg>
+    </button>
+  </div>
+</div>
+
+<style>
+  /*
+    visibility rather than display, so the slide can run, and delayed on the way
+    out so the bar is still visible while it leaves. While hidden it is also out
+    of the tab order and the accessibility tree.
+  */
+  .store-bar {
+    visibility: hidden;
+    transform: translateY(100%);
+    transition:
+      transform 240ms cubic-bezier(0.22, 1, 0.36, 1),
+      visibility 0s linear 240ms;
+  }
+
+  .store-bar.is-visible {
+    visibility: visible;
+    transform: translateY(0);
+    transition: transform 240ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .store-bar,
+    .store-bar.is-visible {
+      transition: none;
+    }
+  }
+
+  /* The back-to-top button lives in the same corner. Lift it above the bar. */
+  @media (max-width: 767px) {
+    :global(body.has-store-bar .back-to-top) {
+      bottom: calc(5.75rem + env(safe-area-inset-bottom, 0px));
+    }
+  }
+</style>

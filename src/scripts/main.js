@@ -1172,6 +1172,23 @@ if (document.readyState === 'loading') {
 }
 
 /**
+ * The phone store bar on article pages. Same conditional import: only articles
+ * render it.
+ */
+function breezerInitStoreBar() {
+  if (!document.querySelector('[data-store-bar]')) return;
+  import('./store-bar.js').then(function (m) {
+    m.init();
+  });
+}
+
+if (document.readyState === 'loading') {
+  document.addEventListener('DOMContentLoaded', breezerInitStoreBar);
+} else {
+  breezerInitStoreBar();
+}
+
+/**
  * The referral counter on the Pro page, which is the app's own widget rebuilt in
  * `Pricing.astro`: three segments, three friends, one month of Pro.
  *

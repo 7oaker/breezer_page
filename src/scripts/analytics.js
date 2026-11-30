@@ -119,6 +119,11 @@ function initOutboundLinkTracking() {
       }
       if (!target) return;
 
+      // Where on the page the button sat (hero, article_inline, article_sticky,
+      // article_end, ...), from the nearest data-cta wrapper. Left off when there
+      // is none, rather than sent as a guessed value.
+      const placement = link.closest('[data-cta]')?.getAttribute('data-cta');
+
       track(
         target.event,
         {
@@ -126,6 +131,7 @@ function initOutboundLinkTracking() {
           // Which marketing page earned the click. That is the whole question.
           page: window.location.pathname,
           lang: document.documentElement.lang.startsWith('de') ? 'de' : 'en',
+          ...(placement ? { placement } : {}),
         },
         // This click always navigates away. PostHog does flush queued events with
         // sendBeacon on pagehide, but asking for the beacon directly means the one
