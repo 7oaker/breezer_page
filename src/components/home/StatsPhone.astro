@@ -90,13 +90,24 @@ const SECTIONS = 4;
 const chartMax = (values: number[], limit: number, labelled: boolean) =>
   Math.max(SECTIONS, Math.ceil((Math.max(...values, limit) * (labelled ? 1.2 : 1)) / SECTIONS) * SECTIONS);
 
+/**
+ * On a tablet store image the chart widens with its card, as the app's does (stats.jsx:
+ * `chartScale` with a 350 point base and 40 points of room, utility/layout.js): bar widths
+ * and gaps grow, heights stay. The card's inner width is the column less its margin and
+ * padding (8 + 10 each side).
+ */
+const tablet = bare ? ((Astro.locals as { storeTablet?: { column: number } }).storeTablet ?? null) : null;
+const barScale = tablet ? Math.max(1, (tablet.column - 36 - 40 * (261 / 393)) / (350 * (261 / 393))) : 1;
+
 /** Bar geometry per period, from the app's `barChartUtils.js` at 0.6641. */
-const BAR = {
-  day: { width: 7, gap: 1 },
-  week: { width: 17, gap: 10 },
-  month: { width: 5, gap: 1 },
-  year: { width: 12, gap: 3 },
-};
+const BAR = Object.fromEntries(
+  Object.entries({
+    day: { width: 7, gap: 1 },
+    week: { width: 17, gap: 10 },
+    month: { width: 5, gap: 1 },
+    year: { width: 12, gap: 3 },
+  }).map(([period, bar]) => [period, { width: bar.width * barScale, gap: bar.gap * barScale }]),
+) as Record<'day' | 'week' | 'month' | 'year', { width: number; gap: number }>;
 
 /** The plot area, measured off the screenshot: app `height={130}` at 0.6641. */
 const PLOT_HEIGHT = 86;

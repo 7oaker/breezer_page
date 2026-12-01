@@ -1,0 +1,47 @@
+---
+/**
+ * The home screen's draw tile at full width (react_Breezer components/homecards/
+ * LotteryTile.jsx with `fullWidth`), as the quit home shows it while a draw runs: the real
+ * Breezer shirt behind the app's dark gradient, the heading, the badge, the title and the
+ * clock. For the right pane of a landscape tablet. Its height is the app's tablet height for
+ * the tile, cardHeight(20) of 900 points.
+ */
+import { Image } from 'astro:assets';
+import type { AppText } from '../../i18n/appScreens';
+import merchShirt from '../../assets/images/store/merch/shirt.jpg';
+
+interface Props {
+  t: AppText;
+}
+const { t } = Astro.props;
+---
+
+<div class="relative mx-[6px] mt-[13px] h-[120px] shrink-0 overflow-hidden rounded-[11px] bg-[#1E1E2D] p-[9px]">
+  <Image
+    src={merchShirt}
+    width={1240}
+    height={992}
+    alt=""
+    aria-hidden="true"
+    class="absolute inset-0 h-full w-full object-cover"
+    loading="eager"
+    decoding="sync"
+  />
+  <span
+    class="absolute inset-0"
+    style="background: linear-gradient(180deg, rgba(22,22,34,0.10) 0%, rgba(22,22,34,0.60) 55%, rgba(22,22,34,0.96) 100%)"
+    aria-hidden="true"
+  ></span>
+  <div class="relative flex h-full flex-col justify-between">
+    <div class="flex items-start justify-between">
+      <span class="text-[11px] font-bold leading-none text-white/75">{t.app_drops}</span>
+      <span class="rounded-[5px] bg-[#1FD9FF] px-[4px] py-[1px] text-[6px] font-bold leading-[8px] text-[#161622]"
+        >{t.app_merch_badge}</span
+      >
+    </div>
+    <div>
+      <p class="text-[10px] font-bold leading-[12px] text-white">{t.app_merch_title}</p>
+      <p class="mt-[3px] text-[8px] font-semibold leading-[10px] text-[#1FD9FF]">{t.app_merch_ends}</p>
+    </div>
+  </div>
+</div>

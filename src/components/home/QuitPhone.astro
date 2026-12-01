@@ -30,6 +30,10 @@ import { fill } from '../../i18n/ui';
 import quitBg from '../../assets/images/app/quit-bg.jpg';
 import pouch from '../../assets/images/app/logo-small.png';
 import appIcon from '../../assets/images/app/app-icon-dark.png';
+import HomeGamesCard from './HomeGamesCard.astro';
+import HomeChatCard from './HomeChatCard.astro';
+import HomeLotteryTile from './HomeLotteryTile.astro';
+import { appLocale } from '../../lib/appLocale';
 
 interface Props {
   t: AppText;
@@ -39,8 +43,18 @@ interface Props {
   /** With `bare`: which phone's status bar to draw. */
   os?: 'ios' | 'android';
   scale?: number;
+  /** The page's language, for the cards only a tablet's right pane shows. */
+  lang?: string;
 }
-const { t, class: className = '', bare = false, scale = 1, os = 'ios' } = Astro.props;
+const { t, class: className = '', bare = false, scale = 1, os = 'ios', lang = 'en' } = Astro.props;
+
+/**
+ * A tablet store image (Astro.locals.storeTablet), which is landscape: home in two panes as
+ * QuittingView.jsx draws it there. The counter block on the left, from the top (`heroAlign`
+ * flex-start); on the right the cards that follow it in the app's order, which a phone only
+ * shows after scrolling: the journey, the running draw, the minigames and the quitters' chat.
+ */
+const split = bare && Boolean((Astro.locals as { storeTablet?: unknown }).storeTablet);
 
 /**
  * How long the sample account has been snus free. Anchored relative to page
@@ -177,7 +191,7 @@ const CHIPS = [
 const CONFIG = { quitSeconds: QUIT_SECONDS, habit: HABIT };
 ---
 
-<AppScreen class={className} bare={bare} scale={scale} data-quit-phone data-config={JSON.stringify(CONFIG)}>
+<AppScreen class={className} bare={bare} scale={scale} wide={split} data-quit-phone data-config={JSON.stringify(CONFIG)}>
   <p class="sr-only">{t.app_quit_demo_caption}</p>
 
   {/* Status bar */}
@@ -216,7 +230,7 @@ const CONFIG = { quitSeconds: QUIT_SECONDS, habit: HABIT };
   )}
 
   {/* Top bar. Streak 1, so the flame is still the accent cyan. */}
-  <div class="mt-[19px] flex h-[20px] shrink-0 items-center justify-between px-[12px]">
+  <div class:list={['flex h-[20px] shrink-0 items-center justify-between px-[12px]', split ? 'mt-[8px]' : 'mt-[19px]']}>
     <div class="flex items-center gap-[6px]">
       <span class="text-[16px] font-bold leading-none text-white">1</span>
       <svg width="19" height="19" viewBox="0 0 24 24" fill="#1FD9FF" aria-hidden="true"
@@ -242,6 +256,10 @@ const CONFIG = { quitSeconds: QUIT_SECONDS, habit: HABIT };
       >
     </div>
   </div>
+
+  {/* On a phone both wrappers are `display: contents` and change nothing. */}
+  <div class:list={[split ? 'quit-split' : 'contents']}>
+  <div class:list={[split ? 'quit-split__hero' : 'contents']}>
 
   <p class="mt-[14px] shrink-0 text-center text-[16px] font-bold leading-[20px] text-white">
     {fill(t.app_quit_congrats, { name: bare ? 'Alex' : 'Klaus' })}
@@ -320,7 +338,8 @@ const CONFIG = { quitSeconds: QUIT_SECONDS, habit: HABIT };
   </div>
 
   {/* Health and Achievements */}
-  <div class="mx-[8px] mt-[18px] flex h-[78px] shrink-0 gap-[6px]">
+  {/* The app's tablet height for these tiles: cardHeight(14) of 900 points. */}
+  <div class:list={['mx-[8px] mt-[18px] flex shrink-0 gap-[6px]', split ? 'h-[84px]' : 'h-[78px]']}>
     <div class="flex w-1/2 flex-col rounded-[11px] bg-gradient-to-br from-[#1E1E2D] to-[#232533] p-[8px]">
       {/* Since 1.4.1 like every home card: the grey icon before the title, the
           cyan chevron on the right, no plate (CARD_TITLE_ICON). */}
@@ -403,6 +422,9 @@ const CONFIG = { quitSeconds: QUIT_SECONDS, habit: HABIT };
       {t.app_quit_slip}
     </span>
   </div>
+  </div>
+
+  <div class:list={[split ? 'quit-split__cards' : 'contents']}>
 
   {/*
     Your Journey. It replaces both the share pill and the quitters ranking that
@@ -538,6 +560,16 @@ const CONFIG = { quitSeconds: QUIT_SECONDS, habit: HABIT };
     </div>
   </div>
 
+  {split && (
+    <>
+      <HomeLotteryTile t={t} />
+      <HomeGamesCard lang={lang} />
+      <HomeChatCard lang={lang} title={appLocale(lang)('home.quitting.quittersChat')} />
+    </>
+  )}
+  </div>
+  </div>
+
   {/*
     The milestone push, the same device the press screen uses for a friend's
     pouch. Here it is the app's own, so the sender is Breezer and the icon is
@@ -601,6 +633,33 @@ const CONFIG = { quitSeconds: QUIT_SECONDS, habit: HABIT };
 </AppScreen>
 
 <style>
+  /* Home in two panes on a landscape tablet (HomePanes.jsx): left 40%, at most 520 points
+     (345px here), the counter block from the top; the cards on the right. */
+  .quit-split {
+    display: flex;
+    flex: 1;
+    min-height: 0;
+  }
+
+  .quit-split__hero {
+    display: flex;
+    flex-direction: column;
+    width: 40%;
+    max-width: 345px;
+    padding: 0 8px 16px;
+    box-sizing: border-box;
+  }
+
+  .quit-split__cards {
+    flex: 1;
+    min-width: 0;
+    padding: 3px 8px 21px;
+  }
+
+  .quit-split__cards > :first-child {
+    margin-top: 10px;
+  }
+
   /* Hidden until `quit-phone.js` shows it, so it never flashes on first paint.
      Same treatment as the press screen's banner, because it is the same object
      arriving the same way. */

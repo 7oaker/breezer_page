@@ -61,7 +61,7 @@ import { resolve } from 'node:path';
 import AppScreen from '../../home/AppScreen.astro';
 import StatusBar from '../StatusBar.astro';
 import { appLocale } from '../../../lib/appLocale';
-import { DEVICES } from '../../../data/storeShots';
+import { DEVICES, deviceShares } from '../../../data/storeShots';
 
 interface Props {
   lang: string;
@@ -83,11 +83,13 @@ const ios = os === 'ios';
  * Device.astro (ring + bezel above the screen).
  */
 const device = DEVICES.find((d) => d.id === deviceId) ?? DEVICES.find((d) => d.os === os)!;
-const screenW = 261 * scale;
+const screenW = (device.tablet?.width ?? 261) * scale;
 const stageTop = device.height * (device.layout?.stage ?? (ios ? 0.27 : 0.3));
-const aboveScreen = screenW * (ios ? 0.013 + 0.024 : 0.011 + 0.02);
-const visible = (device.height - stageTop - aboveScreen) / scale;
-const cut = Math.max(0, 566 - visible);
+const shares = deviceShares(os, Boolean(device.tablet));
+const aboveScreen = screenW * (shares.ring + shares.bezel);
+// On a tablet the column starts under the status bar AppScreen draws (18px, StatusBar.astro).
+const visible = (device.height - stageTop - aboveScreen) / scale - (device.tablet ? 18 : 0);
+const cut = Math.max(0, (device.tablet ? device.tablet.height - 18 : 566) - visible);
 /** MessageInput's py-3 (8px) above the image edge; the rest of the bar runs on under it. */
 const barBottom = cut + 8;
 

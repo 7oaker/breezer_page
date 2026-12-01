@@ -29,6 +29,8 @@
 import { Image } from 'astro:assets';
 import AppScreen from './AppScreen.astro';
 import StatusBar from '../store/StatusBar.astro';
+import HomeGamesCard from './HomeGamesCard.astro';
+import HomeChatCard from './HomeChatCard.astro';
 import type { AppText } from '../../i18n/appScreens';
 import type { Lang } from '../../i18n/routes';
 import pressButton from '../../assets/images/app/press-button-big.png';
@@ -52,6 +54,15 @@ interface Props {
   scale?: number;
 }
 const { t, lang, class: className = '', bare = false, scale = 1, os = 'ios' } = Astro.props;
+
+/**
+ * A tablet store image (Astro.locals.storeTablet), which is landscape: home in two panes the
+ * way the app draws it there (react_Breezer components/homecards/HomePanes.jsx). The top bar
+ * across the width, the counter and the button in the left pane (40%, at most 520 points), the
+ * cards on the right. The right pane has room for the cards the phone hides below its edge,
+ * the games card and the chat preview (HomeGamesCard, HomeChatCard).
+ */
+const split = bare && Boolean((Astro.locals as { storeTablet?: unknown }).storeTablet);
 
 /**
  * Seeded state, matching take-snus.png. The script reads these back out of the
@@ -118,7 +129,7 @@ const donutPct = Math.min(100, (SEED.today / SEED.limit) * 100);
 const brands = ['VELO', '77', 'Ace', 'Après', 'An'];
 ---
 
-<AppScreen class={className} bare={bare} scale={scale} data-press-phone data-seed={JSON.stringify(SEED)}>
+<AppScreen class={className} bare={bare} scale={scale} wide={split} data-press-phone data-seed={JSON.stringify(SEED)}>
         <p class="sr-only">{t.app_demo_caption}</p>
 
         {/* Status bar. Static: a live clock here would be a second thing ticking
@@ -160,7 +171,7 @@ const brands = ['VELO', '77', 'Ace', 'Après', 'An'];
         )}
 
         {/* Top bar: streak, then the three chrome icons. */}
-        <div class="mt-[19px] flex h-[20px] shrink-0 items-center justify-between px-[12px]">
+        <div class:list={['flex h-[20px] shrink-0 items-center justify-between px-[12px]', split ? 'mt-[8px]' : 'mt-[19px]']}>
           <div class="flex items-center gap-[6px]">
             <span class="text-[16px] font-bold leading-none text-white">{SEED.streak}</span>
             {/* Flame is #1FD9FF between 1 and 100, which a streak of 64 is. */}
@@ -188,6 +199,10 @@ const brands = ['VELO', '77', 'Ace', 'Après', 'An'];
             >
           </div>
         </div>
+
+        {/* On a phone both wrappers are `display: contents` and change nothing. */}
+        <div class:list={[split ? 'press-split' : 'contents']}>
+        <div class:list={[split ? 'press-split__hero' : 'contents']}>
 
         {/* Time counter. `data-since` is minutes; the script reformats it in the
             page's own language via Intl, so no duration strings are translated. */}
@@ -278,7 +293,9 @@ const brands = ['VELO', '77', 'Ace', 'Après', 'An'];
             ))
           }
         </div>
+        </div>
 
+        <div class:list={[split ? 'press-split__cards' : 'contents']}>
         {/*
           Consum Statistic. In the app "see more" opens the full stats screen,
           so here it goes to the section further down that rebuilds that screen.
@@ -391,7 +408,8 @@ const brands = ['VELO', '77', 'Ace', 'Après', 'An'];
         </a>
 
         {/* Social and Drops, side by side at half width each, as in the app. */}
-        <div class="mx-[6px] mt-[15px] flex h-[89px] shrink-0 gap-[6px]">
+        {/* The app's tablet height for this row: cardHeight(17) of 900 points. */}
+        <div class:list={['mx-[6px] mt-[15px] flex shrink-0 gap-[6px]', split ? 'h-[102px]' : 'h-[89px]']}>
           <div class="w-1/2 rounded-[11px] bg-gradient-to-br from-[#1E1E2D] to-[#232533] p-[9px]">
             <div class="flex items-center justify-between">
               <span class="text-[11px] font-bold leading-none text-white">{t.app_social}</span>
@@ -506,25 +524,36 @@ const brands = ['VELO', '77', 'Ace', 'Après', 'An'];
           )}
         </div>
 
-        {/* Breezer's Chat. Only its header clears the frame's bottom edge, which
-            is exactly how much of it the phone shows — the cut-off card is what
-            says there is more screen below. */}
-        <div class="mx-[6px] mt-[13px] shrink-0 rounded-[11px] bg-gradient-to-br from-[#1E1E2D] to-[#232533] p-[9px]">
-          <div class="flex items-center justify-between">
-            <span class="flex items-center gap-[5px] text-[11px] font-bold leading-none text-white">
-              <svg width="12" height="12" viewBox="0 0 24 24" fill="#1FD9FF" aria-hidden="true"
-                ><path
-                  d="M8 3h9a4 4 0 0 1 4 4v5a4 4 0 0 1-4 4h-1l-4 3v-3H8a4 4 0 0 1-4-4V7a4 4 0 0 1 4-4Z"
-                ></path></svg
-              >
-              {t.app_breezers_chat}
-            </span>
-            <span class="h-[7px] w-[7px] rounded-full bg-[#1FD9FF]"></span>
+        {/* Minigames (GameSection), next in the app's card order. Only the tablet's
+            right pane has room for it; a phone shows it after scrolling. */}
+        {split && <HomeGamesCard lang={lang} />}
+
+        {/* Breezer's Chat. On a phone only its header clears the frame's bottom
+            edge, which is exactly how much of it the phone shows: the cut-off card
+            is what says there is more screen below. The tablet's right pane shows
+            it whole, with the two latest messages as ChatSection previews them. */}
+        {split ? (
+          <HomeChatCard lang={lang} title={t.app_breezers_chat} />
+        ) : (
+          <div class="mx-[6px] mt-[13px] shrink-0 rounded-[11px] bg-gradient-to-br from-[#1E1E2D] to-[#232533] p-[9px]">
+            <div class="flex items-center justify-between">
+              <span class="flex items-center gap-[5px] text-[11px] font-bold leading-none text-white">
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="#9ca3af" aria-hidden="true"
+                  ><path
+                    d="M8 3h9a4 4 0 0 1 4 4v5a4 4 0 0 1-4 4h-1l-4 3v-3H8a4 4 0 0 1-4-4V7a4 4 0 0 1 4-4Z"
+                  ></path></svg
+                >
+                {t.app_breezers_chat}
+              </span>
+              <span class="h-[7px] w-[7px] rounded-full bg-[#1FD9FF]"></span>
+            </div>
+            <div class="mt-[9px] flex items-center gap-[6px]">
+              <span class="h-[15px] w-[15px] rounded-full bg-[#1FD9FF]/20 ring-1 ring-[#1FD9FF]/30"></span>
+              <span class="h-[5px] w-[95px] rounded-full bg-white/10"></span>
+            </div>
           </div>
-          <div class="mt-[9px] flex items-center gap-[6px]">
-            <span class="h-[15px] w-[15px] rounded-full bg-[#1FD9FF]/20 ring-1 ring-[#1FD9FF]/30"></span>
-            <span class="h-[5px] w-[95px] rounded-full bg-white/10"></span>
-          </div>
+        )}
+        </div>
         </div>
 
         {/* The friend's push. Inside the screen so it scales with it and clips at
@@ -621,6 +650,34 @@ const brands = ['VELO', '77', 'Ace', 'Après', 'An'];
 </AppScreen>
 
 <style>
+  /* Home in two panes on a landscape tablet (HomePanes.jsx): left 40%, at most 520 points
+     (345px here), the hero centred in it; the cards on the right from the top. */
+  .press-split {
+    display: flex;
+    flex: 1;
+    min-height: 0;
+  }
+
+  .press-split__hero {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    width: 40%;
+    max-width: 345px;
+    padding: 0 13px 16px;
+    box-sizing: border-box;
+  }
+
+  .press-split__cards {
+    flex: 1;
+    min-width: 0;
+    padding: 3px 8px 21px;
+  }
+
+  .press-split__cards > :first-child {
+    margin-top: 3px;
+  }
+
   .press-phone__button {
     transition: opacity 120ms ease;
   }

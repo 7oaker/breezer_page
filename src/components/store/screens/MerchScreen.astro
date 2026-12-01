@@ -34,6 +34,16 @@ interface Props {
 const { lang, os, scale } = Astro.props;
 const tr = appLocale(lang);
 
+/*
+ * The photo is the column's width and four fifths of it high, capped on a tablet at 45% of
+ * the screen's height (app/lottery/[id].jsx), or on a landscape iPad it would fill the screen
+ * and push the title and the button below the edge. On a tablet the column starts under the
+ * status bar AppScreen draws, so the back button sits at its m-3 rather than under the island.
+ */
+const tablet = (Astro.locals as { storeTablet?: { height: number; column: number } }).storeTablet ?? null;
+const photoH = tablet ? Math.min(tablet.column * 0.8, tablet.height * 0.45) : 208.8;
+const vars = `--ms-photo-h:${photoH.toFixed(1)}px;--ms-body-top:${(photoH - 26.6).toFixed(1)}px;--ms-back-top:${tablet ? 8 : 47}px`;
+
 /* The round: two weeks long, 5 days 3 hours to go, so the run segment is about 63% done. */
 const ROUND = { title: 'Breezer Shirt', entries: 128, days: 5, hours: 3, elapsed: 0.63 };
 
@@ -52,7 +62,7 @@ const CHEVRON =
 ---
 
 <AppScreen bare scale={scale}>
-  <div class="ms" aria-hidden="true">
+  <div class="ms" style={vars} aria-hidden="true">
     <div class="ms-photo">
       <Image src={shirt} alt="" width={1240} height={992} loading="eager" />
       <span class="ms-shade-top"></span>
@@ -107,13 +117,13 @@ const CHEVRON =
     color: #fff;
   }
 
-  /* SCREEN_WIDTH x SCREEN_WIDTH * 0.8, cover. */
+  /* SCREEN_WIDTH x SCREEN_WIDTH * 0.8, cover (capped on a tablet, see above). */
   .ms-photo {
     position: absolute;
     top: 0;
     left: 0;
-    width: 261px;
-    height: 208.8px;
+    width: 100%;
+    height: var(--ms-photo-h);
   }
 
   .ms-photo img {
@@ -149,7 +159,7 @@ const CHEVRON =
   /* SafeAreaView top (59pt), then m-3, p-2 around a 24pt chevron, bg-black-100/70. */
   .ms-back {
     position: absolute;
-    top: 47px;
+    top: var(--ms-back-top);
     left: 8px;
     z-index: 3;
     display: flex;
@@ -166,7 +176,7 @@ const CHEVRON =
   /* px-5, -mt-10 into the photo. */
   .ms-body {
     position: absolute;
-    top: 182.2px;
+    top: var(--ms-body-top);
     left: 13.3px;
     right: 13.3px;
   }

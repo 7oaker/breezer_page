@@ -1,0 +1,68 @@
+---
+/**
+ * The home screen's chat card with its preview (react_Breezer components/homecards/
+ * ChatSection.jsx and components/chat/PreviewMessage.jsx), for the right pane of a landscape
+ * tablet: the two latest messages, each cut after 24 characters the way PreviewMessage cuts
+ * them, and "see more messages". The messages are the store images' own invented thread
+ * (src/data/storeChat.ts), so this card and the chat image tell the same story.
+ */
+import { appLocale } from '../../lib/appLocale';
+import { CHAT_PEOPLE, CHAT_THREAD } from '../../data/storeChat';
+
+interface Props {
+  lang: string;
+  /** The card's heading: "Breezers Chat" on the tracking home, the quitters' room on the quit home. */
+  title: string;
+}
+const { lang, title } = Astro.props;
+const tr = appLocale(lang);
+const words = CHAT_THREAD[lang] ?? CHAT_THREAD.en;
+/** moment's `fromNow(true)` for minutes is the plain unit, which Intl writes in every language. */
+const ago = (n: number) => new Intl.NumberFormat(lang, { style: 'unit', unit: 'minute', unitDisplay: 'long' }).format(n);
+/** A full stop left before the ellipsis is dropped, which PreviewMessage does not do: ".…" reads as a typo. */
+const snippet = (text: string) => (text.length > 25 ? `${text.slice(0, 24).replace(/[\s.,!?]+$/u, '')}…` : text);
+const preview = [
+  { ...CHAT_PEOPLE.marek, text: words.marek, minutes: 14 },
+  { ...CHAT_PEOPLE.sofia, text: words.sofia, minutes: 9 },
+];
+---
+
+<div class="mx-[6px] mt-[13px] shrink-0 rounded-[11px] bg-gradient-to-br from-[#1E1E2D] to-[#232533] p-[9px]">
+  <div class="flex items-center justify-between">
+    <span class="flex min-w-0 items-center gap-[5px] text-[11px] font-bold leading-none text-white">
+      <svg width="12" height="12" viewBox="0 0 24 24" fill="#9ca3af" aria-hidden="true"
+        ><path d="M8 3h9a4 4 0 0 1 4 4v5a4 4 0 0 1-4 4h-1l-4 3v-3H8a4 4 0 0 1-4-4V7a4 4 0 0 1 4-4Z"></path></svg
+      >
+      <span class="truncate">{title}</span>
+    </span>
+    <svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="#1FD9FF" stroke-width="3" aria-hidden="true"
+      ><path d="m9 5 7 7-7 7" stroke-linecap="round" stroke-linejoin="round"></path></svg
+    >
+  </div>
+  <div class="mt-[7px]">
+    {
+      preview.map((m) => (
+        <div class="mb-[4px] flex items-center">
+          <span
+            class="mr-[5px] flex h-[16px] w-[16px] shrink-0 items-center justify-center rounded-full text-[7px] font-semibold text-white"
+            style={`background:${m.color}`}
+            aria-hidden="true"
+          >
+            {m.name.charAt(0)}
+          </span>
+          <span class="min-w-0 flex-1 truncate text-[8px] font-medium leading-[11px] text-white">
+            {m.name}
+            <span class="font-normal text-[#9ca3af]">
+              {'  '}
+              {snippet(m.text)}
+            </span>
+          </span>
+          <span class="ml-[5px] shrink-0 text-[7px] leading-none text-[#4b5563]">{ago(m.minutes)}</span>
+        </div>
+      ))
+    }
+  </div>
+  <p class="mt-[5px] border-t border-[#374151]/30 pt-[4px] text-center text-[8px] font-medium leading-[10px] text-[#1FD9FF]">
+    {tr('chat.seeMoreMessages')}
+  </p>
+</div>

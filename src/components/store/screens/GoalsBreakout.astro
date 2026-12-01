@@ -26,12 +26,19 @@ interface Props {
   screenH: number;
   stageTop: number;
   canvasW: number;
+  /** Where the screen starts, from the route (Device.astro's ring and bezel, a tablet's too). */
+  screenTop?: number;
 }
 const { os, screenW, stageTop } = Astro.props;
 
 const scale = screenW / 261;
-const screenTop = stageTop + screenW * (os === 'ios' ? 0.037 : 0.031);
-const CENTER = 398;
+const screenTop = Astro.props.screenTop ?? stageTop + screenW * (os === 'ios' ? 0.037 : 0.031);
+/*
+ * On a landscape tablet (Astro.locals.storeTablet) the screen is lower than a phone's and the
+ * image cuts it sooner: two thirds down it lands on the third and fourth rows of the grid.
+ */
+const tablet = (Astro.locals as { storeTablet?: { height: number } }).storeTablet ?? null;
+const CENTER = tablet ? tablet.height * 0.66 : 398;
 /** How much bigger than the tile in the screen. */
 const LIFT = 2;
 const top = screenTop + CENTER * scale;

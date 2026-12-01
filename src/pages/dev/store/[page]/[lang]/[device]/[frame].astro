@@ -44,6 +44,7 @@ import {
   urlLang,
   fromUrlLang,
   brandGradient,
+  deviceShares,
   type FrameId,
   type Lang,
   type PageId,
@@ -100,16 +101,33 @@ const os = device.os;
 const ios = os === 'ios';
 
 /*
+ * A tablet's screen and column, for AppScreen (which lays every screen out in it), StatusBar
+ * and FramePhone. Set before anything renders, so every component of this request sees it.
+ */
+const tablet = device.tablet ?? null;
+if (tablet) (Astro.locals as { storeTablet?: unknown }).storeTablet = { ...tablet, os };
+
+/*
  * Everything relative to the image width, so both formats come out of one rule.
- * The screen is the app's 261px layout scaled up; the device grows around it.
+ * The screen is the app's layout (261px on a phone, the tablet's own width on a tablet)
+ * scaled up; the device grows around it.
  */
 const layout = device.layout;
 const screenW = W * (layout?.screen ?? (ios ? 0.78 : 0.66));
-const scale = screenW / 261;
-const screenH = 566 * scale;
+const scale = screenW / (tablet?.width ?? 261);
+const screenH = (tablet?.height ?? 566) * scale;
+/*
+ * The phone screen's width at this scale. What is drawn at the app's own size (the hand, the
+ * enlarged widgets, a breakout) is sized by it, so on a tablet it stays as big as the app's
+ * type next to it instead of growing with the wider screen. On a phone it is screenW.
+ */
+const unitW = 261 * scale;
 const stageTop = H * (layout?.stage ?? (ios ? 0.27 : 0.3));
+/** Where the screen itself starts: the device's ring and bezel below its top (Device.astro). */
+const shares = deviceShares(os, Boolean(tablet));
+const screenTop = stageTop + screenW * (shares.ring + shares.bezel);
 const titleSize = W * (layout?.title ?? (ios ? 0.098 : 0.088));
-const handW = screenW * 0.5;
+const handW = unitW * 0.5;
 
 /*
  * The widgets image: the lock screen in the phone, and the home-screen widgets
@@ -119,7 +137,7 @@ const handW = screenW * 0.5;
 const widgetPaths: ('track' | 'quit')[] = page === 'default' ? ['track', 'quit'] : [page];
 // Android shows its own widget (AndroidWidget, redesigned in 1.4.1) in its wide
 // 4x2 layouts, stacked; iOS the small square iOS widgets side by side.
-const widgetSize = ios ? screenW * (widgetPaths.length === 2 ? 0.43 : 0.52) : screenW * 0.84;
+const widgetSize = ios ? unitW * (widgetPaths.length === 2 ? 0.43 : 0.52) : unitW * 0.84;
 const widgetsTop = stageTop + screenH * (ios || widgetPaths.length === 1 ? 0.47 : 0.4);
 ---
 
@@ -145,7 +163,7 @@ const widgetsTop = stageTop + screenH * (ios || widgetPaths.length === 1 ? 0.47 
           {frame === 'widgets' && (
             <div
               class="widgets"
-              style={`top:${widgetsTop.toFixed(1)}px;gap:${(screenW * (ios ? 0.05 : 0.035)).toFixed(1)}px;flex-direction:${ios ? 'row' : 'column'}`}
+              style={`top:${widgetsTop.toFixed(1)}px;gap:${(unitW * (ios ? 0.05 : 0.035)).toFixed(1)}px;flex-direction:${ios ? 'row' : 'column'}`}
             >
               {widgetPaths.map((variant) =>
                 ios ? <HomeWidget variant={variant} t={t} size={widgetSize} /> : <AndroidWidget variant={variant} t={t} size={widgetSize} />,
@@ -153,7 +171,9 @@ const widgetsTop = stageTop + screenH * (ios || widgetPaths.length === 1 ? 0.47 
             </div>
           )}
 
-          {Breakout && <Breakout lang={lang} page={page} os={os} screenW={screenW} screenH={screenH} stageTop={stageTop} canvasW={W} />}
+          {Breakout && (
+            <Breakout lang={lang} page={page} os={os} screenW={unitW} screenH={screenH} stageTop={stageTop} canvasW={W} screenTop={screenTop} />
+          )}
 
           {frame === 'press' && (
             <div class="hand" data-store-hand style={`width:${handW.toFixed(1)}px`} aria-hidden="true">

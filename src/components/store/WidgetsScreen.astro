@@ -25,6 +25,9 @@ interface Props {
   scale: number;
 }
 const { t, lang, show, scale } = Astro.props;
+// An iPad's lock screen (Astro.locals.storeTablet): the whole screen, a slimmer status bar,
+// the widgets centred under the clock, and no torch or camera at the bottom.
+const tablet = Boolean((Astro.locals as { storeTablet?: unknown }).storeTablet);
 
 // A fixed Wednesday, so the date line does not change with the day the images
 // are rendered on.
@@ -32,8 +35,8 @@ const date = new Intl.DateTimeFormat(lang, { weekday: 'long', day: 'numeric', mo
 const saved = `60.8 € ${t.app_widget_saved.toLocaleLowerCase(lang)}`;
 ---
 
-<AppScreen bare scale={scale}>
-  <div class="ls" aria-hidden="true">
+<AppScreen bare scale={scale} full>
+  <div class:list={['ls', tablet && 'ls--tablet']} aria-hidden="true">
     <div class="ls-wall"></div>
 
     <div class="ls-status">
@@ -262,6 +265,29 @@ const saved = `60.8 € ${t.app_widget_saved.toLocaleLowerCase(lang)}`;
     display: flex;
     align-items: center;
     justify-content: center;
+  }
+
+  .ls--tablet .ls-status {
+    height: 18px;
+    padding-top: 5px;
+  }
+
+  .ls--tablet .ls-date {
+    margin-top: 40px;
+    font-size: 12px;
+  }
+
+  .ls--tablet .ls-time {
+    font-size: 96px;
+  }
+
+  .ls--tablet .ls-widgets--single {
+    justify-content: center;
+    padding-left: 16px;
+  }
+
+  .ls--tablet .ls-bottom {
+    display: none;
   }
 
   .ls-home {

@@ -26,7 +26,9 @@ interface Props {
   deviceId?: string;
 }
 const { frame, page, lang, os, screenWidth, deviceId } = Astro.props;
-const scale = screenWidth / 261;
+// On a tablet the screen is the tablet's, wider than the phone's 261 (AppScreen lays it out).
+const tablet = (Astro.locals as { storeTablet?: { width: number } }).storeTablet ?? null;
+const scale = screenWidth / (tablet?.width ?? 261);
 const t = appText(lang);
 
 type Comp = (props: Record<string, unknown>) => unknown;
@@ -40,10 +42,10 @@ const screens = Object.fromEntries(
 const Screen = screens[frame];
 ---
 
-<Device os={os} screenWidth={screenWidth}>
+<Device os={os} screenWidth={screenWidth} tablet={Boolean(tablet)}>
   {frame === 'press' && <PressPhone t={t} lang={lang as never} bare scale={scale} os={os} />}
   {frame === 'stats' && <StatsPhone t={t} lang={lang as never} bare scale={scale} os={os} />}
-  {frame === 'quit' && <QuitPhone t={t} bare scale={scale} os={os} />}
+  {frame === 'quit' && <QuitPhone t={t} lang={lang} bare scale={scale} os={os} />}
   {frame === 'widgets' && <WidgetsScreen t={t} lang={lang} show={page === 'default' ? 'both' : page} scale={scale} />}
   {Screen && <Screen lang={lang} page={page} os={os} scale={scale} deviceId={deviceId} />}
 </Device>

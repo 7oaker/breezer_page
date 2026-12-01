@@ -116,7 +116,7 @@ export function labelOf(page: PageId, frame: FrameId): Exclude<Path, 'both'> | n
   return path === 'both' ? null : path;
 }
 
-export type DeviceId = 'iphone' | 'android' | 'tablet';
+export type DeviceId = 'iphone' | 'ipad' | 'android' | 'tablet';
 
 export interface Device {
   id: DeviceId;
@@ -133,21 +133,54 @@ export interface Device {
    * a tall phone. Left out, the phone rules of the frame route apply.
    */
   layout?: { screen: number; stage: number; title: number };
+  /**
+   * A tablet, drawn the way the app lays itself out on one since 1.4.1 (react_Breezer
+   * utility/layout.js): the tablet's own screen in AppScreen's space, a status bar across it,
+   * and every screen in a centred column of the app's content width (840 points). Text keeps
+   * the size it has on a phone; the cards get wider. Set on the request by the frame route
+   * (`Astro.locals.storeTablet`), so no screen has to know about tablets.
+   */
+  tablet?: { width: number; height: number; column: number };
 }
+
+/** Points (or dp) in AppScreen's space, where the app's 393-point phone is 261px wide. */
+const pt = (n: number): number => Math.round((n * 261) / 393);
 
 export const DEVICES: Device[] = [
   // App Store: the 6.9" set is the one required size, Apple scales it down for the rest.
   { id: 'iphone', store: 'apple', folder: 'iphone-6.9', os: 'ios', width: 440, height: 956, scale: 3 },
+  // App Store iPad, required since 1.4.1 runs on iPad: the 13" set, which Apple scales down
+  // for the smaller iPads, at 2732 x 2048 (the slot also takes 2752 x 2064, but fastlane
+  // sorts a screenshot into its slot by size, and this one it has known for years).
+  // Landscape, because that is where the app shows its tablet layout (home in two panes,
+  // every other screen in its 840 column), and because upright the phone-high content left
+  // the lower half of every screen empty. The device is an 11" iPad (1194 x 834 points): its
+  // height is a phone screen's, so the content fills it.
+  {
+    id: 'ipad', store: 'apple', folder: 'ipad-13', os: 'ios', width: 1366, height: 1024, scale: 2,
+    layout: { screen: 0.86, stage: 0.235, title: 0.043 },
+    tablet: { width: pt(1194), height: pt(834), column: pt(840) },
+  },
   // Play: 9:16 at 1080 x 1920.
   { id: 'android', store: 'google', folder: 'phone', os: 'android', width: 360, height: 640, scale: 3 },
-  // Play tablets, 7" and 10" alike: 3:4 at 2064 x 2752, the size the old tablet set used.
-  // The app has no tablet layout, so the image shows the phone, smaller on the wider
-  // canvas; at the phone's own share of the width it would be cut off below the middle.
+  // Play tablets, 7" and 10" alike: 2732 x 2048, the iPad's format. A Pixel Tablet in
+  // landscape (1280 x 800 dp), for the same reason as the iPad.
   {
-    id: 'tablet', store: 'google', folder: 'tablet', os: 'android', width: 1032, height: 1376, scale: 2,
-    layout: { screen: 0.56, stage: 0.24, title: 0.07 },
+    id: 'tablet', store: 'google', folder: 'tablet', os: 'android', width: 1366, height: 1024, scale: 2,
+    layout: { screen: 0.86, stage: 0.235, title: 0.043 },
+    tablet: { width: pt(1280), height: pt(800), column: pt(840) },
   },
 ];
+
+/**
+ * The device around the screen as shares of the screen's width: the metal ring, the black
+ * bezel and the screen's corner radius. Drawn by components/store/Device.astro; ChatScreen
+ * needs them to work out how much of its screen an image shows.
+ */
+export function deviceShares(os: 'ios' | 'android', tablet: boolean): { ring: number; bezel: number; radius: number } {
+  if (tablet) return { ring: 0.006, bezel: 0.032, radius: 0.03 };
+  return os === 'ios' ? { ring: 0.013, bezel: 0.024, radius: 0.128 } : { ring: 0.011, bezel: 0.02, radius: 0.085 };
+}
 
 interface Copy {
   /** The two path labels, the app's own words from `onboarding.track` and `onboarding.quit`. */

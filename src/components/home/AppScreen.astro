@@ -17,6 +17,7 @@
  * differently at every viewport, which is how the stat rows overflowed before.
  */
 import PhoneFrame from '../PhoneFrame.astro';
+import StatusBar from '../store/StatusBar.astro';
 
 // Poppins is the app's face, and only these screens use it. Imported here
 // rather than in Base.astro so Astro keeps the faces off every page that does
@@ -38,22 +39,56 @@ interface Props {
   bare?: boolean;
   /** With `bare`: how many px one screen px becomes. */
   scale?: number;
+  /**
+   * On a tablet: the whole screen instead of the app's column, and no status bar from here.
+   * For the lock screen, which is the system's, not the app's, and draws its own.
+   */
+  full?: boolean;
+  /**
+   * On a tablet: the app's status bar, then the whole width instead of the column. Home
+   * takes the full width in the app (it splits into two panes in landscape).
+   */
+  wide?: boolean;
   /** Anything else — each screen puts its own `data-*` hook on this element. */
   [key: string]: unknown;
 }
-const { class: className = '', bare = false, scale = 1, ...rest } = Astro.props;
+const { class: className = '', bare = false, scale = 1, full = false, wide = false, ...rest } = Astro.props;
+
+/**
+ * A tablet store image (`Astro.locals.storeTablet`, set by the frame route): the screen is a
+ * tablet's, in the same 0.6641 space, and the app sits in it the way the app lays itself out
+ * on a tablet (react_Breezer utility/layout.js): a status bar across the whole width, the
+ * screen's content in a centred column of the app's content width. Text and controls keep
+ * their size; the cards get wider. Every screen gets this without knowing about tablets.
+ */
+type Tablet = { width: number; height: number; column: number; os: 'ios' | 'android' };
+const tablet = bare ? ((Astro.locals as { storeTablet?: Tablet }).storeTablet ?? null) : null;
+const W = tablet ? tablet.width : 261;
+const H = tablet ? tablet.height : 566;
 ---
 
 {
   bare ? (
     <div
       class:list={['app-screen relative', className]}
-      style={`--app-screen-scale:${scale};width:${(261 * scale).toFixed(2)}px;height:${(566 * scale).toFixed(2)}px`}
+      style={`--app-screen-scale:${scale};width:${(W * scale).toFixed(2)}px;height:${(H * scale).toFixed(2)}px`}
       data-app-screen
       {...rest}
     >
-      <div class="app-screen__screen flex flex-col bg-[#161622] font-poppins antialiased">
-        <slot />
+      <div
+        class="app-screen__screen flex flex-col bg-[#161622] font-poppins antialiased"
+        style={tablet ? `width:${W}px;height:${H}px` : undefined}
+      >
+        {tablet && !full ? (
+          <>
+            <StatusBar os={tablet.os} tabletBar />
+            <div class="relative flex min-h-0 flex-1 flex-col self-center" style={`width:${wide ? tablet.width : tablet.column}px`}>
+              <slot />
+            </div>
+          </>
+        ) : (
+          <slot />
+        )}
       </div>
     </div>
   ) : (

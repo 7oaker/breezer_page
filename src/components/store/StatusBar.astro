@@ -12,11 +12,19 @@ interface Props {
   os?: 'ios' | 'android';
   /** Dark glyphs instead of white. */
   dark?: boolean;
+  /**
+   * Drawn by AppScreen across a tablet's full width. On a tablet (`Astro.locals.storeTablet`,
+   * set by the frame route) every other status bar is left out: the screens draw theirs at
+   * the top of their own column, and an iPad's bar spans the whole screen.
+   */
+  tabletBar?: boolean;
 }
-const { os = 'ios', dark = false } = Astro.props;
+const { os = 'ios', dark = false, tabletBar = false } = Astro.props;
+const hidden = Boolean((Astro.locals as { storeTablet?: unknown }).storeTablet) && !tabletBar;
 ---
 
-<div class:list={['sb', dark && 'sb--dark']} aria-hidden="true">
+{!hidden && (
+<div class:list={['sb', dark && 'sb--dark', tabletBar && 'sb--tablet']} aria-hidden="true">
   <span>9:41</span>
   {
     os === 'ios' ? (
@@ -51,6 +59,7 @@ const { os = 'ios', dark = false } = Astro.props;
     )
   }
 </div>
+)}
 
 <style>
   .sb {
@@ -68,6 +77,12 @@ const { os = 'ios', dark = false } = Astro.props;
     font-weight: 600;
     line-height: 11px;
     color: #fff;
+  }
+
+  /* A tablet's bar: no island to clear, so it is slimmer (24 points on an iPad). */
+  .sb--tablet {
+    height: 18px;
+    padding: 5px 14px 0;
   }
 
   .sb--dark {

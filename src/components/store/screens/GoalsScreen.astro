@@ -137,7 +137,14 @@ const TILES: Tile[] = ([
           : tr(`achievements.units.${a.unitKey}`, { count: a.unitCount! });
     return { main, sub: tr(`achievements.${a.subKey}`), unlocked, icon: (unlocked ? 'trophy' : 'trophy-outline') as Ion };
   }),
-] satisfies Tile[]).slice(0, 18);
+] satisfies Tile[]).slice(0, (Astro.locals as { storeTablet?: unknown }).storeTablet ? 24 : 18);
+
+/*
+ * On a tablet the app lays the grid out in as many columns as fit at the phone's tile width
+ * (achievements.jsx through useGrid, utility/layout.js `gridColumns`): six across the 840
+ * column, so the tiles keep their phone size and there are four rows instead of three wide ones.
+ */
+const tabletGrid = Boolean((Astro.locals as { storeTablet?: unknown }).storeTablet);
 ---
 
 <AppScreen bare scale={scale}>
@@ -164,7 +171,7 @@ const TILES: Tile[] = ([
       <p class="ac-auto">{tr('achievements.autoUnlock')}</p>
     </div>
 
-    <div class="ac-grid">
+    <div class:list={['ac-grid', tabletGrid && 'ac-grid--tablet']}>
       {
         TILES.map((tile) => (
           <div class:list={['ac-tile', tile.unlocked && 'ac-tile-on']} data-goal-tile={tile.goal ? '' : undefined}>
@@ -277,6 +284,16 @@ const TILES: Tile[] = ([
 
   .ac-tile-on {
     background: linear-gradient(to bottom right, #0d6bcd, #1fd9ff);
+  }
+
+  /* Six columns from the start of the row, the gap a phone row leaves between its three. */
+  .ac-grid--tablet {
+    justify-content: flex-start;
+    column-gap: 6px;
+  }
+
+  .ac-grid--tablet .ac-tile {
+    width: calc((100% - 30px) / 6);
   }
 
   /* HeroIcon size 30, marginBottom 6; no plate since 1.4.1. */

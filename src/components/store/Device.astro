@@ -10,26 +10,36 @@
  * iPhone in dark titanium with the Dynamic Island, Android in matte black with a
  * punch-hole camera. Both stay quiet: the screen is what the image is about.
  */
+import { deviceShares } from '../../data/storeShots';
+
 interface Props {
   os: 'ios' | 'android';
   /** Width of the screen window in px. */
   screenWidth: number;
+  /**
+   * A tablet: an even, slimmer bezel with the camera in it, small screen corners, no island
+   * and no side buttons, so it reads as an iPad or an Android tablet rather than a big phone.
+   */
+  tablet?: boolean;
 }
-const { os, screenWidth: sw } = Astro.props;
+const { os, screenWidth: sw, tablet = false } = Astro.props;
 const ios = os === 'ios';
 
-const ring = sw * (ios ? 0.013 : 0.011);
-const bezel = sw * (ios ? 0.024 : 0.02);
-const screenRadius = sw * (ios ? 0.128 : 0.085);
+const shares = deviceShares(os, tablet);
+const ring = sw * shares.ring;
+const bezel = sw * shares.bezel;
+const screenRadius = sw * shares.radius;
 
 /* Side buttons: [side, distance from the top as a share of the screen width, length]. */
-const buttons: ['l' | 'r', number, number][] = ios
-  ? [['l', 0.4, 0.075], ['l', 0.56, 0.14], ['l', 0.74, 0.14], ['r', 0.62, 0.22]]
-  : [['r', 0.52, 0.13], ['r', 0.76, 0.26]];
+const buttons: ['l' | 'r', number, number][] = tablet
+  ? []
+  : ios
+    ? [['l', 0.4, 0.075], ['l', 0.56, 0.14], ['l', 0.74, 0.14], ['r', 0.62, 0.22]]
+    : [['r', 0.52, 0.13], ['r', 0.76, 0.26]];
 ---
 
 <div
-  class:list={['device', `device-${os}`]}
+  class:list={['device', `device-${os}`, tablet && 'device-tablet']}
   style={`--ring:${ring.toFixed(2)}px;--bezel:${bezel.toFixed(2)}px;--sr:${screenRadius.toFixed(2)}px;--sw:${sw.toFixed(2)}px`}
 >
   {
@@ -41,9 +51,10 @@ const buttons: ['l' | 'r', number, number][] = ios
     ))
   }
   <div class="device-bezel">
+    {tablet && <span class="tablet-camera" aria-hidden="true" />}
     <div class="device-screen">
       <slot />
-      {ios ? <span class="island" aria-hidden="true" /> : <span class="camera" aria-hidden="true" />}
+      {!tablet && (ios ? <span class="island" aria-hidden="true" /> : <span class="camera" aria-hidden="true" />)}
     </div>
   </div>
 </div>
@@ -66,7 +77,14 @@ const buttons: ['l' | 'r', number, number][] = ios
     background: linear-gradient(160deg, #3a3b3f 0%, #232427 45%, #1b1c1f 70%, #303236 100%);
   }
 
+  /* A tablet's frame is one flat colour: the polished edge that sells a phone reads as a
+     thick rim at this size. */
+  .device-tablet {
+    background: linear-gradient(160deg, #4a4c52 0%, #2b2c30 40%, #222327 70%, #3a3c41 100%);
+  }
+
   .device-bezel {
+    position: relative;
     padding: var(--bezel);
     border-radius: calc(var(--sr) + var(--bezel));
     background: #050506;
@@ -103,6 +121,18 @@ const buttons: ['l' | 'r', number, number][] = ios
     border-radius: 999px;
     background: radial-gradient(circle at 35% 35%, #2a2d36, #000 60%);
     z-index: 30;
+  }
+
+  /* The front camera, centred in the top bezel of a tablet held upright. */
+  .tablet-camera {
+    position: absolute;
+    top: calc(var(--bezel) / 2);
+    left: 50%;
+    width: calc(var(--sw) * 0.009);
+    height: calc(var(--sw) * 0.009);
+    translate: -50% -50%;
+    border-radius: 999px;
+    background: radial-gradient(circle at 35% 35%, #2a2d36, #000 60%);
   }
 
   .device-button {
