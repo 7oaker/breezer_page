@@ -1,0 +1,255 @@
+---
+/**
+ * Where the links in Breezer's account mails land: setting a new password
+ * (/reset-password) and confirming an email address (/verify-email).
+ *
+ * Appwrite sends the mail and appends ?userId=…&secret=…&expire=… to the URL the app asked
+ * for (react_Breezer/lib/accountMail.js). Both confirm endpoints work without a session, so
+ * the whole job happens here in the browser, on whatever device the mail was opened on, and
+ * the app needs no deep link for it.
+ *
+ * Like /invite, deliberately outside Base.astro, and here for a stronger reason: the URL
+ * carries a one-time secret. No analytics, no Google tag, no cookie banner, no outgoing
+ * links that could send it on as a referrer, and the query is cleared from the address bar
+ * as soon as it has been read. noindex, since there is nothing here for a search engine.
+ *
+ * breezer.now has to be a Web platform in the Appwrite console. Without it Appwrite refuses
+ * to send these mails, and the browser would block the requests below (CORS).
+ *
+ * Thirteen languages, the app's, picked from the browser. The mail itself is already in the
+ * app's language; this only has to match it most of the time.
+ */
+interface Props {
+  mode: 'reset' | 'verify';
+}
+const { mode } = Astro.props;
+
+// The static head, in English: what a link preview or the build's SEO audit sees before the
+// script puts the page into the reader's language. The audit fails the build without a
+// description and a canonical, noindex or not.
+const PATH = mode === 'reset' ? '/reset-password' : '/verify-email';
+const HEAD = mode === 'reset'
+  ? { title: 'Set a new password | Breezer', description: 'Set a new password for your Breezer account. The link from the email works for one hour.' }
+  : { title: 'Confirm your email | Breezer', description: 'Confirm the email address of your Breezer account.' };
+
+const ENDPOINT = 'https://cloud.appwrite.io/v1';
+const PROJECT_ID = '66d453f2003155309653';
+
+// Keys: see the script below. No dashes in any language (house rule for user-facing copy).
+const STRINGS = {
+  en: { docReset: 'New password', docVerify: 'Confirm email', resetTitle: 'Set a new password', passwordLabel: 'New password', repeatLabel: 'Repeat password', save: 'Save', tooShort: 'At least 8 characters, please.', mismatch: "The passwords don't match.", weak: 'Please choose a longer or less common password.', recentlyUsed: 'Please choose a different password than before.', personal: 'The password must not contain your name or email.', resetDone: 'Password changed', resetDoneBody: 'You can now sign in to Breezer with your new password.', expired: 'This link has expired or was already used', expiredResetBody: 'Request a new one in the app: Sign In, then Forgot password?', expiredVerifyBody: 'You can send a new one in the app under Settings.', invalid: 'This link is incomplete. Please open it straight from the email.', verifying: 'Confirming your email', verified: 'Email confirmed', verifiedBody: 'Thanks. You can close this page.', failed: "That didn't work. Please try again.", offline: 'No connection. Please try again.', rateLimited: 'Too many attempts. Please try again later.', openApp: 'Open Breezer' },
+  de: { docReset: 'Neues Passwort', docVerify: 'E-Mail bestätigen', resetTitle: 'Neues Passwort festlegen', passwordLabel: 'Neues Passwort', repeatLabel: 'Passwort wiederholen', save: 'Speichern', tooShort: 'Bitte mindestens 8 Zeichen.', mismatch: 'Die Passwörter stimmen nicht überein.', weak: 'Bitte nimm ein längeres oder weniger gängiges Passwort.', recentlyUsed: 'Bitte nimm ein anderes Passwort als vorher.', personal: 'Das Passwort darf deinen Namen oder deine E-Mail nicht enthalten.', resetDone: 'Passwort geändert', resetDoneBody: 'Du kannst dich jetzt mit dem neuen Passwort in Breezer anmelden.', expired: 'Der Link ist abgelaufen oder wurde schon benutzt', expiredResetBody: 'Fordere in der App einen neuen an: Einloggen, dann Passwort vergessen?', expiredVerifyBody: 'Einen neuen kannst du in der App unter Einstellungen senden.', invalid: 'Der Link ist unvollständig. Öffne ihn bitte direkt aus der E-Mail.', verifying: 'E-Mail wird bestätigt', verified: 'E-Mail bestätigt', verifiedBody: 'Danke. Du kannst diese Seite schließen.', failed: 'Das hat nicht geklappt. Bitte versuch es nochmal.', offline: 'Keine Verbindung. Bitte versuch es nochmal.', rateLimited: 'Zu viele Versuche. Bitte versuch es später nochmal.', openApp: 'Breezer öffnen' },
+  it: { docReset: 'Nuova password', docVerify: 'Conferma email', resetTitle: 'Imposta una nuova password', passwordLabel: 'Nuova password', repeatLabel: 'Ripeti la password', save: 'Salva', tooShort: 'Almeno 8 caratteri, per favore.', mismatch: 'Le password non coincidono.', weak: 'Scegli una password più lunga o meno comune.', recentlyUsed: 'Scegli una password diversa da quella precedente.', personal: 'La password non può contenere il tuo nome o la tua email.', resetDone: 'Password cambiata', resetDoneBody: 'Ora puoi accedere a Breezer con la nuova password.', expired: 'Il link è scaduto o è già stato usato', expiredResetBody: "Richiedine uno nuovo nell'app: Accedi, poi Password dimenticata?", expiredVerifyBody: "Puoi inviarne uno nuovo dall'app, in Impostazioni.", invalid: "Il link è incompleto. Aprilo direttamente dall'email.", verifying: "Conferma dell'email in corso", verified: 'Email confermata', verifiedBody: 'Grazie. Puoi chiudere questa pagina.', failed: 'Non ha funzionato. Riprova.', offline: 'Nessuna connessione. Riprova.', rateLimited: 'Troppi tentativi. Riprova più tardi.', openApp: 'Apri Breezer' },
+  pl: { docReset: 'Nowe hasło', docVerify: 'Potwierdź e-mail', resetTitle: 'Ustaw nowe hasło', passwordLabel: 'Nowe hasło', repeatLabel: 'Powtórz hasło', save: 'Zapisz', tooShort: 'Co najmniej 8 znaków.', mismatch: 'Hasła nie są takie same.', weak: 'Wybierz dłuższe lub mniej popularne hasło.', recentlyUsed: 'Wybierz inne hasło niż poprzednio.', personal: 'Hasło nie może zawierać Twojego imienia ani adresu e-mail.', resetDone: 'Hasło zmienione', resetDoneBody: 'Możesz teraz zalogować się do Breezer nowym hasłem.', expired: 'Link wygasł lub został już użyty', expiredResetBody: 'Poproś o nowy w aplikacji: Zaloguj się, potem Nie pamiętasz hasła?', expiredVerifyBody: 'Nowy możesz wysłać w aplikacji, w Ustawieniach.', invalid: 'Link jest niekompletny. Otwórz go bezpośrednio z wiadomości.', verifying: 'Potwierdzanie adresu e-mail', verified: 'E-mail potwierdzony', verifiedBody: 'Dziękujemy. Możesz zamknąć tę stronę.', failed: 'Nie udało się. Spróbuj ponownie.', offline: 'Brak połączenia. Spróbuj ponownie.', rateLimited: 'Zbyt wiele prób. Spróbuj ponownie później.', openApp: 'Otwórz Breezer' },
+  sv: { docReset: 'Nytt lösenord', docVerify: 'Bekräfta e-post', resetTitle: 'Välj ett nytt lösenord', passwordLabel: 'Nytt lösenord', repeatLabel: 'Upprepa lösenordet', save: 'Spara', tooShort: 'Minst 8 tecken, tack.', mismatch: 'Lösenorden stämmer inte överens.', weak: 'Välj ett längre eller mindre vanligt lösenord.', recentlyUsed: 'Välj ett annat lösenord än tidigare.', personal: 'Lösenordet får inte innehålla ditt namn eller din e-post.', resetDone: 'Lösenordet är ändrat', resetDoneBody: 'Nu kan du logga in i Breezer med ditt nya lösenord.', expired: 'Länken har gått ut eller har redan använts', expiredResetBody: 'Begär en ny i appen: Logga in, sedan Glömt lösenordet?', expiredVerifyBody: 'Du kan skicka en ny i appen under Inställningar.', invalid: 'Länken är ofullständig. Öppna den direkt från mejlet.', verifying: 'Bekräftar din e-post', verified: 'E-posten är bekräftad', verifiedBody: 'Tack. Du kan stänga den här sidan.', failed: 'Det gick inte. Försök igen.', offline: 'Ingen anslutning. Försök igen.', rateLimited: 'För många försök. Försök igen senare.', openApp: 'Öppna Breezer' },
+  no: { docReset: 'Nytt passord', docVerify: 'Bekreft e-post', resetTitle: 'Velg et nytt passord', passwordLabel: 'Nytt passord', repeatLabel: 'Gjenta passordet', save: 'Lagre', tooShort: 'Minst 8 tegn, takk.', mismatch: 'Passordene er ikke like.', weak: 'Velg et lengre eller mindre vanlig passord.', recentlyUsed: 'Velg et annet passord enn før.', personal: 'Passordet kan ikke inneholde navnet eller e-posten din.', resetDone: 'Passordet er endret', resetDoneBody: 'Nå kan du logge inn i Breezer med det nye passordet.', expired: 'Lenken er utløpt eller allerede brukt', expiredResetBody: 'Be om en ny i appen: Logg inn, deretter Glemt passordet?', expiredVerifyBody: 'Du kan sende en ny i appen under Innstillinger.', invalid: 'Lenken er ufullstendig. Åpne den direkte fra e-posten.', verifying: 'Bekrefter e-posten din', verified: 'E-posten er bekreftet', verifiedBody: 'Takk. Du kan lukke denne siden.', failed: 'Det gikk ikke. Prøv igjen.', offline: 'Ingen tilkobling. Prøv igjen.', rateLimited: 'For mange forsøk. Prøv igjen senere.', openApp: 'Åpne Breezer' },
+  cs: { docReset: 'Nové heslo', docVerify: 'Potvrdit e-mail', resetTitle: 'Nastav si nové heslo', passwordLabel: 'Nové heslo', repeatLabel: 'Zopakuj heslo', save: 'Uložit', tooShort: 'Alespoň 8 znaků.', mismatch: 'Hesla se neshodují.', weak: 'Zvol delší nebo méně běžné heslo.', recentlyUsed: 'Zvol jiné heslo než předtím.', personal: 'Heslo nesmí obsahovat tvé jméno ani e-mail.', resetDone: 'Heslo změněno', resetDoneBody: 'Teď se můžeš do Breezer přihlásit novým heslem.', expired: 'Odkaz vypršel nebo už byl použit', expiredResetBody: 'Požádej o nový v aplikaci: Přihlásit se, pak Zapomenuté heslo?', expiredVerifyBody: 'Nový můžeš poslat v aplikaci v Nastavení.', invalid: 'Odkaz je neúplný. Otevři ho přímo z e-mailu.', verifying: 'Potvrzuji tvůj e-mail', verified: 'E-mail potvrzen', verifiedBody: 'Díky. Tuto stránku můžeš zavřít.', failed: 'Nepovedlo se. Zkus to znovu.', offline: 'Bez připojení. Zkus to znovu.', rateLimited: 'Příliš mnoho pokusů. Zkus to později.', openApp: 'Otevřít Breezer' },
+  sk: { docReset: 'Nové heslo', docVerify: 'Potvrdiť e-mail', resetTitle: 'Nastav si nové heslo', passwordLabel: 'Nové heslo', repeatLabel: 'Zopakuj heslo', save: 'Uložiť', tooShort: 'Aspoň 8 znakov.', mismatch: 'Heslá sa nezhodujú.', weak: 'Zvoľ dlhšie alebo menej bežné heslo.', recentlyUsed: 'Zvoľ iné heslo ako predtým.', personal: 'Heslo nesmie obsahovať tvoje meno ani e-mail.', resetDone: 'Heslo zmenené', resetDoneBody: 'Teraz sa môžeš do Breezer prihlásiť novým heslom.', expired: 'Odkaz vypršal alebo už bol použitý', expiredResetBody: 'Požiadaj o nový v aplikácii: Prihlásiť sa, potom Zabudnuté heslo?', expiredVerifyBody: 'Nový môžeš poslať v aplikácii v Nastaveniach.', invalid: 'Odkaz je neúplný. Otvor ho priamo z e-mailu.', verifying: 'Potvrdzujem tvoj e-mail', verified: 'E-mail potvrdený', verifiedBody: 'Ďakujeme. Túto stránku môžeš zavrieť.', failed: 'Nepodarilo sa. Skús to znova.', offline: 'Bez pripojenia. Skús to znova.', rateLimited: 'Príliš veľa pokusov. Skús to neskôr.', openApp: 'Otvoriť Breezer' },
+  sl: { docReset: 'Novo geslo', docVerify: 'Potrdi e-naslov', resetTitle: 'Nastavi novo geslo', passwordLabel: 'Novo geslo', repeatLabel: 'Ponovi geslo', save: 'Shrani', tooShort: 'Vsaj 8 znakov.', mismatch: 'Gesli se ne ujemata.', weak: 'Izberi daljše ali manj pogosto geslo.', recentlyUsed: 'Izberi drugačno geslo kot prej.', personal: 'Geslo ne sme vsebovati tvojega imena ali e-naslova.', resetDone: 'Geslo spremenjeno', resetDoneBody: 'Zdaj se lahko v Breezer prijaviš z novim geslom.', expired: 'Povezava je potekla ali je bila že uporabljena', expiredResetBody: 'Zahtevaj novo v aplikaciji: Prijava, nato Pozabljeno geslo?', expiredVerifyBody: 'Novo lahko pošlješ v aplikaciji pod Nastavitve.', invalid: 'Povezava je nepopolna. Odpri jo neposredno iz e-pošte.', verifying: 'Potrjujem tvoj e-naslov', verified: 'E-naslov potrjen', verifiedBody: 'Hvala. To stran lahko zapreš.', failed: 'Ni uspelo. Poskusi znova.', offline: 'Ni povezave. Poskusi znova.', rateLimited: 'Preveč poskusov. Poskusi znova pozneje.', openApp: 'Odpri Breezer' },
+  hr: { docReset: 'Nova lozinka', docVerify: 'Potvrdi e-adresu', resetTitle: 'Postavi novu lozinku', passwordLabel: 'Nova lozinka', repeatLabel: 'Ponovi lozinku', save: 'Spremi', tooShort: 'Najmanje 8 znakova.', mismatch: 'Lozinke se ne podudaraju.', weak: 'Odaberi dužu ili manje uobičajenu lozinku.', recentlyUsed: 'Odaberi drugačiju lozinku nego prije.', personal: 'Lozinka ne smije sadržavati tvoje ime ni e-adresu.', resetDone: 'Lozinka promijenjena', resetDoneBody: 'Sada se možeš prijaviti u Breezer novom lozinkom.', expired: 'Poveznica je istekla ili je već iskorištena', expiredResetBody: 'Zatraži novu u aplikaciji: Prijava, zatim Zaboravljena lozinka?', expiredVerifyBody: 'Novu možeš poslati u aplikaciji pod Postavke.', invalid: 'Poveznica je nepotpuna. Otvori je izravno iz e-pošte.', verifying: 'Potvrđujem tvoju e-adresu', verified: 'E-adresa potvrđena', verifiedBody: 'Hvala. Možeš zatvoriti ovu stranicu.', failed: 'Nije uspjelo. Pokušaj ponovno.', offline: 'Nema veze. Pokušaj ponovno.', rateLimited: 'Previše pokušaja. Pokušaj ponovno kasnije.', openApp: 'Otvori Breezer' },
+  da: { docReset: 'Ny adgangskode', docVerify: 'Bekræft e-mail', resetTitle: 'Vælg en ny adgangskode', passwordLabel: 'Ny adgangskode', repeatLabel: 'Gentag adgangskoden', save: 'Gem', tooShort: 'Mindst 8 tegn, tak.', mismatch: 'Adgangskoderne er ikke ens.', weak: 'Vælg en længere eller mindre almindelig adgangskode.', recentlyUsed: 'Vælg en anden adgangskode end før.', personal: 'Adgangskoden må ikke indeholde dit navn eller din e-mail.', resetDone: 'Adgangskoden er ændret', resetDoneBody: 'Nu kan du logge ind i Breezer med din nye adgangskode.', expired: 'Linket er udløbet eller allerede brugt', expiredResetBody: 'Bed om et nyt i appen: Log ind, derefter Glemt adgangskode?', expiredVerifyBody: 'Du kan sende et nyt i appen under Indstillinger.', invalid: 'Linket er ufuldstændigt. Åbn det direkte fra e-mailen.', verifying: 'Bekræfter din e-mail', verified: 'E-mail bekræftet', verifiedBody: 'Tak. Du kan lukke denne side.', failed: 'Det lykkedes ikke. Prøv igen.', offline: 'Ingen forbindelse. Prøv igen.', rateLimited: 'For mange forsøg. Prøv igen senere.', openApp: 'Åbn Breezer' },
+  fi: { docReset: 'Uusi salasana', docVerify: 'Vahvista sähköposti', resetTitle: 'Aseta uusi salasana', passwordLabel: 'Uusi salasana', repeatLabel: 'Toista salasana', save: 'Tallenna', tooShort: 'Vähintään 8 merkkiä.', mismatch: 'Salasanat eivät täsmää.', weak: 'Valitse pidempi tai harvinaisempi salasana.', recentlyUsed: 'Valitse eri salasana kuin aiemmin.', personal: 'Salasana ei saa sisältää nimeäsi tai sähköpostiasi.', resetDone: 'Salasana vaihdettu', resetDoneBody: 'Voit nyt kirjautua Breezeriin uudella salasanalla.', expired: 'Linkki on vanhentunut tai jo käytetty', expiredResetBody: 'Pyydä uusi sovelluksessa: Kirjaudu, sitten Unohtuiko salasana?', expiredVerifyBody: 'Voit lähettää uuden sovelluksen asetuksista.', invalid: 'Linkki on puutteellinen. Avaa se suoraan sähköpostista.', verifying: 'Vahvistetaan sähköpostiasi', verified: 'Sähköposti vahvistettu', verifiedBody: 'Kiitos. Voit sulkea tämän sivun.', failed: 'Se ei onnistunut. Yritä uudelleen.', offline: 'Ei yhteyttä. Yritä uudelleen.', rateLimited: 'Liian monta yritystä. Yritä myöhemmin uudelleen.', openApp: 'Avaa Breezer' },
+  hu: { docReset: 'Új jelszó', docVerify: 'E-mail megerősítése', resetTitle: 'Új jelszó beállítása', passwordLabel: 'Új jelszó', repeatLabel: 'Jelszó újra', save: 'Mentés', tooShort: 'Legalább 8 karakter.', mismatch: 'A jelszavak nem egyeznek.', weak: 'Válassz hosszabb vagy kevésbé gyakori jelszót.', recentlyUsed: 'Válassz a korábbitól eltérő jelszót.', personal: 'A jelszó nem tartalmazhatja a neved vagy az e-mail-címed.', resetDone: 'Jelszó megváltoztatva', resetDoneBody: 'Most már bejelentkezhetsz a Breezerbe az új jelszóval.', expired: 'A link lejárt vagy már felhasználták', expiredResetBody: 'Kérj újat az appban: Bejelentkezés, majd Elfelejtetted a jelszavad?', expiredVerifyBody: 'Újat az appban, a Beállításokban küldhetsz.', invalid: 'A link hiányos. Nyisd meg közvetlenül az e-mailből.', verifying: 'E-mail-cím megerősítése', verified: 'E-mail-cím megerősítve', verifiedBody: 'Köszönjük. Bezárhatod ezt az oldalt.', failed: 'Nem sikerült. Próbáld újra.', offline: 'Nincs kapcsolat. Próbáld újra.', rateLimited: 'Túl sok próbálkozás. Próbáld újra később.', openApp: 'Breezer megnyitása' },
+};
+
+const init = `(function () {
+  var MODE = ${JSON.stringify(mode)};
+  var ENDPOINT = ${JSON.stringify(ENDPOINT)};
+  var PROJECT = ${JSON.stringify(PROJECT_ID)};
+  var STRINGS = ${JSON.stringify(STRINGS)};
+
+  // The browser's first language that the app also speaks. Norwegian arrives as nb or nn.
+  var lang = 'en';
+  var wanted = (navigator.languages && navigator.languages.length ? navigator.languages : [navigator.language || 'en']);
+  for (var i = 0; i < wanted.length; i++) {
+    var code = String(wanted[i] || '').toLowerCase().split('-')[0];
+    if (code === 'nb' || code === 'nn') code = 'no';
+    if (STRINGS[code]) { lang = code; break; }
+  }
+  var S = STRINGS[lang];
+  document.documentElement.lang = lang;
+  document.title = (MODE === 'reset' ? S.docReset : S.docVerify) + ' | Breezer';
+
+  // Read once, then off the address bar: the secret should not sit in the history or in a
+  // screenshot of this page.
+  var params = new URLSearchParams(window.location.search);
+  var userId = params.get('userId');
+  var secret = params.get('secret');
+  var expire = params.get('expire');
+  try { window.history.replaceState(null, '', window.location.pathname); } catch (e) {}
+
+  var $ = function (id) { return document.getElementById(id); };
+  var isMobile = /iphone|ipad|ipod|android/i.test(navigator.userAgent);
+
+  function show(title, body, opts) {
+    $('title').textContent = title;
+    $('body').textContent = body || '';
+    $('body').hidden = !body;
+    $('form').hidden = !(opts && opts.form);
+    $('open-app').hidden = !(opts && opts.openApp && isMobile);
+  }
+
+  function expiredBody() { return MODE === 'reset' ? S.expiredResetBody : S.expiredVerifyBody; }
+
+  function call(path, payload) {
+    return fetch(ENDPOINT + path, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json', 'X-Appwrite-Project': PROJECT },
+      body: JSON.stringify(payload),
+      referrerPolicy: 'no-referrer',
+    }).then(function (res) {
+      return res.json().catch(function () { return {}; }).then(function (json) {
+        return { ok: res.ok, status: res.status, type: json && json.type };
+      });
+    }, function () { return { ok: false, offline: true }; });
+  }
+
+  $('open-app').textContent = S.openApp;
+
+  if (!userId || !secret) { show(S.invalid, ''); return; }
+  if (expire && Date.parse(expire) < Date.now()) { show(S.expired, expiredBody()); return; }
+
+  if (MODE === 'verify') {
+    show(S.verifying, '');
+    call('/account/verification', { userId: userId, secret: secret }).then(function (r) {
+      if (r.ok) show(S.verified, S.verifiedBody, { openApp: true });
+      else if (r.type === 'user_invalid_token') show(S.expired, expiredBody());
+      else if (r.offline) show(S.verifying, S.offline);
+      else if (r.status === 429) show(S.verifying, S.rateLimited);
+      else show(S.verifying, S.failed);
+    });
+    return;
+  }
+
+  // Reset: two fields, checked here first so a typo does not spend one of the attempts.
+  $('password-label').textContent = S.passwordLabel;
+  $('repeat-label').textContent = S.repeatLabel;
+  $('save').textContent = S.save;
+  show(S.resetTitle, '', { form: true });
+
+  var busy = false;
+  $('form').addEventListener('submit', function (event) {
+    event.preventDefault();
+    if (busy) return;
+    var password = $('password').value;
+    var repeat = $('repeat').value;
+    var error = $('error');
+    error.textContent = '';
+    if (password.length < 8) { error.textContent = S.tooShort; return; }
+    if (password !== repeat) { error.textContent = S.mismatch; return; }
+    busy = true;
+    $('save').disabled = true;
+    call('/account/recovery', { userId: userId, secret: secret, password: password }).then(function (r) {
+      busy = false;
+      $('save').disabled = false;
+      if (r.ok) { show(S.resetDone, S.resetDoneBody, { openApp: true }); return; }
+      if (r.type === 'user_invalid_token') { show(S.expired, expiredBody()); return; }
+      if (r.offline) error.textContent = S.offline;
+      else if (r.status === 429) error.textContent = S.rateLimited;
+      else if (r.type === 'password_recently_used') error.textContent = S.recentlyUsed;
+      else if (r.type === 'password_personal_data') error.textContent = S.personal;
+      else if (r.status === 400) error.textContent = S.weak;
+      else error.textContent = S.failed;
+    });
+  });
+})();`;
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>{HEAD.title}</title>
+    <meta name="description" content={HEAD.description} />
+    <link rel="canonical" href={`https://breezer.now${PATH}`} />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Breezer" />
+    <meta property="og:title" content={HEAD.title} />
+    <meta property="og:description" content={HEAD.description} />
+    <meta property="og:url" content={`https://breezer.now${PATH}`} />
+    <meta property="og:image" content="https://breezer.now/images/og-image.png" />
+    <meta name="twitter:card" content="summary" />
+    <meta name="robots" content="noindex, nofollow" />
+    <meta name="referrer" content="no-referrer" />
+    <link rel="apple-touch-icon" sizes="180x180" href="/images/apple-touch-icon.png" />
+    <meta name="theme-color" content="#161622" />
+    <style is:inline>
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      body {
+        background: #161622;
+        color: #fff;
+        font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif;
+        min-height: 100svh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 24px 16px;
+      }
+      .card { max-width: 380px; width: 100%; text-align: center; }
+      .logo {
+        font-size: 13px;
+        font-weight: 700;
+        color: #1FD9FF;
+        letter-spacing: 4px;
+        margin-bottom: 40px;
+        opacity: 0.9;
+      }
+      h1 { font-size: 22px; font-weight: 700; line-height: 1.3; margin-bottom: 12px; }
+      .body { font-size: 15px; color: #9ca3af; line-height: 1.6; margin-bottom: 28px; }
+      form { text-align: left; margin-top: 12px; }
+      label { display: block; font-size: 14px; color: #d1d5db; margin: 16px 0 8px; }
+      input {
+        width: 100%;
+        height: 52px;
+        padding: 0 16px;
+        border-radius: 12px;
+        border: 1px solid #2c2c3a;
+        background: #1E1E2D;
+        color: #fff;
+        font-size: 16px;
+      }
+      input:focus { outline: none; border-color: #1FD9FF; }
+      .error { min-height: 22px; font-size: 14px; color: #f87171; margin-top: 12px; }
+      .btn {
+        display: block;
+        width: 100%;
+        padding: 16px;
+        border-radius: 12px;
+        font-size: 15px;
+        font-weight: 600;
+        text-align: center;
+        text-decoration: none;
+        cursor: pointer;
+        border: none;
+        background: #1FD9FF;
+        color: #161622;
+        margin-top: 12px;
+      }
+      .btn:disabled { opacity: 0.6; cursor: default; }
+      [hidden] { display: none !important; }
+    </style>
+  </head>
+  <body>
+    <main class="card">
+      <p class="logo">BREEZER</p>
+      <h1 id="title"></h1>
+      <p class="body" id="body" hidden></p>
+
+      <form id="form" hidden novalidate>
+        <label for="password" id="password-label"></label>
+        <input id="password" type="password" autocomplete="new-password" minlength="8" required />
+        <label for="repeat" id="repeat-label"></label>
+        <input id="repeat" type="password" autocomplete="new-password" minlength="8" required />
+        <p class="error" id="error" role="alert"></p>
+        <button class="btn" id="save" type="submit"></button>
+      </form>
+
+      {/* The app's own scheme (app.json), so it opens the app rather than this site. */}
+      <a class="btn" id="open-app" href="breezerapp://" hidden></a>
+    </main>
+
+    <script is:inline set:html={init} />
+    <noscript><p style="text-align:center;color:#9ca3af">Please enable JavaScript.</p></noscript>
+  </body>
+</html>
