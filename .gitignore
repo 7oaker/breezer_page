@@ -44,3 +44,6 @@ PR-BODY*.md
 .claude/skills/review-animations
 .claude/skills/write-swift
 skills-lock.json
+
+# macOS folder metadata
+.DS_Store
