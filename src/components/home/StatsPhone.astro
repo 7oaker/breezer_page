@@ -71,10 +71,24 @@ const SERIES = {
 };
 
 /**
- * The app labels the week MO..SU in hard-coded ASCII rather than localising it,
- * and prints Year as bare month numbers. Both reproduced.
+ * Since 1.4.1 the app prints the weekdays short and in the user's language,
+ * without the trailing dot some locales add ("Mo", "Di"; `shortWeekday` in
+ * react_Breezer/utility/helperFunctions.js). Year stays bare month numbers.
+ * 9 November 2026 is a Monday; only the weekday of each date matters.
  */
-const WEEK_LABELS = ['MO', 'TU', 'WE', 'TH', 'FR', 'SA', 'SU'];
+const WEEK_LABELS = Array.from({ length: 7 }, (_, i) =>
+  new Date(2026, 10, 9 + i).toLocaleDateString(lang, { weekday: 'short' }).replace(/\.$/, ''),
+);
+
+/**
+ * The app's y scale since 1.4.1: the tallest bar or the limit, with 20% headroom
+ * in the week for the count printed over each bar, rounded up to a multiple of
+ * the four sections so every tick is a whole pouch (0, 3, 6, 9, 12).
+ * `stats-phone.js` applies the same rule on a period switch.
+ */
+const SECTIONS = 4;
+const chartMax = (values: number[], limit: number, labelled: boolean) =>
+  Math.max(SECTIONS, Math.ceil((Math.max(...values, limit) * (labelled ? 1.2 : 1)) / SECTIONS) * SECTIONS);
 
 /** Bar geometry per period, from the app's `barChartUtils.js` at 0.6641. */
 const BAR = {
@@ -109,9 +123,8 @@ const total = week.reduce((sum, v) => sum + v, 0);
 const limit = DAILY_LIMIT * 7;
 const percentage = (total / limit) * 100;
 
-/** The app: `max(...values, dailyLimit)` over four sections, ticks truncated. */
-const maxValue = Math.max(...week, DAILY_LIMIT);
-const ticks = [0, 1, 2, 3, 4].map((i) => Math.trunc(maxValue - (maxValue / 4) * i));
+const maxValue = chartMax(week, DAILY_LIMIT, true);
+const ticks = [0, 1, 2, 3, 4].map((i) => Math.round(maxValue - (maxValue / SECTIONS) * i));
 
 const RADIUS = 15.9155; // circumference 100, so dasharray reads as a percentage
 const donutPct = Math.min(100, percentage);
@@ -136,7 +149,7 @@ const periods = [
 ];
 
 /** Handed to the script so the seed lives in exactly one place. */
-const CONFIG = { dailyLimit: DAILY_LIMIT, series: SERIES, bar: BAR, plotHeight: PLOT_HEIGHT };
+const CONFIG = { dailyLimit: DAILY_LIMIT, series: SERIES, bar: BAR, plotHeight: PLOT_HEIGHT, weekLabels: WEEK_LABELS };
 
 /**
  * Every string a period switch can produce, resolved here rather than in the
@@ -305,7 +318,7 @@ const STRINGS = {
     class="mx-[8px] mt-[17px] h-[190px] shrink-0 rounded-[11px] bg-gradient-to-br from-[#1E1E2D] to-[#232533] p-[10px]"
   >
     <div class="flex" style={`height: ${PLOT_HEIGHT}px`}>
-      {/* Y axis: four sections, labels truncated to integers as the app does. */}
+      {/* Y axis: four sections in whole steps, as the app does since 1.4.1. */}
       <div
         class="flex w-[14px] shrink-0 flex-col justify-between text-right text-[9px] leading-[9px] text-white"
         data-stats-ticks
@@ -327,12 +340,21 @@ const STRINGS = {
           style={`gap: ${BAR.week.gap}px`}
           data-stats-bars
         >
+          {/* The week prints each day's count over its bar, centred, red over
+              the limit (the app's topLabelComponent, 11px at 0.6641). */}
           {
             week.map((value) => (
-              <span
-                class="stats-phone__bar block rounded-[4px]"
-                style={`width: ${BAR.week.width}px; height: ${Math.max(2, (value / maxValue) * PLOT_HEIGHT)}px; background: ${value > DAILY_LIMIT ? 'linear-gradient(135deg,#ff3b29,#c71606)' : 'linear-gradient(135deg,#1FD9FF,#0D6BCD)'}`}
-              />
+              <span class="flex flex-col items-center justify-end" style={`width: ${BAR.week.width}px`}>
+                {value > 0 && (
+                  <span class="stats-phone__value" style={`color: ${value > DAILY_LIMIT ? '#ff3b29' : '#1FD9FF'}`}>
+                    {value}
+                  </span>
+                )}
+                <span
+                  class="stats-phone__bar block rounded-[4px]"
+                  style={`width: ${BAR.week.width}px; height: ${Math.max(2, (value / maxValue) * PLOT_HEIGHT)}px; background: ${value > DAILY_LIMIT ? 'linear-gradient(135deg,#ff3b29,#c71606)' : 'linear-gradient(135deg,#1FD9FF,#0D6BCD)'}`}
+                />
+              </span>
             ))
           }
         </div>
@@ -421,6 +443,15 @@ const STRINGS = {
 <style>
   .stats-phone__period {
     color: #ffffff;
+  }
+  /* :global for the same reason as the bars below: the script rebuilds them. */
+  :global(.stats-phone__value) {
+    display: block;
+    margin-bottom: 1.5px;
+    font-size: 7.3px;
+    line-height: 8px;
+    font-weight: 600;
+    white-space: nowrap;
   }
   .stats-phone__period[aria-pressed='true'] {
     background-color: #1fd9ff;

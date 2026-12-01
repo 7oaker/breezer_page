@@ -269,7 +269,7 @@ const brands = ['VELO', '77', 'Ace', 'Après', 'An'];
             brands.map((brand, i) => (
               <button
                 type="button"
-                class="press-phone__brand h-[15px] shrink-0 whitespace-nowrap rounded-full border px-[7px] text-[8px] leading-none transition-colors"
+                class="press-phone__brand h-[15px] shrink-0 whitespace-nowrap rounded-full px-[7px] text-[8px] leading-none transition-colors"
                 data-press-brand
                 aria-pressed={i === 0 ? 'true' : 'false'}
               >
@@ -709,14 +709,16 @@ const brands = ['VELO', '77', 'Ace', 'Après', 'An'];
     transform: translateX(2px);
   }
 
+  /* The app's Chip since 1.4.1: fill only. Unselected a faint white with a grey
+     label, selected the cyan tint with a cyan label; never a fill and an edge. */
   .press-phone__brand {
-    border-color: #374151;
-    color: #6b7280;
+    background-color: rgb(255 255 255 / 0.05);
+    color: #d1d5db;
   }
   .press-phone__brand[aria-pressed='true'] {
-    border-color: #1fd9ff;
-    background-color: rgba(31, 217, 255, 0.15);
+    background-color: rgb(31 217 255 / 0.2);
     color: #1fd9ff;
+    font-weight: 600;
   }
 
   /* Hidden until the script (or reduced motion) shows it, so it never flashes

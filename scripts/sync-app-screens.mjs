@@ -91,6 +91,9 @@ const MAP = {
   app_widget_days: 'widget.days',
   app_widget_avoided: 'widget.avoided',
   app_widget_saved: 'widget.saved',
+  // The Android widget's quit layout (components/store/AndroidWidget.astro).
+  app_widget_snus_free_for: 'widget.snusFreeFor',
+  app_widget_time: 'widget.time',
 };
 
 /** Only the website shows these; they have no app key. See the header. */

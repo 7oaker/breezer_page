@@ -9,8 +9,14 @@
  * The markup already renders the Week state, so nothing here paints on load.
  */
 
-/** Matches StatsPhone.astro's WEEK_LABELS: the app does not localise these. */
-const WEEK_LABELS = ['MO', 'TU', 'WE', 'TH', 'FR', 'SA', 'SU'];
+/** Only if the component did not hand its localised weekdays over (config.weekLabels). */
+const FALLBACK_WEEK_LABELS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+
+/** StatsPhone.astro's chartMax: whole-pouch ticks, 20% headroom for the week's counts. */
+const SECTIONS = 4;
+function chartMax(values, limit, labelled) {
+  return Math.max(SECTIONS, Math.ceil((Math.max(...values, limit) * (labelled ? 1.2 : 1)) / SECTIONS) * SECTIONS);
+}
 
 /** The app prints Year as bare month numbers, not month names. */
 const YEAR_LABELS = ['1', '2', '3', '4', '5', '6', '7', '8', '9', '10', '11', '12'];
@@ -122,7 +128,7 @@ export function init() {
 
   /** Takes the bar count so Month cannot label more days than it drew. */
   function xLabels(period, count) {
-    if (period === 'week') return WEEK_LABELS;
+    if (period === 'week') return config.weekLabels || FALLBACK_WEEK_LABELS;
     if (period === 'year') return YEAR_LABELS;
     return Array.from({ length: count }, (_, i) => String(period === 'day' ? i : i + 1));
   }
@@ -139,9 +145,11 @@ export function init() {
     const plot = config.plotHeight;
 
     // The app's own scale rule: the tallest bar or the daily limit, whichever
-    // is larger, over four sections with the tick labels truncated to integers.
+    // is larger, rounded up to whole steps over four sections; the week also
+    // leaves room for the count over each bar.
+    const labelled = period === 'week';
     const limitForBars = period === 'year' ? config.dailyLimit * 30 : config.dailyLimit;
-    const maxValue = Math.max(...values, limitForBars);
+    const maxValue = chartMax(values, limitForBars, labelled);
     const total = values.reduce((sum, v) => sum + v, 0);
     const limit = config.dailyLimit * daysInPeriod(period, now);
     const percentage = (total / limit) * 100;
@@ -170,7 +178,7 @@ export function init() {
       nodes.ticks.innerHTML = '';
       for (let i = 0; i < 5; i += 1) {
         const span = document.createElement('span');
-        span.textContent = String(Math.trunc(maxValue - (maxValue / 4) * i));
+        span.textContent = String(Math.round(maxValue - (maxValue / SECTIONS) * i));
         nodes.ticks.appendChild(span);
       }
     }
@@ -189,25 +197,43 @@ export function init() {
       nodes.bars.style.gap = `${bar.gap}px`;
       nodes.bars.innerHTML = '';
       const heights = values.map((v) => Math.max(2, (v / maxValue) * plot));
+      const barEls = [];
       values.forEach((value, i) => {
+        const over = value > limitForBars;
         const span = document.createElement('span');
         span.className = 'stats-phone__bar block rounded-[4px]';
         span.style.width = `${bar.width}px`;
-        span.style.background =
-          value > limitForBars
-            ? 'linear-gradient(135deg,#ff3b29,#c71606)'
-            : 'linear-gradient(135deg,#1FD9FF,#0D6BCD)';
+        span.style.background = over
+          ? 'linear-gradient(135deg,#ff3b29,#c71606)'
+          : 'linear-gradient(135deg,#1FD9FF,#0D6BCD)';
         // Start flat so the transition has somewhere to grow from, exactly as
         // the remounted chart does in the app.
         span.style.height = animate ? '0px' : `${heights[i]}px`;
         if (animate) span.style.transitionDelay = `${i * staggerFor(values.length)}ms`;
-        nodes.bars.appendChild(span);
+        barEls.push(span);
+        if (!labelled) {
+          nodes.bars.appendChild(span);
+          return;
+        }
+        // The week's count rides on top of its bar, so it rises with it.
+        const column = document.createElement('span');
+        column.className = 'flex flex-col items-center justify-end';
+        column.style.width = `${bar.width}px`;
+        if (value > 0) {
+          const count = document.createElement('span');
+          count.className = 'stats-phone__value';
+          count.style.color = over ? '#ff3b29' : '#1FD9FF';
+          count.textContent = String(Math.round(value));
+          column.appendChild(count);
+        }
+        column.appendChild(span);
+        nodes.bars.appendChild(column);
       });
       if (animate) {
         // One forced reflow, then the real heights: without it the browser
         // coalesces both writes and nothing animates.
         void nodes.bars.offsetHeight;
-        [...nodes.bars.children].forEach((child, i) => {
+        barEls.forEach((child, i) => {
           child.style.height = `${heights[i]}px`;
         });
       }

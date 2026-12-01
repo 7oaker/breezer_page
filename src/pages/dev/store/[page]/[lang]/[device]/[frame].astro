@@ -29,6 +29,7 @@ import { Image } from 'astro:assets';
 import FramePhone from '../../../../../../components/store/FramePhone.astro';
 import Title from '../../../../../../components/store/Title.astro';
 import HomeWidget from '../../../../../../components/store/HomeWidget.astro';
+import AndroidWidget from '../../../../../../components/store/AndroidWidget.astro';
 import { appText, hasAppText } from '../../../../../../i18n/appScreens';
 import pressHand from '../../../../../../assets/images/app/press-hand.png';
 import {
@@ -116,8 +117,10 @@ const handW = screenW * 0.5;
  * side on the default page (the one place they meet), one path on a pure page.
  */
 const widgetPaths: ('track' | 'quit')[] = page === 'default' ? ['track', 'quit'] : [page];
-const widgetSize = screenW * (widgetPaths.length === 2 ? 0.43 : 0.52);
-const widgetsTop = stageTop + screenH * 0.47;
+// Android shows its own widget (AndroidWidget, redesigned in 1.4.1) in its wide
+// 4x2 layouts, stacked; iOS the small square iOS widgets side by side.
+const widgetSize = ios ? screenW * (widgetPaths.length === 2 ? 0.43 : 0.52) : screenW * 0.84;
+const widgetsTop = stageTop + screenH * (ios || widgetPaths.length === 1 ? 0.47 : 0.4);
 ---
 
 {
@@ -140,10 +143,13 @@ const widgetsTop = stageTop + screenH * 0.47;
           </div>
 
           {frame === 'widgets' && (
-            <div class="widgets" style={`top:${widgetsTop.toFixed(1)}px;gap:${(screenW * 0.05).toFixed(1)}px`}>
-              {widgetPaths.map((variant) => (
-                <HomeWidget variant={variant} t={t} size={widgetSize} />
-              ))}
+            <div
+              class="widgets"
+              style={`top:${widgetsTop.toFixed(1)}px;gap:${(screenW * (ios ? 0.05 : 0.035)).toFixed(1)}px;flex-direction:${ios ? 'row' : 'column'}`}
+            >
+              {widgetPaths.map((variant) =>
+                ios ? <HomeWidget variant={variant} t={t} size={widgetSize} /> : <AndroidWidget variant={variant} t={t} size={widgetSize} />,
+              )}
             </div>
           )}
 

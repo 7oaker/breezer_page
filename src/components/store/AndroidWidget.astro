@@ -1,0 +1,145 @@
+---
+/**
+ * Breezer's Android home-screen widget as redesigned in 1.4.1, rebuilt from
+ * `react_Breezer/android/app/src/main/java/com/breezerapp/breezer/widget/SnusWidget.kt`
+ * and its drawables (widget_background, widget_button, widget_tile), for the Play
+ * images. The App Store images keep HomeWidget, the iOS widget.
+ *
+ * Wide on purpose: these are the layouts a 4x2 widget gets (`StandardLayout`
+ * while tracking, `QuittingLayout` while quitting), which is where the redesign
+ * shows. Laid out in dp at 340 wide, what a four-column widget measures on a
+ * common phone (Glance stretches its 260dp layout to the real width), and
+ * scaled with `zoom` like HomeWidget, so the text stays sharp. The tiles have
+ * 4dp at the sides and a 10sp label, so Polish "Zaoszczędzono" fits.
+ *
+ * Same demo account as the other screens: 2 of 7 today, the last one 20
+ * minutes ago; 24 days snus-free, 243 avoided.
+ */
+import type { AppText } from '../../i18n/appScreens';
+
+interface Props {
+  variant: 'track' | 'quit';
+  t: AppText;
+  /** Rendered width in px. */
+  size: number;
+}
+const { variant, t, size } = Astro.props;
+
+const USAGE = 2;
+const LIMIT = 7;
+// The widget formats money with %.0f and time as whole hours (SnusWidget.kt).
+const SAVED = '61 €';
+const HOURS = '121h';
+---
+
+<div class:list={['aw', `aw--${variant}`]} style={`zoom:${(size / 340).toFixed(4)}`}>
+  {
+    variant === 'track' ? (
+      <div class="aw-col">
+        <div class="aw-count">
+          <span class="aw-usage">{USAGE}</span>
+          <span class="aw-limit"> / {LIMIT}</span>
+        </div>
+        <span class="aw-track">
+          <span class="aw-fill" style={`width:${((USAGE / LIMIT) * 100).toFixed(1)}%`} />
+        </span>
+        <div class="aw-row">
+          <span class="aw-last">{t.app_widget_ago}</span>
+          <span class="aw-button">{t.app_widget_take}</span>
+        </div>
+      </div>
+    ) : (
+      <div class="aw-col">
+        <span class="aw-caption">{t.app_widget_snus_free_for}</span>
+        <div class="aw-count">
+          <span class="aw-days">24</span>
+          <span class="aw-days-word"> {t.app_widget_days}</span>
+        </div>
+        <div class="aw-tiles">
+          <span class="aw-tile"><b>243</b><small>{t.app_widget_avoided}</small></span>
+          <span class="aw-tile"><b>{SAVED}</b><small>{t.app_widget_saved}</small></span>
+          <span class="aw-tile"><b>{HOURS}</b><small>{t.app_widget_time}</small></span>
+        </div>
+      </div>
+    )
+  }
+</div>
+
+<style>
+  /* widget_background: the app's dark, lighter at the top left, 24dp corners. */
+  .aw {
+    width: 340px;
+    box-sizing: border-box;
+    padding: 10px 14px;
+    border-radius: 24px;
+    background: linear-gradient(135deg, #23233a 0%, #14141f 100%);
+    box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.06);
+    color: #fff;
+    font-family: 'Poppins', sans-serif;
+    -webkit-font-smoothing: antialiased;
+    display: flex;
+    align-items: center;
+  }
+  .aw--track { height: 120px; }
+  .aw--quit { height: 156px; }
+
+  .aw-col { width: 100%; display: flex; flex-direction: column; }
+
+  .aw-count { display: flex; align-items: flex-end; white-space: nowrap; }
+  .aw-usage { font-size: 32px; line-height: 1.15; font-weight: 700; }
+  .aw-limit { font-size: 16px; font-weight: 500; color: #9ca3af; padding: 0 0 6px 4px; }
+
+  /* LinearProgressIndicator: 6dp, the brand colour on a faint white track. */
+  .aw-track {
+    display: block;
+    height: 6px;
+    margin-top: 8px;
+    border-radius: 3px;
+    background: rgb(255 255 255 / 0.13);
+    overflow: hidden;
+  }
+  .aw-fill { display: block; height: 100%; border-radius: 3px; background: #1fd9ff; }
+
+  .aw-row { display: flex; align-items: center; justify-content: space-between; margin-top: 10px; }
+  .aw-last { font-size: 12px; color: #6b6b80; }
+  /* widget_button: the primary button's gradient, fully rounded, 112 x 32. */
+  .aw-button {
+    width: 112px;
+    height: 32px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 999px;
+    background: linear-gradient(90deg, #4be6ff 0%, #13a6f0 100%);
+    color: #0b131a;
+    font-size: 13px;
+    font-weight: 700;
+  }
+
+  .aw-caption { font-size: 12px; color: #9ca3af; }
+  .aw-days { font-size: 36px; line-height: 1.15; font-weight: 700; }
+  .aw-days-word { font-size: 16px; font-weight: 500; color: #9ca3af; padding: 0 0 7px 4px; }
+
+  .aw-tiles { display: flex; gap: 8px; margin-top: 12px; }
+  /* widget_tile */
+  .aw-tile {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 8px 4px;
+    border-radius: 14px;
+    background: #2a2a40;
+  }
+  .aw-tile b { font-size: 15px; font-weight: 700; line-height: 1.3; white-space: nowrap; }
+  .aw-tile small {
+    font-size: 10px;
+    line-height: 1.3;
+    color: #9ca3af;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 100%;
+  }
+</style>

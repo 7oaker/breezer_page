@@ -470,13 +470,12 @@ const title = squadRoom ? SQUAD.name : tr('home.quitting.quittersChat');
   }
 
   /* EmojiReactionBar's pill and the "+" that opens the picker: px-2 / px-2.5,
-     2pt vertical padding, a hairline border. */
+     2pt vertical padding, fill only (no edge since 1.4.1, the one-signal rule). */
   .chat-pill,
   .chat-plus {
     display: inline-flex;
     align-items: center;
     padding: 1.3px 5.3px;
-    border: 0.7px solid rgb(55 65 81 / 0.4);
     border-radius: 9999px;
     line-height: 10.6px;
   }
@@ -484,7 +483,6 @@ const title = squadRoom ? SQUAD.name : tr('home.quitting.quittersChat');
     background: rgb(30 30 45 / 0.6);
   }
   .chat-pill--mine {
-    border-color: rgb(31 217 255 / 0.5);
     background: rgb(31 217 255 / 0.2);
   }
   .chat-pill__emoji {

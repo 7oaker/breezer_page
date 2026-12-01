@@ -168,19 +168,19 @@ const TILES: Tile[] = ([
       {
         TILES.map((tile) => (
           <div class:list={['ac-tile', tile.unlocked && 'ac-tile-on']} data-goal-tile={tile.goal ? '' : undefined}>
-            <span
-              class:list={[
-                'ac-icon',
-                tile.add ? 'ac-icon-add' : tile.unlocked ? 'ac-icon-on' : 'ac-icon-off',
-              ]}
-            >
-              <svg
-                viewBox="0 0 512 512"
-                class:list={[tile.add && 'ac-glyph-add']}
-                fill={tile.add ? '#1FD9FF' : tile.unlocked ? '#fff' : '#4b5563'}
-              >
-                <path d={ION[tile.icon]} />
-              </svg>
+            {/* The glyph alone since 1.4.1 (HeroIcon, no plate): a trophy at 30pt,
+                and the plus tile's `add-circle` at 32pt, a cyan disc with the plus cut out. */}
+            <span class="ac-icon">
+              {tile.add ? (
+                <svg viewBox="0 0 512 512" class="ac-glyph-add">
+                  <circle cx="256" cy="256" r="208" fill="#1FD9FF" />
+                  <path d="M256 176v160M176 256h160" stroke="#1E1E2D" stroke-width="32" stroke-linecap="round" />
+                </svg>
+              ) : (
+                <svg viewBox="0 0 512 512" fill={tile.unlocked ? '#fff' : '#4b5563'}>
+                  <path d={ION[tile.icon]} />
+                </svg>
+              )}
             </span>
             <span class:list={['ac-main', tile.add ? 'ac-main-add' : tile.unlocked ? 'ac-main-on' : 'ac-main-off']}>
               {tile.main}
@@ -279,40 +279,24 @@ const TILES: Tile[] = ([
     background: linear-gradient(to bottom right, #0d6bcd, #1fd9ff);
   }
 
-  /* w-10 h-10 rounded-xl mb-1.5. */
+  /* HeroIcon size 30, marginBottom 6; no plate since 1.4.1. */
   .ac-icon {
     display: flex;
     align-items: center;
     justify-content: center;
-    width: 26.6px;
-    height: 26.6px;
+    height: 21.3px;
     margin-bottom: 4px;
-    box-sizing: border-box;
-    border-radius: 8px;
   }
 
   .ac-icon svg {
-    width: 14.6px;
-    height: 14.6px;
+    width: 20px;
+    height: 20px;
   }
 
-  .ac-icon-on {
-    background: rgb(255 255 255 / 0.2);
-  }
-
-  .ac-icon-off {
-    background: rgb(30 30 45 / 0.6);
-  }
-
-  /* AddAchievementTile: bg-secondary/15 with a border-secondary/40, the plus at 28pt. */
-  .ac-icon-add {
-    background: rgb(31 217 255 / 0.15);
-    border: 0.66px solid rgb(31 217 255 / 0.4);
-  }
-
+  /* AddAchievementTile: add-circle at 32pt. */
   .ac-icon .ac-glyph-add {
-    width: 18.6px;
-    height: 18.6px;
+    width: 21.3px;
+    height: 21.3px;
   }
 
   /* font-pbold text-sm, two lines at most. */

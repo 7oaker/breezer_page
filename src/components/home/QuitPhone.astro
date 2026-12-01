@@ -322,15 +322,20 @@ const CONFIG = { quitSeconds: QUIT_SECONDS, habit: HABIT };
   {/* Health and Achievements */}
   <div class="mx-[8px] mt-[18px] flex h-[78px] shrink-0 gap-[6px]">
     <div class="flex w-1/2 flex-col rounded-[11px] bg-gradient-to-br from-[#1E1E2D] to-[#232533] p-[8px]">
+      {/* Since 1.4.1 like every home card: the grey icon before the title, the
+          cyan chevron on the right, no plate (CARD_TITLE_ICON). */}
       <div class="flex items-center justify-between">
-        <span class="text-[11px] font-bold leading-none text-white">{t.app_quit_health}</span>
-        <span class="rounded-[5px] bg-[#ef4444]/15 p-[4px]" aria-hidden="true">
-          <svg width="10" height="10" viewBox="0 0 24 24" fill="#6b7280"
+        <span class="flex min-w-0 items-center gap-[5px] text-[11px] font-bold leading-none text-white">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="#9ca3af" aria-hidden="true"
             ><path
               d="M12 21s-7.5-4.7-9.3-9A5.3 5.3 0 0 1 12 6.6 5.3 5.3 0 0 1 21.3 12c-1.8 4.3-9.3 9-9.3 9Z"
             ></path></svg
           >
+          {t.app_quit_health}
         </span>
+        <svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="#1FD9FF" stroke-width="3" aria-hidden="true"
+          ><path d="m9 5 7 7-7 7" stroke-linecap="round" stroke-linejoin="round"></path></svg
+        >
       </div>
       <p class="mt-[6px] flex items-baseline">
         <span class="text-[12px] font-bold leading-none text-white">{HEALTH_DONE}</span>
@@ -347,13 +352,16 @@ const CONFIG = { quitSeconds: QUIT_SECONDS, habit: HABIT };
 
     <div class="flex w-1/2 flex-col rounded-[11px] bg-gradient-to-br from-[#1E1E2D] to-[#232533] p-[8px]">
       <div class="flex items-center justify-between">
-        <span class="text-[11px] font-bold leading-none text-white">{t.app_quit_achievements}</span>
-        <span class="rounded-[5px] bg-[#facc15]/15 p-[4px]" aria-hidden="true">
-          <svg width="10" height="10" viewBox="0 0 24 24" fill="#6b7280"
+        <span class="flex min-w-0 items-center gap-[5px] text-[11px] font-bold leading-none text-white">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="#9ca3af" aria-hidden="true"
             ><path d="M12 2a5 5 0 1 0 0 10A5 5 0 0 0 12 2Zm-3 11-2 9 5-3 5 3-2-9a7 7 0 0 1-6 0Z"
             ></path></svg
           >
+          {t.app_quit_achievements}
         </span>
+        <svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="#1FD9FF" stroke-width="3" aria-hidden="true"
+          ><path d="m9 5 7 7-7 7" stroke-linecap="round" stroke-linejoin="round"></path></svg
+        >
       </div>
       <p class="mt-[6px] flex items-baseline">
         <span class="text-[12px] font-bold leading-none text-white">{ACHIEVEMENTS_DONE}</span>
@@ -411,8 +419,9 @@ const CONFIG = { quitSeconds: QUIT_SECONDS, habit: HABIT };
   >
     <div class="flex items-center justify-between">
       <span class="flex items-center gap-[5px] text-[11px] font-bold leading-none text-white">
-        {/* Footsteps, the app's icon for this card: two prints walking away. */}
-        <svg width="11" height="11" viewBox="0 0 24 24" fill="#6b7280" aria-hidden="true"
+        {/* Footsteps, the app's icon for this card: two prints walking away, in
+            the grey every home card title icon has since 1.4.1. */}
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="#9ca3af" aria-hidden="true"
           ><ellipse cx="7" cy="7" rx="3" ry="4.2"></ellipse><ellipse cx="7" cy="13.8" rx="2.2" ry="1.8"
           ></ellipse><ellipse cx="17" cy="11" rx="3" ry="4.2"></ellipse><ellipse
             cx="17"
