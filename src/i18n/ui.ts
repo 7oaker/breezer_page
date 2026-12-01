@@ -501,8 +501,13 @@ export const ui = {
   },
 } as const;
 
-/** Every registered locale must appear in `ui`, and with the full key set. */
-const _completeness: Record<Locale, UI> = ui;
+/**
+ * Every registered locale must appear in `ui`, and with the full key set.
+ * Checked against the keys, not against `UI` itself: `as const` makes every
+ * English string a literal type, so comparing with `UI` demanded that German
+ * and Swedish be word for word English and failed on every translation.
+ */
+const _completeness: Record<Locale, Record<keyof UI, string>> = ui;
 void _completeness;
 
 /** Historical name for Locale. Kept because most components import it. */
