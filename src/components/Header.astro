@@ -50,7 +50,7 @@ const nav = [
   // Dropped in a language that has no blog. Linking a Swedish reader into the
   // English blog from the main nav is the thin-locale pattern: a page that
   // presents as Swedish while its links lead somewhere else.
-  ...(routes.blog[lang] ? [{ href: route('blog', lang), label: 'Blog', scroll: false }] : []),
+  ...((routes.blog as LocalePaths)[lang] ? [{ href: route('blog', lang), label: 'Blog', scroll: false }] : []),
 ];
 ---
 

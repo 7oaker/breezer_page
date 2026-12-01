@@ -6,9 +6,8 @@
 import PostCard from './PostCard.astro';
 import GuideCard from './GuideCard.astro';
 import StoreButtons from './StoreButtons.astro';
-import { blogCopy } from '../i18n/blog';
+import { blogCopy, type BlogLang } from '../i18n/blog';
 import type { ImageMetadata } from 'astro';
-import type { Lang } from '../i18n/routes';
 
 interface PostItem {
   href: string;
@@ -24,7 +23,7 @@ interface GuideItem {
   summary: string;
 }
 interface Props {
-  lang: Lang;
+  lang: BlogLang;
   homeHref: string;
   posts: PostItem[];
   guides: GuideItem[];

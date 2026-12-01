@@ -23,6 +23,23 @@ const APP_PAGES = ['snus-tracker', 'zyn-tracker'];
 const extraSchema = APP_PAGES.includes(d.slug) ? [mobileApp as unknown as Record<string, unknown>] : [];
 
 const alternates = setFor(await guideSets(), d.translationKey);
+
+/*
+ * Der Blog-Hub steht bewusst als Zwischenstufe drin, obwohl die URL
+ * /de/<slug> lautet und nicht /de/blog/<slug>. Brotkrumen bilden die
+ * Seitenhierarchie ab, nicht den Verzeichnispfad, und /de/blog listet
+ * diese Guides unter "Guides & Vergleiche". Ohne die Stufe las Google
+ * die Guides als direkt an der Startseite hängend, also als zu nichts
+ * gehörig. Die URLs bleiben, wo sie sind: sie ranken bereits.
+ *
+ * Der Kommentar stand früher zwischen den Attributen von <Article>. Der Build
+ * nahm das hin, die Typprüfung las ihn als nie geschlossenen String.
+ */
+const crumbs = [
+  { name: 'Snus App', path: '/de' },
+  { name: 'Blog', path: '/de/blog' },
+  { name: d.heading, path: `/de/${d.slug}` },
+];
 ---
 
 <Article
@@ -33,19 +50,7 @@ const alternates = setFor(await guideSets(), d.translationKey);
   summary={d.summary}
   path={`/de/${d.slug}`}
   alternates={alternates}
-  {/*
-    Der Blog-Hub steht bewusst als Zwischenstufe drin, obwohl die URL
-    /de/<slug> lautet und nicht /de/blog/<slug>. Brotkrumen bilden die
-    Seitenhierarchie ab, nicht den Verzeichnispfad, und /de/blog listet
-    diese Guides unter "Guides & Vergleiche". Ohne die Stufe las Google
-    die Guides als direkt an der Startseite hängend, also als zu nichts
-    gehörig. Die URLs bleiben, wo sie sind: sie ranken bereits.
-  */}
-  crumbs={[
-    { name: 'Snus App', path: '/de' },
-    { name: 'Blog', path: '/de/blog' },
-    { name: d.heading, path: `/de/${d.slug}` },
-  ]}
+  crumbs={crumbs}
   extraSchema={extraSchema}
   publishDate={d.publishDate}
   updatedDate={d.updatedDate}

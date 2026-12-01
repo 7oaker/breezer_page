@@ -1,7 +1,14 @@
-import type { Lang } from './routes';
+import type { routes } from './routes';
+
+/**
+ * The languages that have a blog, read off the route map. Swedish has none, so
+ * the copy below needs no Swedish entry, and adding a blog route for a language
+ * makes the compiler ask for its copy.
+ */
+export type BlogLang = keyof typeof routes.blog;
 
 /** Copy for the blog hub, kept out of the page templates so both locales stay in step. */
-export const blogCopy: Record<Lang, {
+export const blogCopy: Record<BlogLang, {
   title: string; description: string; h1: string; intro: string;
   postsHeading: string; guidesHeading: string; guidesIntro: string;
   empty: string; emptyTitle: string; ctaHeading: string; ctaBody: string; crumbHome: string;

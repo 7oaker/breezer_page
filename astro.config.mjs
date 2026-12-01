@@ -13,6 +13,11 @@ const SITE = 'https://breezer.now';
  * container reachable by keyboard, which a focusable-less overflow box is not.
  */
 function rehypeTableScroll() {
+  /**
+   * A hast node, typed only as far as this walk reads and writes it.
+   * @typedef {{ type: string, tagName?: string, properties?: Record<string, unknown>, children?: HastNode[] }} HastNode
+   */
+  /** @param {HastNode} node */
   const wrap = (node) => {
     if (!node.children) return;
     node.children = node.children.map((child) => {

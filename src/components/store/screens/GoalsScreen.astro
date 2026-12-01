@@ -119,8 +119,12 @@ const ringUnlocked = BUILTIN.filter((a) => STATS[a.type] >= a.target).length;
 /** `subLabel`: "current / target unit" until it is reached. */
 const goalSub = `${Math.round(STATS.money)} / ${GOAL_TARGET} ${CURRENCY}`;
 
-/** The plus, then the user's goals, then the built-in 24 (achievements.jsx's one grid). */
-const TILES: Tile[] = [
+/**
+ * The plus, then the user's goals, then the built-in 24 (achievements.jsx's one grid).
+ * `satisfies` rather than an annotation on the slice result: `.slice()` drops the
+ * contextual type, and `icon: 'add'` then widens to string.
+ */
+const TILES: Tile[] = ([
   { add: true, main: tr('achievements.custom.add'), sub: tr('achievements.custom.addSub'), unlocked: false, icon: 'add' },
   { goal: true, main: GOAL_TITLE[lang] ?? GOAL_TITLE.en, sub: goalSub, unlocked: STATS.money >= GOAL_TARGET, icon: 'cash' },
   ...BUILTIN.map((a) => {
@@ -133,7 +137,7 @@ const TILES: Tile[] = [
           : tr(`achievements.units.${a.unitKey}`, { count: a.unitCount! });
     return { main, sub: tr(`achievements.${a.subKey}`), unlocked, icon: (unlocked ? 'trophy' : 'trophy-outline') as Ion };
   }),
-].slice(0, 18);
+] satisfies Tile[]).slice(0, 18);
 ---
 
 <AppScreen bare scale={scale}>

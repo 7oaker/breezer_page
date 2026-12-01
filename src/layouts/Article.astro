@@ -96,8 +96,9 @@ const bodyAfter = secondH2 > 0 ? body.slice(secondH2) : '';
 // where it does not. Sending a Swedish reader to the English blog would be
 // the one internal link on the page that leaves the language, which is
 // exactly the pattern the nav filtering avoids.
-const backHref = routes.blog[lang] ?? route('home', lang);
-const backLabel = routes.blog[lang] ? copy.backToIndex : copy.backToHome;
+const blogPath = (routes.blog as LocalePaths)[lang];
+const backHref = blogPath ?? route('home', lang);
+const backLabel = blogPath ? copy.backToIndex : copy.backToHome;
 
 // A named person in the registry gets a full Person node and a visible box; an
 // unlisted name falls back to the organisation. See src/data/authors.ts for why.

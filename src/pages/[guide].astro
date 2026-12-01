@@ -23,6 +23,14 @@ const APP_PAGES = ['snus-tracker', 'zyn-tracker'];
 const extraSchema = APP_PAGES.includes(d.slug) ? [mobileApp as unknown as Record<string, unknown>] : [];
 
 const alternates = setFor(await guideSets(), d.translationKey);
+
+// See src/pages/de/[guide].astro for why the blog hub is a crumb here even
+// though the URL is /<slug> and not /blog/<slug>.
+const crumbs = [
+  { name: 'Snus App', path: '/' },
+  { name: 'Blog', path: '/blog' },
+  { name: d.heading, path: `/${d.slug}` },
+];
 ---
 
 <Article
@@ -33,13 +41,7 @@ const alternates = setFor(await guideSets(), d.translationKey);
   summary={d.summary}
   path={`/${d.slug}`}
   alternates={alternates}
-  {/* See src/pages/de/[guide].astro for why the blog hub is a crumb here
-      even though the URL is /<slug> and not /blog/<slug>. */}
-  crumbs={[
-    { name: 'Snus App', path: '/' },
-    { name: 'Blog', path: '/blog' },
-    { name: d.heading, path: `/${d.slug}` },
-  ]}
+  crumbs={crumbs}
   extraSchema={extraSchema}
   publishDate={d.publishDate}
   updatedDate={d.updatedDate}
