@@ -43,7 +43,7 @@ Fairnesshalber vorweg: Diese Seite stammt von Breezer, wir sind also nicht neutr
 | **Tracking kostenlos nutzbar** | **ja** | **nein, Premium-Abo nötig** |
 | Altersfreigabe | 18+ | 18+ |
 
-Die letzte inhaltliche Zeile ist der greifbarste Unterschied. Bei Snusless sind die Tracking-Funktionen laut Store-Eintrag an ein Premium-Abo gebunden, angegeben mit Stufen ab etwa 1,99 Euro wöchentlich, 4,99 Euro monatlich oder 17,99 Euro jährlich, jeweils automatisch verlängernd. Bei Breezer kostet das Erfassen nichts.
+Die letzte inhaltliche Zeile ist der greifbarste Unterschied. Bei Snusless sind die Tracking-Funktionen laut Store-Eintrag an ein Premium-Abo gebunden, angegeben mit Stufen ab etwa 1,99 Euro wöchentlich, 4,99 Euro monatlich oder 17,99 Euro jährlich, jeweils automatisch verlängernd. Bei Breezer kostet das Erfassen nichts. Wie die übrigen Snus- und Pouch-Tracker ihr Tracking bepreisen, Wochenabos eingeschlossen, steht im [Preisvergleich der Snus-Apps](/de/blog/snus-app-preise).
 
 ## Wann Snusless die bessere Wahl ist
 
