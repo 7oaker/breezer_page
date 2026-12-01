@@ -19,6 +19,13 @@
  * are wrong and are therefore said out loud on the page: the chat itself is
  * free, only photos are Pro, and drops are visible to everyone, only the rounds
  * flagged Pro need a subscription to enter.
+ *
+ * Checked again on 01.12.2026 against `release/1.4.1`: streak freezes, the
+ * cut-down plan with its pacing, the first quit week, widgets and offline
+ * logging are all free (no Pro check in `app/streak.jsx`, `app/reduce.jsx`,
+ * `lib/quitWeek.js` beyond the symptom rows). The nicotine chart is the one new
+ * Pro piece and sits with the premium statistics. Onboarding ends with one Pro
+ * offer that can be closed, so no copy here may claim "no paywall".
  */
 import type { Locale } from './locales';
 import type { QA } from './faq';
@@ -60,6 +67,24 @@ export interface PricingCopy {
   storeNote: string;
   faqHeading: string;
   faq: QA[];
+  /**
+   * The homepage band (`components/home/PricingBand.astro`). It reuses the plan
+   * names, Pro price and Pro note from `plans` above, so the prices stay in one
+   * place. `free` is the free half in six lines, worded as the app words it.
+   *
+   * `showPrice: false` is for a locale that pays in another currency and has no
+   * Pro page of its own: the band then says the price is in the store instead of
+   * printing a euro figure the reader will never be charged.
+   */
+  home: {
+    eyebrow: string;
+    heading: string;
+    body: string;
+    free: string[];
+    showPrice: boolean;
+    priceInStore: string;
+    link: string;
+  };
 }
 
 export const pricing: Record<Locale, PricingCopy> = {
@@ -67,7 +92,7 @@ export const pricing: Record<Locale, PricingCopy> = {
     title: 'Breezer Pro vs Free: What You Get, What It Costs',
     heading: 'Pro vs Free',
     intro:
-      'Logging pouches, statistics, friends, the ranking, the chat and Quit Mode all work without paying. Pro adds depth on top.',
+      'Logging pouches, cutting down, statistics, friends, the ranking, the chat and Quit Mode all work without paying. Pro adds depth on top.',
     cansLead: 'A month of Pro costs less than half a can.',
     cansBody:
       'A can of pouches runs about €6.50. A whole year of Pro is roughly three of them — against the €1,190 a year that a can every two days actually costs.',
@@ -76,7 +101,7 @@ export const pricing: Record<Locale, PricingCopy> = {
         name: 'Free',
         price: '€0',
         period: 'forever, no trial clock',
-        note: 'Everything you need to track or to quit, friends and chat included.',
+        note: 'Everything you need to track, cut down or quit, friends and chat included.',
       },
       pro: {
         name: 'Pro',
@@ -96,12 +121,16 @@ export const pricing: Record<Locale, PricingCopy> = {
     rows: {
       track: [
         { label: 'Snus counter, every brand, one tap', free: true },
+        { label: 'Widgets, and logging without reception', free: true },
+        { label: 'Streaks, with streak freezes for a missed day', free: true },
+        { label: 'Cut-down plan: weekly steps and pacing', free: true },
         { label: 'Customised profile and daily limit', free: true },
         { label: 'Link with friends', free: true },
         { label: 'Ranking and activities', free: true },
         { label: 'Global chat', free: true },
         { label: 'Statistics for the current period', free: true },
         { label: 'Premium statistics: earlier periods, brand and strength', free: false },
+        { label: 'Nicotine chart: mg per day and the daily curve', free: false },
         { label: 'Full snuser feed', free: false },
         { label: 'Photos in chat', free: false },
         { label: 'Drops and merch lotteries: entering Pro rounds', free: false },
@@ -109,6 +138,7 @@ export const pricing: Record<Locale, PricingCopy> = {
       ],
       quit: [
         { label: 'Quit Mode: days snus-free, savings, pouches avoided', free: true },
+        { label: 'Your first quit week, day by day', free: true },
         { label: 'Quitting statistics', free: true },
         { label: 'The first four health improvements', free: true },
         { label: 'Global chat and the quitting community', free: true },
@@ -158,7 +188,7 @@ export const pricing: Record<Locale, PricingCopy> = {
     faq: [
       {
         q: 'Is Breezer free?',
-        a: 'Yes, and not in the trial sense. Logging pouches, your profile, friends, the ranking, the activity feed, the global chat and Quit Mode with its statistics all work without paying. Pro is a subscription for depth on top of that.',
+        a: 'Yes, and not in the trial sense. Logging pouches, your profile, the cut-down plan, streaks, friends, the ranking, the activity feed, the global chat and Quit Mode with its statistics all work without paying. Pro is a subscription for depth on top of that.',
       },
       {
         q: 'What does Breezer Pro cost?',
@@ -185,12 +215,28 @@ export const pricing: Record<Locale, PricingCopy> = {
         a: 'One week, once per person, on both the monthly and the yearly plan. Cancel during that week and you are not charged.',
       },
     ],
+    home: {
+      eyebrow: 'What it costs',
+      heading: 'Free means free here.',
+      body: 'Everything you need to track, cut down or quit costs nothing. There is no weekly subscription, and Pro is not an entry fee: it is for people who want more depth, and it pays for the servers.',
+      free: [
+        'One-tap logging, widgets, works offline',
+        'Daily limit, streaks and streak freezes',
+        'Cut-down plan with weekly steps and pacing',
+        'Statistics for the current period',
+        'Quit Mode, your first quit week, savings',
+        'Friends, ranking, activities and global chat',
+      ],
+      showPrice: true,
+      priceInStore: '',
+      link: 'See exactly what is free and what is Pro',
+    },
   },
   de: {
     title: 'Breezer Pro vs Gratis: Was du bekommst, was es kostet',
     heading: 'Pro vs Gratis',
     intro:
-      'Beutel loggen, Statistiken, Freunde, das Ranking, der Chat und der Quit-Modus funktionieren ohne Bezahlung. Pro gibt Tiefe dazu.',
+      'Beutel loggen, Reduzieren, Statistiken, Freunde, das Ranking, der Chat und der Quit-Modus funktionieren ohne Bezahlung. Pro gibt Tiefe dazu.',
     cansLead: 'Ein Monat Pro kostet weniger als eine halbe Dose.',
     cansBody:
       'Eine Dose Nikotinbeutel kostet in der Trafik rund 6,50 €. Ein ganzes Jahr Pro sind etwa drei davon — gegen die 1.190 € im Jahr, die eine Dose alle zwei Tage tatsächlich kostet.',
@@ -199,7 +245,7 @@ export const pricing: Record<Locale, PricingCopy> = {
         name: 'Gratis',
         price: '0 €',
         period: 'dauerhaft, keine ablaufende Testphase',
-        note: 'Alles, was du zum Tracken oder Aufhören brauchst, Freunde und Chat inklusive.',
+        note: 'Alles, was du zum Tracken, Reduzieren oder Aufhören brauchst, Freunde und Chat inklusive.',
       },
       pro: {
         name: 'Pro',
@@ -219,12 +265,16 @@ export const pricing: Record<Locale, PricingCopy> = {
     rows: {
       track: [
         { label: 'Snus-Zähler, jede Marke, ein Tap', free: true },
+        { label: 'Widgets, und Loggen ohne Empfang', free: true },
+        { label: 'Streaks, mit Streak-Freezes für einen verpassten Tag', free: true },
+        { label: 'Reduzieren: Stufenplan und Takt', free: true },
         { label: 'Individuelles Profil und Tageslimit', free: true },
         { label: 'Freunde verknüpfen', free: true },
         { label: 'Ranking und Aktivitäten', free: true },
         { label: 'Globaler Chat', free: true },
         { label: 'Statistiken im aktuellen Zeitraum', free: true },
         { label: 'Premium-Statistiken: frühere Zeiträume, Marke und Stärke', free: false },
+        { label: 'Nikotin-Diagramm: mg pro Tag und Tageskurve', free: false },
         { label: 'Vollständiger Snus-Feed', free: false },
         { label: 'Fotos im Chat', free: false },
         { label: 'Drops und Merch-Verlosungen: bei Pro-Ziehungen mitmachen', free: false },
@@ -232,6 +282,7 @@ export const pricing: Record<Locale, PricingCopy> = {
       ],
       quit: [
         { label: 'Quit-Modus: snusfreie Tage, Ersparnis, ausgelassene Beutel', free: true },
+        { label: 'Deine erste Woche nach dem Aufhören, Tag für Tag', free: true },
         { label: 'Aufhör-Statistiken', free: true },
         { label: 'Die ersten vier Gesundheitsverbesserungen', free: true },
         { label: 'Globaler Chat und die Community der Aufhörenden', free: true },
@@ -281,7 +332,7 @@ export const pricing: Record<Locale, PricingCopy> = {
     faq: [
       {
         q: 'Ist Breezer kostenlos?',
-        a: 'Ja, und nicht im Sinne einer Testphase. Beutel loggen, dein Profil, Freunde, das Ranking, der Aktivitäten-Feed, der globale Chat und der Quit-Modus mit seinen Statistiken funktionieren ohne Bezahlung. Pro ist ein Abo für die Tiefe darüber hinaus.',
+        a: 'Ja, und nicht im Sinne einer Testphase. Beutel loggen, dein Profil, der Stufenplan zum Reduzieren, Streaks, Freunde, das Ranking, der Aktivitäten-Feed, der globale Chat und der Quit-Modus mit seinen Statistiken funktionieren ohne Bezahlung. Pro ist ein Abo für die Tiefe darüber hinaus.',
       },
       {
         q: 'Was kostet Breezer Pro?',
@@ -308,12 +359,28 @@ export const pricing: Record<Locale, PricingCopy> = {
         a: 'Eine Woche, einmalig pro Person, beim Monats- wie beim Jahresabo. Wer innerhalb dieser Woche kündigt, zahlt nichts.',
       },
     ],
+    home: {
+      eyebrow: 'Was es kostet',
+      heading: 'Gratis heißt hier gratis.',
+      body: 'Alles, was du zum Tracken, Reduzieren oder Aufhören brauchst, kostet nichts. Es gibt kein Wochen-Abo, und Pro ist kein Eintrittsgeld: Es ist für alle, die mehr Tiefe wollen, und es bezahlt die Server.',
+      free: [
+        'Loggen mit einem Tipp, Widgets, auch offline',
+        'Tageslimit, Streaks und Streak-Freezes',
+        'Reduzieren mit Stufenplan und Takt',
+        'Statistiken im aktuellen Zeitraum',
+        'Quit-Modus, deine erste Woche, Ersparnis',
+        'Freunde, Ranking, Aktivitäten und globaler Chat',
+      ],
+      showPrice: true,
+      priceInStore: '',
+      link: 'Genau sehen, was gratis ist und was Pro',
+    },
   },
   sv: {
     title: 'Breezer Pro vs gratis: vad du får och vad det kostar',
     heading: 'Pro vs gratis',
     intro:
-      'Logga prillor, statistik, vänner, topplistan, chatten och Quit-läget fungerar utan att betala. Pro lägger till djupet ovanpå.',
+      'Logga prillor, dra ner, statistik, vänner, topplistan, chatten och Quit-läget fungerar utan att betala. Pro lägger till djupet ovanpå.',
     cansLead: 'En månad Pro kostar mindre än en halv dosa.',
     cansBody:
       'En dosa nikotinportioner kostar runt 6,50 €. Ett helt år med Pro är ungefär tre dosor — mot de cirka 1 190 € per år som en dosa varannan dag faktiskt kostar.',
@@ -322,7 +389,7 @@ export const pricing: Record<Locale, PricingCopy> = {
         name: 'Gratis',
         price: '0 €',
         period: 'för alltid, ingen provperiod som tar slut',
-        note: 'Allt du behöver för att tracka eller sluta, vänner och chatt inkluderat.',
+        note: 'Allt du behöver för att tracka, dra ner eller sluta, vänner och chatt inkluderat.',
       },
       pro: {
         name: 'Pro',
@@ -342,12 +409,16 @@ export const pricing: Record<Locale, PricingCopy> = {
     rows: {
       track: [
         { label: 'Snusräknare, alla märken, ett tryck', free: true },
+        { label: 'Widgets, och loggning utan täckning', free: true },
+        { label: 'Streaks, med frysningar för en missad dag', free: true },
+        { label: 'Dra ner: nedtrappningsplan och takt', free: true },
         { label: 'Egen profil och dagsgräns', free: true },
         { label: 'Lägg till vänner', free: true },
         { label: 'Topplista och aktiviteter', free: true },
         { label: 'Global chatt', free: true },
         { label: 'Statistik för den aktuella perioden', free: true },
         { label: 'Premiumstatistik: tidigare perioder, märke och styrka', free: false },
+        { label: 'Nikotindiagram: mg per dag och dagskurvan', free: false },
         { label: 'Hela gemenskapsflödet', free: false },
         { label: 'Foton i chatten', free: false },
         { label: 'Drops och utlottningar: delta i Pro-omgångar', free: false },
@@ -355,6 +426,7 @@ export const pricing: Record<Locale, PricingCopy> = {
       ],
       quit: [
         { label: 'Quit-läget: snusfria dagar, sparat, uteblivna prillor', free: true },
+        { label: 'Din första vecka, dag för dag', free: true },
         { label: 'Statistik för snusstoppet', free: true },
         { label: 'De första fyra hälsoförbättringarna', free: true },
         { label: 'Global chatt och gemenskapen som slutar', free: true },
@@ -404,7 +476,7 @@ export const pricing: Record<Locale, PricingCopy> = {
     faq: [
       {
         q: 'Är Breezer gratis?',
-        a: 'Ja, och inte som en provperiod. Logga prillor, profilen, vänner, topplistan, aktivitetsflödet, den globala chatten och Quit-läget med statistiken fungerar utan att betala. Pro är en prenumeration för djupet ovanpå.',
+        a: 'Ja, och inte som en provperiod. Logga prillor, profilen, nedtrappningsplanen, streaks, vänner, topplistan, aktivitetsflödet, den globala chatten och Quit-läget med statistiken fungerar utan att betala. Pro är en prenumeration för djupet ovanpå.',
       },
       {
         q: 'Vad kostar Breezer Pro?',
@@ -431,5 +503,23 @@ export const pricing: Record<Locale, PricingCopy> = {
         a: 'En vecka, en gång per person, på både månads- och årsplanen. Säger du upp under veckan debiteras du inget.',
       },
     ],
+    home: {
+      eyebrow: 'Vad det kostar',
+      heading: 'Gratis betyder gratis här.',
+      body: 'Allt du behöver för att tracka, dra ner eller sluta kostar ingenting. Det finns ingen veckoprenumeration, och Pro är ingen entréavgift: det är för den som vill ha mer djup, och det betalar servrarna.',
+      free: [
+        'Logga med ett tryck, widgets, även offline',
+        'Dagsgräns, streaks och frysningar',
+        'Dra ner med veckosteg och takt',
+        'Statistik för den aktuella perioden',
+        'Quit-läget, din första vecka, sparade pengar',
+        'Vänner, topplista, aktiviteter och global chatt',
+      ],
+      // Sweden pays in kronor and there is no Swedish Pro page yet, so the band
+      // matches the Swedish homepage FAQ and points to the store for the price.
+      showPrice: false,
+      priceInStore: 'Priset i kronor står i App Store och Google Play.',
+      link: '',
+    },
   },
 };

@@ -43,7 +43,7 @@ In fairness, up front: this page is published by Breezer, so we are not a neutra
 | **Tracking usable for free** | **yes** | **no, premium subscription required** |
 | Age rating | 18+ | 18+ |
 
-The last substantive row is the most tangible difference. Snusless's listing puts the tracking features behind a premium subscription, quoted at tiers from around €1.99 weekly, €4.99 monthly or €17.99 yearly, all auto-renewing. Breezer charges nothing to log.
+The last substantive row is the most tangible difference. Snusless's listing puts the tracking features behind a premium subscription, quoted at tiers from around €1.99 weekly, €4.99 monthly or €17.99 yearly, all auto-renewing. Breezer charges nothing to log. How the other snus and pouch trackers price their tracking, weekly plans included, is laid out in [what snus and Zyn tracker apps cost](/blog/snus-app-prices).
 
 ## When Snusless is the better choice
 

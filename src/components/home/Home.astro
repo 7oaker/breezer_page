@@ -10,6 +10,7 @@ import StatsPhone from './StatsPhone.astro';
 import QuitPhone from './QuitPhone.astro';
 import AppHandCursor from './AppHandCursor.astro';
 import CommunityStats from './CommunityStats.astro';
+import PricingBand from './PricingBand.astro';
 import type { UI } from '../../i18n/ui';
 import { siteText } from '../../i18n/siteScreens';
 import type { Lang } from '../../i18n/routes';
@@ -599,7 +600,7 @@ const screenModes = [
                     showAllLabel={t.features_show_all}
                     showLessLabel={t.features_show_less}
                     features={[
-                      { icon: 'analytics', title: t.premium_tracking_charts, text: t.advanced_analytics_with_beautiful_visual_charts, lead: true },
+                      { icon: 'analytics', title: t.tracking_and_charts, text: t.every_pouch_counted_as_a_chart, lead: true },
                       { icon: 'group', title: t.link_with_friends, text: t.connect_and_share_your_journey_with },
                       { icon: 'leaderboard', title: t.ranking_and_activities, text: t.compete_on_leaderboards_and_track_activities },
                       { icon: 'notifications', title: t.smart_notifications, text: t.see_when_your_friends_take_snus },
@@ -816,6 +817,13 @@ const screenModes = [
        
 
       
+      {/*
+        What it costs, after what it does: the free half in one list, Pro in one
+        card, and a link to the full comparison. Before the founder's quote,
+        because the price is the evidence and the quote is the reason.
+      */}
+      <PricingBand lang={lang} />
+
       {/*
         What the app is for, between the argument and the proof: the sections
         above make the case, the screenshots below show the thing, and this says

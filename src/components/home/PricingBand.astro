@@ -1,0 +1,115 @@
+---
+/**
+ * What it costs, on the homepage, in one band.
+ *
+ * The sections above list what the app does. This one says how much of it is
+ * free, which is the half a visitor cannot see in a screenshot and the first
+ * thing they check in the store. It sits before the founder's quote on purpose:
+ * the price is the evidence, the quote is the reason.
+ *
+ * It states facts about Breezer only. No other app is named and nothing is
+ * called cheaper than anything, because a comparison has to be provable and the
+ * reader draws it anyway once "no weekly subscription" is on the page. The named
+ * comparisons live on the vs pages, dated and sourced.
+ *
+ * Visually it is the Pro page's plan pair, shrunk: the same bordered free card
+ * and the same gradient Pro card, so the click through to the Pro page lands on
+ * a layout the visitor has already understood. The free card is the wider one,
+ * because on this page the free half is the argument.
+ *
+ * Copy and prices come from `src/i18n/pricing.ts`, the one file prices are kept
+ * in. A locale without its own Pro page gets no link, rather than a link that
+ * drops a Swedish reader on an English page.
+ */
+import type { Lang } from '../../i18n/routes';
+import { routes, type LocalePaths } from '../../i18n/routes';
+import { pricing } from '../../i18n/pricing';
+
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+const p = pricing[lang];
+const h = p.home;
+const href = (routes.pricing as LocalePaths)[lang];
+---
+
+<section id="free" class="relative z-20 pt-[110px]">
+  <div class="container lg:max-w-[1120px]">
+    <div class="wow fadeInUp mx-auto max-w-[690px] text-center" data-wow-delay=".1s">
+      <span class="mb-4 block text-lg font-medium text-primary md:text-[22px]">{h.eyebrow}</span>
+      <h2 class="mb-4 text-3xl font-bold text-black dark:text-white sm:text-4xl md:text-[44px] md:leading-tight">
+        {h.heading}
+      </h2>
+      <p class="text-base leading-relaxed text-body">{h.body}</p>
+    </div>
+
+    <div
+      class="wow fadeInUp mx-auto mt-12 grid max-w-[1000px] gap-5 md:grid-cols-[3fr_2fr]"
+      data-wow-delay=".2s"
+    >
+      <div class="rounded-3xl border border-stroke bg-white p-7 dark:border-stroke-dark dark:bg-dark sm:p-9">
+        <div class="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+          <h3 class="text-lg font-semibold text-black dark:text-white">{p.plans.free.name}</h3>
+          <p class="text-sm text-body dark:text-white/60">{p.plans.free.period}</p>
+        </div>
+        <ul class="mt-6 grid gap-4 sm:grid-cols-2">
+          {h.free.map((item) => (
+            <li class="flex items-start gap-3">
+              <span
+                class="mt-[1px] flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-primary/10 text-[11px] font-bold text-primary dark:bg-primary-light/20 dark:text-primary-light"
+                aria-hidden="true"
+              >✓</span>
+              <span class="min-w-0 text-[15px] leading-relaxed text-black dark:text-white">{item}</span>
+            </li>
+          ))}
+        </ul>
+      </div>
+
+      <div class="band-pro flex flex-col rounded-3xl bg-gradient-2 p-7 text-white shadow-input sm:p-9">
+        <div class="flex items-center justify-between gap-4">
+          <h3 class="text-lg font-semibold">{p.plans.pro.name}</h3>
+          <span class="rounded-full bg-white px-3 py-1 text-xs font-semibold text-primary">
+            {p.plans.pro.trial}
+          </span>
+        </div>
+
+        {h.showPrice ? (
+          <>
+            <p class="mt-6 flex items-baseline gap-2">
+              <span class="text-5xl font-bold tabular-nums leading-none">{p.plans.pro.price}</span>
+              <span class="text-sm text-white/80">{p.plans.pro.period}</span>
+            </p>
+            <p class="mt-3 text-sm tabular-nums text-white/90">{p.plans.pro.second}</p>
+          </>
+        ) : (
+          <p class="mt-6 text-base leading-relaxed text-white/90">{h.priceInStore}</p>
+        )}
+
+        <p class="mt-6 text-base leading-relaxed text-white/85">{p.plans.pro.note}</p>
+
+        {href && h.link && (
+          <a
+            href={href}
+            class="mt-auto inline-flex items-center gap-2 pt-8 text-[15px] font-semibold text-white underline decoration-white/40 underline-offset-4 transition hover:decoration-white"
+          >
+            {h.link}
+            <span aria-hidden="true">→</span>
+          </a>
+        )}
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  /*
+    White body text on the brand gradient loses its edge at the gradient's light
+    end (#1FD9FF). Same fix as the Pro page: a shadow in the gradient's dark end,
+    so the card keeps its colour and the type gets its edge back.
+  */
+  .band-pro p,
+  .band-pro a {
+    text-shadow: 0 1px 2px rgba(6, 42, 86, 0.38);
+  }
+</style>
