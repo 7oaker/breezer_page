@@ -1,21 +1,28 @@
 ---
 /**
- * Breezer's Android home-screen widget as redesigned in 1.4.1, rebuilt from
+ * Breezer's Android home-screen widget as redesigned in 1.4.2, rebuilt from
  * `react_Breezer/android/app/src/main/java/com/breezerapp/breezer/widget/SnusWidget.kt`
- * and its drawables (widget_background, widget_button, widget_tile), for the Play
- * images. The App Store images keep HomeWidget, the iOS widget.
+ * and its drawables, for the Play images. The App Store images keep HomeWidget,
+ * the iOS widget.
  *
- * Wide on purpose: these are the layouts a 4x2 widget gets (`StandardLayout`
- * while tracking, `QuittingLayout` while quitting), which is where the redesign
- * shows. Laid out in dp at 340 wide, what a four-column widget measures on a
- * common phone (Glance stretches its 260dp layout to the real width), and
- * scaled with `zoom` like HomeWidget, so the text stays sharp. The tiles have
- * 4dp at the sides and a 10sp label, so Polish "Zaoszczędzono" fits.
+ * Wide on purpose: these are the layouts a 4x2 widget gets, which is where the
+ * redesign shows.
+ * - `track` (`LargeLayout` at two rows): the count with the pouch, the time and
+ *   the streak beside it, the week as seven bars, and the button, which is the
+ *   progress bar and fills with the day's share of the limit.
+ * - `quit` (`QuittingLayout` at two rows): the picture chosen in the app behind
+ *   it, the days, the tip of the day, the next milestone on one line, and the
+ *   three figures.
+ *
+ * Laid out in dp at 340 wide, what a four-column widget measures on a common
+ * phone, and scaled with `zoom` like HomeWidget, so the text stays sharp.
  *
  * Same demo account as the other screens: 2 of 7 today, the last one 20
  * minutes ago; 24 days snus-free, 243 avoided.
  */
 import type { AppText } from '../../i18n/appScreens';
+import pouch from '../../assets/images/store/widget/pouch.png';
+import quitPicture from '../../assets/images/store/widget/quit-mountains.jpg';
 
 interface Props {
   variant: 'track' | 'quit';
@@ -27,33 +34,84 @@ const { variant, t, size } = Astro.props;
 
 const USAGE = 2;
 const LIMIT = 7;
+const STREAK = 12;
+const FILL = `${((USAGE / LIMIT) * 100).toFixed(1)}%`;
+// The week before today, oldest first; one day over the limit, as the widget marks it.
+const WEEK = [5, 6, 3, 8, 6, 4, USAGE];
+const TOP = Math.max(LIMIT, ...WEEK);
+// Narrow weekday names in the image's language, ending on a Friday like the app's own demo.
+const weekday = new Intl.DateTimeFormat(t.app_lang, { weekday: 'narrow' });
+const LETTERS = WEEK.map((_, i) => weekday.format(new Date(2026, 11, 5 + i)));
 // The widget formats money with %.0f and time as whole hours (SnusWidget.kt).
 const SAVED = '61 €';
 const HOURS = '121h';
+const DAYS = 24;
+const NEXT_DAY = 30;
 ---
 
-<div class:list={['aw', `aw--${variant}`]} style={`zoom:${(size / 340).toFixed(4)}`}>
+<div
+  class:list={['aw', `aw--${variant}`]}
+  style={`zoom:${(size / 340).toFixed(4)};${variant === 'quit' ? `--picture:url(${quitPicture.src})` : ''}`}
+>
   {
     variant === 'track' ? (
       <div class="aw-col">
-        <div class="aw-count">
-          <span class="aw-usage">{USAGE}</span>
-          <span class="aw-limit"> / {LIMIT}</span>
+        <div class="aw-head">
+          <div class="aw-count">
+            <span class="aw-usage">{USAGE}</span>
+            <span class="aw-limit"> / {LIMIT}</span>
+            <img src={pouch.src} alt="" />
+          </div>
+          <div class="aw-side">
+            <span class="aw-last">{t.app_widget_ago}</span>
+            <span class="aw-streak">
+              <i />
+              {STREAK} {t.app_widget_days}
+            </span>
+          </div>
         </div>
-        <span class="aw-track">
-          <span class="aw-fill" style={`width:${((USAGE / LIMIT) * 100).toFixed(1)}%`} />
+        <div class="aw-week">
+          {WEEK.map((n, i) => (
+            <span class="aw-day">
+              <span class="aw-slot">
+                <span
+                  class:list={['aw-bar', i === WEEK.length - 1 && 'aw-bar--today', n > LIMIT && 'aw-bar--over']}
+                  style={`height:${Math.max(3, (n / TOP) * 100).toFixed(1)}%`}
+                />
+              </span>
+              <small class:list={[i === WEEK.length - 1 && 'aw-today']}>{LETTERS[i]}</small>
+            </span>
+          ))}
+        </div>
+        <span class="aw-button" style={`--fill:${FILL}`}>
+          <span class="aw-button-fill" />
+          <span class="aw-button-label">{t.app_widget_take}</span>
+          <span class="aw-button-label aw-button-label--on">{t.app_widget_take}</span>
         </span>
-        <div class="aw-row">
-          <span class="aw-last">{t.app_widget_ago}</span>
-          <span class="aw-button">{t.app_widget_take}</span>
-        </div>
       </div>
     ) : (
       <div class="aw-col">
-        <span class="aw-caption">{t.app_widget_snus_free_for}</span>
-        <div class="aw-count">
-          <span class="aw-days">24</span>
-          <span class="aw-days-word"> {t.app_widget_days}</span>
+        <div class="aw-head aw-head--quit">
+          <div>
+            <span class="aw-caption">{t.app_widget_snus_free_for}</span>
+            <div class="aw-count">
+              <span class="aw-days">{DAYS}</span>
+              <span class="aw-days-word"> {t.app_widget_days}</span>
+            </div>
+          </div>
+          <div class="aw-tip">
+            <b>{t.app_widget_tip_headline}</b>
+            <span>{t.app_widget_tip_line}</span>
+          </div>
+        </div>
+        <div class="aw-next">
+          <b>{t.app_widget_next}</b>
+          <span class="aw-next-bar">
+            <span style={`width:${((DAYS / NEXT_DAY) * 100).toFixed(1)}%`} />
+          </span>
+          <small>
+            {DAYS} / {NEXT_DAY} {t.app_widget_days}
+          </small>
         </div>
         <div class="aw-tiles">
           <span class="aw-tile"><b>243</b><small>{t.app_widget_avoided}</small></span>
@@ -69,6 +127,7 @@ const HOURS = '121h';
   /* widget_background: the app's dark, lighter at the top left, 24dp corners. */
   .aw {
     width: 340px;
+    height: 190px;
     box-sizing: border-box;
     padding: 10px 14px;
     border-radius: 24px;
@@ -79,58 +138,118 @@ const HOURS = '121h';
     -webkit-font-smoothing: antialiased;
     display: flex;
     align-items: center;
+    overflow: hidden;
   }
-  .aw--track { height: 120px; }
-  .aw--quit { height: 156px; }
+  /* WidgetSurface with a picture: the quit theme under a dark veil. */
+  .aw--quit {
+    background:
+      linear-gradient(rgb(0 0 0 / 0.6), rgb(0 0 0 / 0.6)),
+      var(--picture) center / cover no-repeat;
+  }
 
   .aw-col { width: 100%; display: flex; flex-direction: column; }
 
-  .aw-count { display: flex; align-items: flex-end; white-space: nowrap; }
-  .aw-usage { font-size: 32px; line-height: 1.15; font-weight: 700; }
-  .aw-limit { font-size: 16px; font-weight: 500; color: #9ca3af; padding: 0 0 6px 4px; }
+  .aw-head { display: flex; align-items: center; justify-content: space-between; }
+  .aw-head--quit { align-items: center; gap: 14px; justify-content: flex-start; }
 
-  /* LinearProgressIndicator: 6dp, the brand colour on a faint white track. */
-  .aw-track {
-    display: block;
-    height: 6px;
-    margin-top: 8px;
-    border-radius: 3px;
-    background: rgb(255 255 255 / 0.13);
+  .aw-count { display: flex; align-items: flex-end; white-space: nowrap; }
+  .aw-usage { font-size: 34px; line-height: 1.15; font-weight: 700; }
+  .aw-limit { font-size: 17px; font-weight: 500; color: #9ca3af; padding: 0 0 6px 4px; }
+  .aw-count img { width: 31px; height: auto; margin: 0 0 9px 10px; }
+
+  .aw-side { display: flex; flex-direction: column; align-items: flex-end; gap: 2px; }
+  .aw-last { font-size: 12px; color: #6b6b80; }
+  /* StreakMark: a dot in the brand colour once today is logged, then the days. */
+  .aw-streak { display: inline-flex; align-items: center; gap: 5px; font-size: 12px; font-weight: 700; }
+  .aw-streak i { width: 7px; height: 7px; border-radius: 50%; background: #1fd9ff; }
+
+  /* WeekBars: seven slots, today in the brand colour, a day over the limit in red. */
+  .aw-week { display: flex; gap: 8px; margin-top: 10px; }
+  .aw-day { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 1px; }
+  .aw-slot {
+    width: 100%;
+    height: 44px;
+    border-radius: 6px;
+    background: rgb(255 255 255 / 0.05);
+    display: flex;
+    align-items: flex-end;
     overflow: hidden;
   }
-  .aw-fill { display: block; height: 100%; border-radius: 3px; background: #1fd9ff; }
+  .aw-bar { width: 100%; border-radius: 6px; background: rgb(31 217 255 / 0.5); }
+  .aw-bar--today { background: #1fd9ff; }
+  .aw-bar--over { background: #ff6b6b; }
+  .aw-day small { font-size: 9px; font-weight: 500; line-height: 1.4; color: #6b6b80; }
+  .aw-day small.aw-today { color: #fff; font-weight: 700; }
 
-  .aw-row { display: flex; align-items: center; justify-content: space-between; margin-top: 10px; }
-  .aw-last { font-size: 12px; color: #6b6b80; }
-  /* widget_button: the primary button's gradient, fully rounded, 112 x 32. */
+  /* FillButton: the tonal button, and over it the primary button's gradient as
+     far as the day has come; the label dark on the fill, white on the rest. */
   .aw-button {
-    width: 112px;
-    height: 32px;
-    display: inline-flex;
+    position: relative;
+    display: block;
+    height: 36px;
+    margin-top: 10px;
+    border-radius: 14px;
+    background: rgb(31 217 255 / 0.22);
+    box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.2);
+    overflow: hidden;
+  }
+  .aw-button-fill {
+    position: absolute;
+    inset: 0;
+    clip-path: inset(0 calc(100% - var(--fill)) 0 0);
+    opacity: 0.75;
+    background:
+      linear-gradient(180deg, rgb(255 255 255 / 0.2) 0%, rgb(255 255 255 / 0) 50%),
+      linear-gradient(90deg, #4be6ff 0%, #1fd9ff 50%, #13a6f0 100%);
+  }
+  .aw-button-label {
+    position: absolute;
+    inset: 0;
+    display: flex;
     align-items: center;
     justify-content: center;
-    border-radius: 999px;
-    background: linear-gradient(90deg, #4be6ff 0%, #13a6f0 100%);
-    color: #0b131a;
-    font-size: 13px;
+    font-size: 14px;
     font-weight: 700;
+    color: #fff;
+    white-space: nowrap;
   }
+  .aw-button-label--on { color: #0b131a; clip-path: inset(0 calc(100% - var(--fill)) 0 0); }
 
-  .aw-caption { font-size: 12px; color: #9ca3af; }
+  .aw-caption { font-size: 12px; color: #9ca3af; white-space: nowrap; }
   .aw-days { font-size: 36px; line-height: 1.15; font-weight: 700; }
   .aw-days-word { font-size: 16px; font-weight: 500; color: #9ca3af; padding: 0 0 7px 4px; }
 
-  .aw-tiles { display: flex; gap: 8px; margin-top: 12px; }
-  /* widget_tile */
+  /* The tip of the day beside the days: a headline and up to four lines. */
+  .aw-tip { min-width: 0; display: flex; flex-direction: column; }
+  .aw-tip b { font-size: 13px; font-weight: 700; line-height: 1.3; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .aw-tip span {
+    font-size: 11px;
+    line-height: 1.3;
+    color: #9ca3af;
+    display: -webkit-box;
+    -webkit-line-clamp: 4;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+
+  /* QuittingNext at two rows: the milestone, a short bar and the count on one line. */
+  .aw-next { display: flex; align-items: center; gap: 10px; margin-top: 8px; white-space: nowrap; }
+  .aw-next b { font-size: 13px; font-weight: 500; }
+  .aw-next-bar { width: 64px; height: 5px; border-radius: 3px; background: rgb(255 255 255 / 0.13); overflow: hidden; }
+  .aw-next-bar span { display: block; height: 100%; border-radius: 3px; background: #1fd9ff; }
+  .aw-next small { margin-left: auto; font-size: 11px; color: #9ca3af; }
+
+  .aw-tiles { display: flex; gap: 8px; margin-top: 10px; }
+  /* widget_tile: a veil of white, so the picture shows through. */
   .aw-tile {
     flex: 1;
     min-width: 0;
     display: flex;
     flex-direction: column;
     align-items: center;
-    padding: 8px 4px;
+    padding: 7px 4px;
     border-radius: 14px;
-    background: #2a2a40;
+    background: rgb(255 255 255 / 0.11);
   }
   .aw-tile b { font-size: 15px; font-weight: 700; line-height: 1.3; white-space: nowrap; }
   .aw-tile small {

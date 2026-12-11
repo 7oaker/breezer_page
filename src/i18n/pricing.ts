@@ -26,6 +26,11 @@
  * `lib/quitWeek.js` beyond the symptom rows). The nicotine chart is the one new
  * Pro piece and sits with the premium statistics. Onboarding ends with one Pro
  * offer that can be closed, so no copy here may claim "no paywall".
+ *
+ * Changed for 1.4.2 (11.12.2026, app `lib/proLimits.js` and `lib/streak.js`): the cut-down
+ * plan and pacing are Pro (the screens open for everybody, starting a plan asks for Pro),
+ * the freeze bank is one for free and two with Pro, and a lost streak of 30 days or more
+ * can be brought back with Pro. A plan or pacing that ran before 1.4.2 keeps running.
  */
 import type { Locale } from './locales';
 import type { QA } from './faq';
@@ -101,7 +106,7 @@ export const pricing: Record<Locale, PricingCopy> = {
         name: 'Free',
         price: '€0',
         period: 'forever, no trial clock',
-        note: 'Everything you need to track, cut down or quit, friends and chat included.',
+        note: 'Everything you need to track or quit, friends and chat included.',
       },
       pro: {
         name: 'Pro',
@@ -122,8 +127,7 @@ export const pricing: Record<Locale, PricingCopy> = {
       track: [
         { label: 'Snus counter, every brand, one tap', free: true },
         { label: 'Widgets, and logging without reception', free: true },
-        { label: 'Streaks, with streak freezes for a missed day', free: true },
-        { label: 'Cut-down plan: weekly steps and pacing', free: true },
+        { label: 'Streaks, with a streak freeze for a missed day', free: true },
         { label: 'Customised profile and daily limit', free: true },
         { label: 'Link with friends', free: true },
         { label: 'Ranking and activities', free: true },
@@ -131,6 +135,8 @@ export const pricing: Record<Locale, PricingCopy> = {
         { label: 'Statistics for the current period', free: true },
         { label: 'Premium statistics: earlier periods, brand and strength', free: false },
         { label: 'Nicotine chart: mg per day and the daily curve', free: false },
+        { label: 'Cut-down plan: weekly steps and pacing', free: false },
+        { label: 'A second streak freeze, and a lost streak brought back', free: false },
         { label: 'Full snuser feed', free: false },
         { label: 'Photos in chat', free: false },
         { label: 'Drops and merch lotteries: entering Pro rounds', free: false },
@@ -188,7 +194,7 @@ export const pricing: Record<Locale, PricingCopy> = {
     faq: [
       {
         q: 'Is Breezer free?',
-        a: 'Yes, and not in the trial sense. Logging pouches, your profile, the cut-down plan, streaks, friends, the ranking, the activity feed, the global chat and Quit Mode with its statistics all work without paying. Pro is a subscription for depth on top of that.',
+        a: 'Yes, and not in the trial sense. Logging pouches, your profile, the daily limit, streaks, friends, the ranking, the activity feed, the global chat and Quit Mode with its statistics all work without paying. Pro is a subscription for depth on top of that.',
       },
       {
         q: 'What does Breezer Pro cost?',
@@ -200,7 +206,7 @@ export const pricing: Record<Locale, PricingCopy> = {
       },
       {
         q: 'What do I lose without Pro?',
-        a: 'Nothing you need to track or to quit. You get the first four of nine health improvements, three of six symptom curves, nine of 24 achievements, one goal of your own, three minigame runs a day, six items of the feed, and statistics for the current period. You can join a squad; creating one is Pro.',
+        a: 'Nothing you need to track or to quit. You get the first four of nine health improvements, three of six symptom curves, nine of 24 achievements, one goal of your own, three minigame runs a day, six items of the feed, and statistics for the current period. You hold one streak freeze instead of two, and the cut-down plan with its pacing is Pro. You can join a squad; creating one is Pro.',
       },
       {
         q: 'Can I get Breezer Pro without paying?',
@@ -218,11 +224,10 @@ export const pricing: Record<Locale, PricingCopy> = {
     home: {
       eyebrow: 'What it costs',
       heading: 'Free means free here.',
-      body: 'Everything you need to track, cut down or quit costs nothing. There is no weekly subscription, and Pro is not an entry fee: it is for people who want more depth, and it pays for the servers.',
+      body: 'Everything you need to track or quit costs nothing. There is no weekly subscription, and Pro is not an entry fee: it is for people who want more depth, and it pays for the servers.',
       free: [
         'One-tap logging, widgets, works offline',
-        'Daily limit, streaks and streak freezes',
-        'Cut-down plan with weekly steps and pacing',
+        'Daily limit, streaks and a streak freeze',
         'Statistics for the current period',
         'Quit Mode, your first quit week, savings',
         'Friends, ranking, activities and global chat',
@@ -245,7 +250,7 @@ export const pricing: Record<Locale, PricingCopy> = {
         name: 'Gratis',
         price: '0 €',
         period: 'dauerhaft, keine ablaufende Testphase',
-        note: 'Alles, was du zum Tracken, Reduzieren oder Aufhören brauchst, Freunde und Chat inklusive.',
+        note: 'Alles, was du zum Tracken oder Aufhören brauchst, Freunde und Chat inklusive.',
       },
       pro: {
         name: 'Pro',
@@ -266,8 +271,7 @@ export const pricing: Record<Locale, PricingCopy> = {
       track: [
         { label: 'Snus-Zähler, jede Marke, ein Tap', free: true },
         { label: 'Widgets, und Loggen ohne Empfang', free: true },
-        { label: 'Streaks, mit Streak-Freezes für einen verpassten Tag', free: true },
-        { label: 'Reduzieren: Stufenplan und Takt', free: true },
+        { label: 'Streaks, mit einem Streak-Freeze für einen verpassten Tag', free: true },
         { label: 'Individuelles Profil und Tageslimit', free: true },
         { label: 'Freunde verknüpfen', free: true },
         { label: 'Ranking und Aktivitäten', free: true },
@@ -275,6 +279,8 @@ export const pricing: Record<Locale, PricingCopy> = {
         { label: 'Statistiken im aktuellen Zeitraum', free: true },
         { label: 'Premium-Statistiken: frühere Zeiträume, Marke und Stärke', free: false },
         { label: 'Nikotin-Diagramm: mg pro Tag und Tageskurve', free: false },
+        { label: 'Reduzieren: Stufenplan und Takt', free: false },
+        { label: 'Ein zweiter Streak-Freeze, und eine verlorene Serie zurückholen', free: false },
         { label: 'Vollständiger Snus-Feed', free: false },
         { label: 'Fotos im Chat', free: false },
         { label: 'Drops und Merch-Verlosungen: bei Pro-Ziehungen mitmachen', free: false },
@@ -332,7 +338,7 @@ export const pricing: Record<Locale, PricingCopy> = {
     faq: [
       {
         q: 'Ist Breezer kostenlos?',
-        a: 'Ja, und nicht im Sinne einer Testphase. Beutel loggen, dein Profil, der Stufenplan zum Reduzieren, Streaks, Freunde, das Ranking, der Aktivitäten-Feed, der globale Chat und der Quit-Modus mit seinen Statistiken funktionieren ohne Bezahlung. Pro ist ein Abo für die Tiefe darüber hinaus.',
+        a: 'Ja, und nicht im Sinne einer Testphase. Beutel loggen, dein Profil, das Tageslimit, Streaks, Freunde, das Ranking, der Aktivitäten-Feed, der globale Chat und der Quit-Modus mit seinen Statistiken funktionieren ohne Bezahlung. Pro ist ein Abo für die Tiefe darüber hinaus.',
       },
       {
         q: 'Was kostet Breezer Pro?',
@@ -344,7 +350,7 @@ export const pricing: Record<Locale, PricingCopy> = {
       },
       {
         q: 'Was fehlt mir ohne Pro?',
-        a: 'Nichts, was du zum Tracken oder Aufhören brauchst. Gratis sind die ersten vier von neun Gesundheitsverbesserungen, drei von sechs Symptomverläufen, neun von 24 Erfolgen, ein eigenes Ziel, drei Spielrunden am Tag, sechs Feed-Einträge und die Statistik im aktuellen Zeitraum. Einem Squad beitreten geht gratis, eines erstellen ist Pro.',
+        a: 'Nichts, was du zum Tracken oder Aufhören brauchst. Gratis sind die ersten vier von neun Gesundheitsverbesserungen, drei von sechs Symptomverläufen, neun von 24 Erfolgen, ein eigenes Ziel, drei Spielrunden am Tag, sechs Feed-Einträge und die Statistik im aktuellen Zeitraum. Du hältst einen Streak-Freeze statt zwei, und der Stufenplan zum Reduzieren mit dem Takt ist Pro. Einem Squad beitreten geht gratis, eines erstellen ist Pro.',
       },
       {
         q: 'Komme ich ohne Zahlung an Breezer Pro?',
@@ -362,11 +368,10 @@ export const pricing: Record<Locale, PricingCopy> = {
     home: {
       eyebrow: 'Was es kostet',
       heading: 'Gratis heißt hier gratis.',
-      body: 'Alles, was du zum Tracken, Reduzieren oder Aufhören brauchst, kostet nichts. Es gibt kein Wochen-Abo, und Pro ist kein Eintrittsgeld: Es ist für alle, die mehr Tiefe wollen, und es bezahlt die Server.',
+      body: 'Alles, was du zum Tracken oder Aufhören brauchst, kostet nichts. Es gibt kein Wochen-Abo, und Pro ist kein Eintrittsgeld: Es ist für alle, die mehr Tiefe wollen, und es bezahlt die Server.',
       free: [
         'Loggen mit einem Tipp, Widgets, auch offline',
-        'Tageslimit, Streaks und Streak-Freezes',
-        'Reduzieren mit Stufenplan und Takt',
+        'Tageslimit, Streaks und ein Streak-Freeze',
         'Statistiken im aktuellen Zeitraum',
         'Quit-Modus, deine erste Woche, Ersparnis',
         'Freunde, Ranking, Aktivitäten und globaler Chat',
@@ -380,7 +385,7 @@ export const pricing: Record<Locale, PricingCopy> = {
     title: 'Breezer Pro vs gratis: vad du får och vad det kostar',
     heading: 'Pro vs gratis',
     intro:
-      'Logga prillor, dra ner, statistik, vänner, topplistan, chatten och Quit-läget fungerar utan att betala. Pro lägger till djupet ovanpå.',
+      'Logga prillor, dagsgräns, statistik, vänner, topplistan, chatten och Quit-läget fungerar utan att betala. Pro lägger till djupet ovanpå.',
     cansLead: 'En månad Pro kostar mindre än en halv dosa.',
     cansBody:
       'En dosa nikotinportioner kostar runt 6,50 €. Ett helt år med Pro är ungefär tre dosor — mot de cirka 1 190 € per år som en dosa varannan dag faktiskt kostar.',
@@ -389,7 +394,7 @@ export const pricing: Record<Locale, PricingCopy> = {
         name: 'Gratis',
         price: '0 €',
         period: 'för alltid, ingen provperiod som tar slut',
-        note: 'Allt du behöver för att tracka, dra ner eller sluta, vänner och chatt inkluderat.',
+        note: 'Allt du behöver för att tracka eller sluta, vänner och chatt inkluderat.',
       },
       pro: {
         name: 'Pro',
@@ -410,8 +415,7 @@ export const pricing: Record<Locale, PricingCopy> = {
       track: [
         { label: 'Snusräknare, alla märken, ett tryck', free: true },
         { label: 'Widgets, och loggning utan täckning', free: true },
-        { label: 'Streaks, med frysningar för en missad dag', free: true },
-        { label: 'Dra ner: nedtrappningsplan och takt', free: true },
+        { label: 'Streaks, med en frysning för en missad dag', free: true },
         { label: 'Egen profil och dagsgräns', free: true },
         { label: 'Lägg till vänner', free: true },
         { label: 'Topplista och aktiviteter', free: true },
@@ -419,6 +423,8 @@ export const pricing: Record<Locale, PricingCopy> = {
         { label: 'Statistik för den aktuella perioden', free: true },
         { label: 'Premiumstatistik: tidigare perioder, märke och styrka', free: false },
         { label: 'Nikotindiagram: mg per dag och dagskurvan', free: false },
+        { label: 'Dra ner: nedtrappningsplan och takt', free: false },
+        { label: 'En andra frysning, och en förlorad streak tillbaka', free: false },
         { label: 'Hela gemenskapsflödet', free: false },
         { label: 'Foton i chatten', free: false },
         { label: 'Drops och utlottningar: delta i Pro-omgångar', free: false },
@@ -476,7 +482,7 @@ export const pricing: Record<Locale, PricingCopy> = {
     faq: [
       {
         q: 'Är Breezer gratis?',
-        a: 'Ja, och inte som en provperiod. Logga prillor, profilen, nedtrappningsplanen, streaks, vänner, topplistan, aktivitetsflödet, den globala chatten och Quit-läget med statistiken fungerar utan att betala. Pro är en prenumeration för djupet ovanpå.',
+        a: 'Ja, och inte som en provperiod. Logga prillor, profilen, dagsgränsen, streaks, vänner, topplistan, aktivitetsflödet, den globala chatten och Quit-läget med statistiken fungerar utan att betala. Pro är en prenumeration för djupet ovanpå.',
       },
       {
         q: 'Vad kostar Breezer Pro?',
@@ -488,7 +494,7 @@ export const pricing: Record<Locale, PricingCopy> = {
       },
       {
         q: 'Vad förlorar jag utan Pro?',
-        a: 'Inget du behöver för att tracka eller sluta. Du får de första fyra av nio hälsoförbättringar, tre av sex besvärskurvor, nio av 24 utmärkelser, ett eget mål, tre spelomgångar per dag, sex poster i flödet och statistik för den aktuella perioden.',
+        a: 'Inget du behöver för att tracka eller sluta. Du får de första fyra av nio hälsoförbättringar, tre av sex besvärskurvor, nio av 24 utmärkelser, ett eget mål, tre spelomgångar per dag, sex poster i flödet och statistik för den aktuella perioden. Du har en frysning i stället för två, och nedtrappningsplanen med takten är Pro.',
       },
       {
         q: 'Kan jag få Pro utan att betala?',
@@ -506,11 +512,10 @@ export const pricing: Record<Locale, PricingCopy> = {
     home: {
       eyebrow: 'Vad det kostar',
       heading: 'Gratis betyder gratis här.',
-      body: 'Allt du behöver för att tracka, dra ner eller sluta kostar ingenting. Det finns ingen veckoprenumeration, och Pro är ingen entréavgift: det är för den som vill ha mer djup, och det betalar servrarna.',
+      body: 'Allt du behöver för att tracka eller sluta kostar ingenting. Det finns ingen veckoprenumeration, och Pro är ingen entréavgift: det är för den som vill ha mer djup, och det betalar servrarna.',
       free: [
         'Logga med ett tryck, widgets, även offline',
-        'Dagsgräns, streaks och frysningar',
-        'Dra ner med veckosteg och takt',
+        'Dagsgräns, streaks och en frysning',
         'Statistik för den aktuella perioden',
         'Quit-läget, din första vecka, sparade pengar',
         'Vänner, topplista, aktiviteter och global chatt',

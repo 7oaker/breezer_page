@@ -100,8 +100,31 @@ const inviteInit = `(function () {
   // lose the squad code, which is the only way into that squad.
   var needsClipboard = !!((ref || squad) && navigator.clipboard && navigator.clipboard.writeText);
 
+  // The link goes onto the clipboard as a URL and as text. The text is what the app reads.
+  // The URL is what lets the app ask iOS "is there a link waiting?" without reading
+  // anything, and so without the paste prompt (clipboardMayHoldInvite in the app): iOS
+  // answers that question for URLs only, not for text that happens to look like one.
+  // Any browser that refuses the richer write gets the plain one it always got.
+  function writeInvite() {
+    var href = window.location.href;
+    try {
+      if (window.ClipboardItem && navigator.clipboard.write) {
+        var item = new ClipboardItem({
+          'text/plain': new Blob([href], { type: 'text/plain' }),
+          'text/uri-list': new Blob([href], { type: 'text/uri-list' })
+        });
+        return navigator.clipboard.write([item]).catch(function () {
+          return navigator.clipboard.writeText(href);
+        });
+      }
+    } catch (e) {
+      // ClipboardItem exists but does not take text/uri-list: the plain write below.
+    }
+    return navigator.clipboard.writeText(href);
+  }
+
   if (needsClipboard) {
-    navigator.clipboard.writeText(window.location.href)
+    writeInvite()
       .then(function () {
         clipboardWritten = true;
         // The whole referral loop rests on this one line succeeding, and it fails
@@ -124,7 +147,7 @@ const inviteInit = `(function () {
   btn.addEventListener('click', function (e) {
     e.preventDefault();
     if (needsClipboard && !clipboardWritten) {
-      navigator.clipboard.writeText(window.location.href)
+      writeInvite()
         .then(function () {
           report('invite_clipboard_written', { written: true, gesture: true, platform: platform });
           navigate('click');

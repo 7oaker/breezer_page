@@ -21,9 +21,9 @@ faq:
   - q: "Wie kündige ich ein App-Abo?"
     a: "Am iPhone in den Einstellungen auf deinen Namen tippen, dann Abonnements. Unter Android im Google Play Store aufs Profilbild, dann Zahlungen und Abos. Die App selbst kann nicht kündigen, weil der Store die Zahlung abwickelt. Die App zu löschen kündigt das Abo nicht."
   - q: "Was ist bei Breezer gratis und was kostet Pro?"
-    a: "Eintragen, Widgets, das Tageslimit, Streaks, der Stufenplan zum Reduzieren, die Statistik im aktuellen Zeitraum, der Quit-Modus, Freunde, das Ranking und der globale Chat sind gratis. Pro kostet 2,99 € im Monat oder 19,99 € im Jahr mit einer Gratiswoche und bringt frühere Zeiträume, alle neun Gesundheitsverbesserungen, alle 24 Erfolge und unbegrenztes Spielen."
+    a: "Eintragen, Widgets, das Tageslimit, Streaks, die Statistik im aktuellen Zeitraum, der Quit-Modus, Freunde, das Ranking und der globale Chat sind gratis. Pro kostet 2,99 € im Monat oder 19,99 € im Jahr mit einer Gratiswoche und bringt frühere Zeiträume, alle neun Gesundheitsverbesserungen, alle 24 Erfolge und unbegrenztes Spielen."
 ---
-Viele Snus- und Nikotinbeutel-Apps sind gratis zu laden und verlangen dann Geld, bevor du den ersten Beutel eintragen kannst. Von elf Pouch-Trackern, deren Entwickler es klar angeben, verlangen **acht ein Abo fürs Tracken**. Wochenabos kosten im österreichischen App Store **1,99 € bis 8,99 €**, aufs Jahr gerechnet **103 € bis 467 €**. Bei Breezer sind Tracken, Reduzieren und Aufhören gratis, Pro kostet 2,99 € im Monat.
+Viele Snus- und Nikotinbeutel-Apps sind gratis zu laden und verlangen dann Geld, bevor du den ersten Beutel eintragen kannst. Von elf Pouch-Trackern, deren Entwickler es klar angeben, verlangen **acht ein Abo fürs Tracken**. Wochenabos kosten im österreichischen App Store **1,99 € bis 8,99 €**, aufs Jahr gerechnet **103 € bis 467 €**. Bei Breezer sind Tracken und Aufhören gratis, Pro kostet 2,99 € im Monat.
 
 So wurde geprüft: Die Preise stammen aus der Liste der In-App-Käufe auf der App-Store-Seite jeder App, österreichischer Store, bei reinen US-Apps der US-Store, abgerufen am **1. Dezember 2026**. Was gratis ist und was nicht, steht so in den Beschreibungen der Entwickler selbst, nicht in Bewertungen. Diesen Artikel veröffentlicht Breezer, wir sind also nicht neutral. Deshalb ist jede App mit ihrem Eintrag verlinkt. Preise ändern sich, schau im Zweifel selbst nach.
 
@@ -73,16 +73,15 @@ Sechs Dinge auf der Seite im App Store oder bei Google Play sagen dir das Meiste
 
 ## Was ist bei Breezer gratis, und was bringt Pro?
 
-Alles, was du zum [Tracken deiner Beutel](/de/snus-tracker), zum Reduzieren oder zum [Aufhören](/de/snus-aufhoeren) brauchst, ist gratis und ohne Ablaufdatum:
+Alles, was du zum [Tracken deiner Beutel](/de/snus-tracker) oder zum [Aufhören](/de/snus-aufhoeren) brauchst, ist gratis und ohne Ablaufdatum:
 
 - jeden Beutel mit einem Tipp eintragen, jede Marke, in der App oder über ein Widget, auch ohne Empfang
-- ein Tageslimit, Streaks und Streak-Freezes, die einen verpassten Tag abdecken
-- ein [Stufenplan zum Reduzieren](/de/blog/nikotinbeutel-reduzieren) mit Wochenstufen und Takt
+- ein Tageslimit, Streaks und ein Streak-Freeze, der einen verpassten Tag abdeckt
 - die Statistik für den aktuellen Tag, die Woche und den Monat
 - der Quit-Modus mit snusfreien Tagen, Ersparnis und der ersten Woche nach dem Aufhören
 - Freunde, das Ranking, Aktivitäten und der globale Chat
 
-**Breezer Pro kostet 2,99 € im Monat oder 19,99 € im Jahr**, mit einer Gratiswoche, einmal pro Person. Es ist ein normales Store-Abo, die Gratiswoche geht also in ein bezahltes Abo über, wenn du nicht kündigst. Pro bringt frühere Zeiträume und das Nikotin-Diagramm in der Statistik, alle neun Gesundheitsverbesserungen statt vier, alle 24 Erfolge statt neun, unbegrenztes Spielen und die Pro-Drops.
+**Breezer Pro kostet 2,99 € im Monat oder 19,99 € im Jahr**, mit einer Gratiswoche, einmal pro Person. Es ist ein normales Store-Abo, die Gratiswoche geht also in ein bezahltes Abo über, wenn du nicht kündigst. Pro bringt frühere Zeiträume und das Nikotin-Diagramm in der Statistik, den [Stufenplan zum Reduzieren](/de/blog/nikotinbeutel-reduzieren) mit Wochenstufen und Takt, einen zweiten Streak-Freeze, alle neun Gesundheitsverbesserungen statt vier, alle 24 Erfolge statt neun, unbegrenztes Spielen und die Pro-Drops.
 
 Zwei ehrliche Hinweise. Am Ende der Einrichtung zeigt Breezer einmal das Pro-Angebot. Du kannst es schließen und behältst alles oben Genannte. Und 30 Tage Pro bekommst du ohne Zahlung, wenn sich drei Freunde über deine Einladung anmelden. Die ganze Aufteilung, jedes Limit als Zahl, steht auf der Seite [Pro vs Gratis](/de/preise).
 
@@ -101,7 +100,7 @@ Ein Wochenabo gibt es nicht, und es wird keins geben. Ein Wochenabo verdient am 
 Gratis heißt nicht, dass es gar keine Käufe gibt, und Breezer ist nicht die einzige App mit einem Gratis-Zähler.
 
 - **Wenn du gar keine Käufe willst:** [Slutta](https://apps.apple.com/no/app/slutta/id1514235393) vom norwegischen Helsedirektoratet deckt Rauchen und Snus ab und hat keine In-App-Käufe. Die App ist auf Norwegisch.
-- **Wenn du nur zählen willst:** PouchLess und Unfed tragen ebenfalls gratis ein. PouchLess hat seine Reduktionspläne und Statistiken im Premium, bei Breezer ist der Stufenplan gratis.
+- **Wenn du nur zählen willst:** PouchLess und Unfed tragen ebenfalls gratis ein. PouchLess hat seine Reduktionspläne und Statistiken im Premium, bei Breezer gehört der Stufenplan seit Dezember 2026 ebenfalls zu Pro.
 - **Wenn du mit dem Rauchen aufhörst, nicht mit Beuteln:** [Smoke Free](https://apps.apple.com/at/app/smoke-free-stop-smoking-now/id577767592) schreibt, die Kernfunktionen seien "free to use and free of ads". Den Vergleich gibt es unter [Breezer vs Smoke Free](/de/vs-smoke-free).
 - **Wenn du alle Gesundheitsverbesserungen ohne Zahlung willst:** Dann ist Breezer nicht die App dafür, fünf der neun liegen in Pro.
 

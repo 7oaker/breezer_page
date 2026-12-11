@@ -21,9 +21,9 @@ faq:
   - q: "How do I cancel a tracker app subscription?"
     a: "On an iPhone, open Settings, tap your name, then Subscriptions. On Android, open the Google Play Store, tap your profile, then Payments and subscriptions. The app itself cannot cancel it for you, because the store handles the payment. Deleting the app does not cancel the subscription."
   - q: "What is free in Breezer and what does Pro cost?"
-    a: "Logging, widgets, the daily limit, streaks, the cut-down plan, statistics for the current period, Quit Mode, friends, the ranking and the global chat are free. Pro costs €2.99 a month or €19.99 a year with one free week, and adds earlier statistics, all nine health improvements and 24 achievements, and unlimited games."
+    a: "Logging, widgets, the daily limit, streaks, statistics for the current period, Quit Mode, friends, the ranking and the global chat are free. Pro costs €2.99 a month or €19.99 a year with one free week, and adds earlier statistics, all nine health improvements and 24 achievements, and unlimited games."
 ---
-Many snus and nicotine pouch apps are free to download and then charge before you can log a single pouch. Of the eleven pouch trackers whose developers say it either way, **eight require a subscription to track**. Weekly plans in the Austrian App Store cost **€1.99 to €8.99**, which adds up to **€103 to €467 a year**. In Breezer, tracking, cutting down and quitting are free, and Pro costs €2.99 a month.
+Many snus and nicotine pouch apps are free to download and then charge before you can log a single pouch. Of the eleven pouch trackers whose developers say it either way, **eight require a subscription to track**. Weekly plans in the Austrian App Store cost **€1.99 to €8.99**, which adds up to **€103 to €467 a year**. In Breezer, tracking and quitting are free, and Pro costs €2.99 a month.
 
 How this was checked: prices come from the In-App Purchases list on each app's App Store page, Austrian store unless the app is US-only, read on **1 December 2026**. What is free or paid comes from the developers' own descriptions, not from reviews. This article is published by Breezer, so we are not neutral, which is why every app links to its listing. Prices change, so check the listing before you rely on a number here.
 
@@ -73,16 +73,15 @@ Six things on the App Store or Google Play page tell you most of what you need. 
 
 ## What is free in Breezer, and what does Pro add?
 
-Everything you need to [track your pouches](/snus-tracker), cut down or [quit](/quit-snus) is free, with no time limit:
+Everything you need to [track your pouches](/snus-tracker) or [quit](/quit-snus) is free, with no time limit:
 
 - logging every pouch with one tap, every brand, from the app or a home-screen widget, also without reception
-- a daily limit, streaks and streak freezes that cover a missed day
-- a [cut-down plan](/blog/taper-nicotine-pouches) with weekly steps and pacing
+- a daily limit, streaks and a streak freeze that covers a missed day
 - statistics for the current day, week and month
 - Quit Mode with snus-free days, money saved and the first quit week
 - friends, the ranking, activities and the global chat
 
-**Breezer Pro costs €2.99 a month or €19.99 a year**, with one free week, once per person. It is a normal store subscription, so the free week turns into a paid plan unless you cancel it. Pro adds earlier periods and the nicotine chart in statistics, all nine health improvements instead of four, all 24 achievements instead of nine, unlimited minigames and the Pro drops.
+**Breezer Pro costs €2.99 a month or €19.99 a year**, with one free week, once per person. It is a normal store subscription, so the free week turns into a paid plan unless you cancel it. Pro adds earlier periods and the nicotine chart in statistics, the [cut-down plan](/blog/taper-nicotine-pouches) with weekly steps and pacing, a second streak freeze, all nine health improvements instead of four, all 24 achievements instead of nine, unlimited minigames and the Pro drops.
 
 Two honest notes. At the end of setup, Breezer shows the Pro offer once; you can close it and keep everything listed above. And you can get 30 days of Pro without paying by inviting three friends who sign up. The full split, with every limit as a number, is on the [Pro vs Free page](/pricing).
 
@@ -101,7 +100,7 @@ There is no weekly plan, and there will not be one. A weekly subscription makes 
 Free is not the same as having no purchases at all, and Breezer is not the only app with a free counter.
 
 - **If you want no purchases at all**, the Norwegian Directorate of Health's [Slutta](https://apps.apple.com/no/app/slutta/id1514235393) covers smoking and snus and has no in-app purchases. It is in Norwegian.
-- **If you only want to count**, PouchLess and Unfed also log for free. PouchLess keeps its taper plans and statistics in premium; Breezer keeps its cut-down plan free.
+- **If you only want to count**, PouchLess and Unfed also log for free. PouchLess keeps its taper plans and statistics in premium, and since December 2026 Breezer's cut-down plan is part of Pro as well.
 - **If you are quitting cigarettes rather than pouches**, [Smoke Free](https://apps.apple.com/at/app/smoke-free-stop-smoking-now/id577767592) says its core tracking is "free to use and free of ads". A comparison is on [Breezer vs Smoke Free](/vs-smoke-free).
 - **If you want every health improvement without paying**, Breezer is not that app: five of the nine sit in Pro.
 

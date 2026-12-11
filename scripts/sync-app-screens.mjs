@@ -94,6 +94,12 @@ const MAP = {
   // The Android widget's quit layout (components/store/AndroidWidget.astro).
   app_widget_snus_free_for: 'widget.snusFreeFor',
   app_widget_time: 'widget.time',
+  // The widgets as redesigned in 1.4.2 (HomeWidget, AndroidWidget): the saved figure's
+  // label in the small quit widget, a tip from the fourth week (day 22: it names no day and no relapse, so it sits well on a store image) and the
+  // milestone that follows it, day 30.
+  app_widget_tip_headline: 'quitTips.d22.headline',
+  app_widget_tip_line: 'quitTips.d22.line',
+  app_widget_next: 'health.imp4Label',
 };
 
 /** Only the website shows these; they have no app key. See the header. */
@@ -132,6 +138,8 @@ for (const lang of LANGS) {
   t.app_merch_title = 'Breezer Shirt';
   t.app_merch_ends = need('lottery.endsIn').replace(/\{\{\s*days\s*\}\}/, '5').replace(/\{\{\s*hours\s*\}\}/, '3');
   t.app_widget_ago = need('widget.timeAgo').replace('{t}', '20min');
+  // The small widget prints the bare span, without the "ago".
+  t.app_widget_span = '20min';
 
   const site = SITE_ONLY[lang] ?? SITE_ONLY.en;
   Object.assign(t, site);

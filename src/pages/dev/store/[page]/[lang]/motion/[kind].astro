@@ -37,7 +37,8 @@ import '@fontsource/poppins/latin-ext-600.css';
 import '@fontsource/poppins/latin-ext-700.css';
 import '@fontsource/poppins/latin-ext-800.css';
 import '../../../../../../styles/style.css';
-import Eraser from '../../../../../../components/store/Eraser.astro';
+import pouch from '../../../../../../assets/images/store/widget/pouch.png';
+import quitPicture from '../../../../../../assets/images/store/widget/quit-mountains.jpg';
 import logoWhite from '../../../../../../assets/images/logo/logo-white.svg?raw';
 import { appText } from '../../../../../../i18n/appScreens';
 import { CHAT_PEOPLE, CHAT_THREAD, MEMBER_LOCAL, QUIT_MESSAGE, TRACK_MESSAGE, TRACK_REPLY } from '../../../../../../data/storeChat';
@@ -136,18 +137,22 @@ const config = { scenes, W, H, widgetY: S.widgetY, wordMax: WORD_MAX };
             <h1 class="word" data-part="word">{copy.labels.track}</h1>
             <div class="widget" data-part="widget">
               <div class="widget-face">
+                {/* The small widget as redesigned in 1.4.2 (components/store/HomeWidget.astro):
+                    the count with the pouch, the time, and the button that fills. */}
                 <div class="w-track">
                   <span class="w-sum">
                     <span class="roll" data-roll="count" />
-                    <span>/7</span>
-                  </span>
-                  <span class="w-take" data-take>
-                    <Eraser size={15} color="#161622" />
-                    {t.app_widget_take}
+                    <span class="w-of">/ 7</span>
+                    <img src={pouch.src} alt="" />
                   </span>
                   <span class="w-ago">
-                    <span data-ago>{t.app_widget_ago}</span>
+                    <span data-ago>{t.app_widget_span}</span>
                     <span data-now>{t.app_widget_now}</span>
+                  </span>
+                  <span class="w-take" data-take>
+                    <span class="w-take-fill" />
+                    <span class="w-take-label">{t.app_widget_take}</span>
+                    <span class="w-take-label w-take-label--on">{t.app_widget_take}</span>
                   </span>
                 </div>
               </div>
@@ -161,7 +166,7 @@ const config = { scenes, W, H, widgetY: S.widgetY, wordMax: WORD_MAX };
           <section data-scene="quit">
             <h1 class="word" data-part="word">{copy.labels.quit}</h1>
             <div class="widget" data-part="widget">
-              <div class="widget-face">
+              <div class="widget-face widget-face--quit" style={`--picture:url(${quitPicture.src})`}>
                 <div class="w-quit">
                   <span class="w-caption">{t.app_widget_quit_streak}</span>
                   <span class="w-days">
@@ -333,6 +338,10 @@ const config = { scenes, W, H, widgetY: S.widgetY, wordMax: WORD_MAX };
           }
         });
         roll(q('[data-roll="count"]', el), String(t >= TAPS[0] ? count - 1 : 2), String(count), t >= TAPS[0] ? p : 1);
+        /* The button is the progress bar: its fill follows the count, out of seven. */
+        const before = t >= TAPS[0] ? count - 1 : 2;
+        const filled = (before + (count - before) * outExpo(t >= TAPS[0] ? p : 1)) / 7;
+        take.style.setProperty('--fill', `${(Math.min(1, filled) * 100).toFixed(2)}%`);
 
         const now = prog(t, TAPS[0], TAPS[0] + 0.4);
         q('[data-ago]', el).style.opacity = String(1 - now);
@@ -597,28 +606,51 @@ const config = { scenes, W, H, widgetY: S.widgetY, wordMax: WORD_MAX };
         zoom: var(--zoom);
         box-sizing: border-box;
         border-radius: 24px;
-        background: linear-gradient(160deg, #2c2c31 0%, #1b1b1f 100%);
+        /* Brand.background in widgets.swift: the app's dark card. */
+        background: linear-gradient(135deg, #1e1e2d 0%, #161622 100%);
         box-shadow:
           inset 0 0 0 1px rgb(255 255 255 / 0.08),
           0 24px 50px -14px rgb(2 18 60 / 0.75);
+        overflow: hidden;
+      }
+      /* The quit picture chosen in the app, darkened towards the bottom. */
+      .widget-face--quit {
+        background:
+          linear-gradient(180deg, rgb(0 0 0 / 0.35) 0%, rgb(0 0 0 / 0.72) 100%),
+          var(--picture) center / cover no-repeat;
       }
 
       .w-track {
         height: 100%;
+        box-sizing: border-box;
+        padding: 16px;
         display: flex;
         flex-direction: column;
         align-items: center;
         justify-content: center;
-        gap: 12px;
+        gap: 9px;
       }
 
       .w-sum {
         display: inline-flex;
-        font-size: 21px;
-        font-weight: 600;
-        color: rgb(255 255 255 / 0.66);
-        letter-spacing: 0.01em;
+        align-items: baseline;
+        font-size: 30px;
+        font-weight: 800;
+        color: #fff;
         line-height: 1.15;
+        white-space: nowrap;
+      }
+      .w-sum .w-of {
+        font-size: 15px;
+        font-weight: 600;
+        color: #9ca3af;
+        margin-left: 5px;
+      }
+      .w-sum img {
+        width: 27px;
+        height: auto;
+        margin-left: 10px;
+        align-self: center;
       }
 
       .roll {
@@ -636,24 +668,53 @@ const config = { scenes, W, H, widgetY: S.widgetY, wordMax: WORD_MAX };
         color: #fff;
       }
 
+      /* The button that fills: the tonal button, and over it the primary button's
+         gradient as far as the day has come (--fill, set per frame). The label is
+         dark on the fill and white on the rest. */
       .w-take {
-        display: inline-flex;
+        position: relative;
+        display: block;
+        width: 100%;
+        height: 38px;
+        border-radius: 14px;
+        background: rgb(31 217 255 / 0.22);
+        box-shadow:
+          inset 0 0 0 1px rgb(255 255 255 / 0.2),
+          0 0 22px rgb(31 217 255 / 0.25);
+        overflow: hidden;
+        --fill: 28.6%;
+      }
+      .w-take-fill {
+        position: absolute;
+        inset: 0;
+        clip-path: inset(0 calc(100% - var(--fill)) 0 0);
+        opacity: 0.75;
+        background:
+          linear-gradient(180deg, rgb(255 255 255 / 0.27) 0%, rgb(255 255 255 / 0) 50%),
+          linear-gradient(90deg, #4be6ff 0%, #1fd9ff 50%, #13a6f0 100%);
+      }
+      .w-take-label {
+        position: absolute;
+        inset: 0;
+        display: flex;
         align-items: center;
-        gap: 7px;
-        padding: 9px 20px;
-        border-radius: 999px;
-        background: #1fd9ff;
-        color: #161622;
-        font-size: 17px;
-        font-weight: 600;
+        justify-content: center;
+        font-size: 14px;
+        font-weight: 700;
         line-height: 1;
-        box-shadow: 0 0 22px rgb(31 217 255 / 0.35);
+        color: #fff;
+        white-space: nowrap;
+      }
+      .w-take-label--on {
+        color: #0b131a;
+        clip-path: inset(0 calc(100% - var(--fill)) 0 0);
       }
 
       .w-ago {
         display: grid;
-        font-size: 11px;
-        color: rgb(255 255 255 / 0.55);
+        font-size: 12.5px;
+        font-weight: 500;
+        color: #9ca3af;
       }
 
       .w-ago > span {
@@ -667,34 +728,47 @@ const config = { scenes, W, H, widgetY: S.widgetY, wordMax: WORD_MAX };
         padding: 16px;
         display: flex;
         flex-direction: column;
-        gap: 6px;
       }
 
       .w-caption {
-        font-size: 12px;
-        color: rgb(255 255 255 / 0.55);
+        font-size: 9px;
+        font-weight: 600;
+        letter-spacing: 0.04em;
+        text-transform: uppercase;
+        color: #9ca3af;
       }
 
       .w-days {
-        font-size: 26px;
-        font-weight: 700;
+        font-size: 14px;
+        font-weight: 600;
         line-height: 1.1;
-        margin-bottom: 4px;
+        color: #9ca3af;
+        margin-top: 2px;
         white-space: nowrap;
       }
+      .w-days .roll {
+        font-size: 40px;
+        font-weight: 800;
+        color: #fff;
+        margin-right: 3px;
+      }
 
+      /* The small quit widget shows the days and the money saved; the avoided
+         figure stays in the markup for the script that counts it up, unseen. */
       .w-line {
         display: flex;
-        flex-direction: column;
-        line-height: 1.15;
+        flex-direction: column-reverse;
+        line-height: 1.2;
+        margin-top: auto;
+      }
+      .w-line:has([data-avoided]) {
+        display: none;
       }
 
       .w-label {
-        font-size: 9px;
+        font-size: 10px;
         font-weight: 500;
-        letter-spacing: 0.06em;
-        text-transform: uppercase;
-        color: rgb(255 255 255 / 0.55);
+        color: #9ca3af;
       }
 
       .w-value {
