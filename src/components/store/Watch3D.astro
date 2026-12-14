@@ -43,7 +43,21 @@ const slices = Array.from({ length: 12 }, (_, i) => i + 1);
 <div class:list={['w3d', round ? 'w3d--round' : 'w3d--apple']} style={`--u:${(size / 100).toFixed(3)}px`} aria-hidden="true">
   <div class="w3d-shadow"></div>
   <div class="w3d-body">
-    <div class="w3d-band w3d-band--top"><span></span></div>
+    {
+      round ? (
+        <div class="w3d-curve">
+          <div class="w3d-seg">
+            <div class="w3d-seg">
+              <div class="w3d-seg"></div>
+            </div>
+          </div>
+        </div>
+      ) : (
+        <div class="w3d-band w3d-band--top">
+          <span></span>
+        </div>
+      )
+    }
     <div class="w3d-band w3d-band--bottom"><span></span></div>
 
     {slices.map((i) => <div class="w3d-slice" style={`--i:${i}`}></div>)}
@@ -274,21 +288,47 @@ const slices = Array.from({ length: 12 }, (_, i) => i + 1);
       linear-gradient(180deg, #4b5057, #33373d);
   }
 
-  /* The round case hides more of the upper band than the square one: a longer band, bent back
-     less, so it reads as a band and not as a sliver behind the case. */
-  .w3d--round .w3d-band--top {
-    bottom: 84%;
-    height: 52%;
-    transform: translateZ(calc(var(--u) * -7)) rotateX(34deg);
+  /* The round watch's upper band curves away over the wrist: three pieces, each bent further
+     than the one below it, so it ends edge on like a real band instead of in a cut edge. Each
+     piece hangs off the top of the one before and darkens as it turns from the light. */
+  .w3d-curve {
+    position: absolute;
+    left: 21%;
+    right: 21%;
+    bottom: 86%;
+    height: 0;
+    transform-style: preserve-3d;
+    transform: translateZ(calc(var(--u) * -7));
   }
 
-  .w3d--round .w3d-band--top span {
-    border-radius: calc(var(--u) * 7) calc(var(--u) * 7) calc(var(--u) * 2) calc(var(--u) * 2);
+  .w3d-seg {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: calc(var(--u) * 19);
+    transform-origin: 50% 100%;
+    transform-style: preserve-3d;
+    transform: rotateX(-6deg);
+    background:
+      linear-gradient(90deg, rgb(0 0 0 / 0.55), rgb(255 255 255 / 0.04) 18%, rgb(255 255 255 / 0.12) 46%, rgb(255 255 255 / 0.03) 74%, rgb(0 0 0 / 0.6)),
+      linear-gradient(180deg, #43474e, #4b5057);
   }
 
-  /* Graphite shades to black where it bends away, not to the blue band's navy. */
-  .w3d--round .w3d-band--top span::after {
-    background: linear-gradient(0deg, rgb(0 0 0 / 0.1), rgb(0 0 0 / 0.6));
+  .w3d-seg .w3d-seg {
+    bottom: calc(100% - var(--u) * 0.6);
+    transform: rotateX(16deg);
+    background:
+      linear-gradient(90deg, rgb(0 0 0 / 0.6), rgb(255 255 255 / 0.03) 18%, rgb(255 255 255 / 0.08) 46%, rgb(255 255 255 / 0.02) 74%, rgb(0 0 0 / 0.65)),
+      linear-gradient(180deg, #34383e, #43474e);
+  }
+
+  .w3d-seg .w3d-seg .w3d-seg {
+    transform: rotateX(26deg);
+    border-radius: calc(var(--u) * 6) calc(var(--u) * 6) 0 0;
+    background:
+      linear-gradient(90deg, rgb(0 0 0 / 0.65), rgb(255 255 255 / 0.02) 18%, rgb(255 255 255 / 0.05) 46%, rgb(0 0 0 / 0.7)),
+      linear-gradient(180deg, #1f2226, #34383e);
   }
 
   .w3d--round .w3d-band--bottom span::after {
