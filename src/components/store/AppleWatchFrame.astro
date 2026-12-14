@@ -1,0 +1,280 @@
+---
+/**
+ * The Apple Watch on the App Store's widgets image: Apple's own frame (appleWatchBezel.ts)
+ * with the watch app's screen in its cutout, upright as Apple shows its watches.
+ *
+ * The screen lies underneath the frame, so the frame stays exactly as Apple delivers it and
+ * its black border rounds the screen's corners. What the screen shows follows the watch app
+ * (react_Breezer targets/watch): the time at the top right, the press button inside the
+ * day's ring with the count under it, or the snus free days in a white ring in front of the
+ * quit picture. The figures match the lock screen widgets in the same image (2/7, 24 days).
+ */
+import { Image } from 'astro:assets';
+import pressButton from '../../assets/images/app/press-button-big.png';
+import quitPicture from '../../assets/images/app/quit-bg.jpg';
+import type { AppText } from '../../i18n/appScreens';
+import { BEZEL } from './appleWatchBezel';
+
+interface Props {
+  variant: 'track' | 'quit';
+  /** The frame's width in CSS px, bands included. */
+  size: number;
+  /** The frame as a data URL (appleWatchBezel()). */
+  bezel: string;
+  t: AppText;
+}
+const { variant, size, bezel, t } = Astro.props;
+
+const scale = size / BEZEL.w;
+const pct = (v: number, of: number) => `${((v / of) * 100).toFixed(3)}%`;
+// One pixel more on every side than the cutout, so no hairline of the page shows at its edge.
+const s = BEZEL.screen;
+const screenStyle = [
+  `left:${pct(s.x - 1, BEZEL.w)}`,
+  `top:${pct(s.y - 1, BEZEL.h)}`,
+  `width:${pct(s.w + 2, BEZEL.w)}`,
+  `height:${pct(s.h + 2, BEZEL.h)}`,
+  // Type and spacing in hundredths of the screen's width, like the watch app's own layout.
+  `--u:${((s.w * scale) / 100).toFixed(3)}px`,
+].join(';');
+
+const fraction = variant === 'track' ? 2 / 7 : 24 / 30;
+const R = 46;
+const circumference = 2 * Math.PI * R;
+---
+
+<div
+  class="awf"
+  style={`width:${size.toFixed(1)}px;height:${((size * BEZEL.h) / BEZEL.w).toFixed(1)}px;filter:drop-shadow(0 ${(size * 0.035).toFixed(1)}px ${(size * 0.05).toFixed(1)}px rgb(2 10 36 / 0.5))`}
+  aria-hidden="true">
+  <div class:list={['awf-screen', `awf-screen--${variant}`]} style={screenStyle}>
+    {variant === 'quit' && <Image src={quitPicture} width={600} height={390} alt="" class="awf-picture" loading="eager" />}
+    <span class="awf-time">9:41</span>
+    <div class="awf-dots"><i class="on"></i><i></i></div>
+    <div class="awf-face">
+      <div class="awf-dial">
+        <svg viewBox="0 0 100 100" class="awf-ring">
+          <circle cx="50" cy="50" r={R} class="awf-track"></circle>
+          <circle
+            cx="50"
+            cy="50"
+            r={R}
+            class="awf-arc"
+            stroke-dasharray={`${(circumference * fraction).toFixed(2)} ${circumference.toFixed(2)}`}
+            transform="rotate(-90 50 50)"></circle>
+        </svg>
+        {
+          variant === 'track' ? (
+            <Image src={pressButton} width={400} height={400} alt="" class="awf-press" loading="eager" />
+          ) : (
+            <div class="awf-days">
+              <span class="awf-days-label">{t.app_widget_snus_free_for}</span>
+              <span class="awf-days-n">24</span>
+              <span class="awf-days-unit">{t.app_widget_days}</span>
+            </div>
+          )
+        }
+      </div>
+      {
+        variant === 'track' && (
+          <>
+            <p class="awf-count">
+              2<span> / 7</span>
+            </p>
+            <p class="awf-since">{t.app_widget_ago}</p>
+          </>
+        )
+      }
+    </div>
+  </div>
+  <img class="awf-frame" src={bezel} alt="" />
+</div>
+
+<style>
+  .awf {
+    position: relative;
+  }
+
+  .awf-frame {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 2;
+  }
+
+  .awf-screen {
+    position: absolute;
+    z-index: 1;
+    overflow: hidden;
+    background: #000;
+    font-family: 'Poppins', sans-serif;
+    color: #fff;
+  }
+
+  /* As in the app: a glow in the button's colour behind it. */
+  .awf-screen--track {
+    background: radial-gradient(circle at 50% 44%, rgb(94 213 249 / 0.3), rgb(94 213 249 / 0.07) 42%, #000 70%);
+  }
+
+  .awf-picture {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .awf-screen--quit::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(180deg, rgb(0 0 0 / 0.45), rgb(0 0 0 / 0.1) 30%, rgb(0 0 0 / 0.15) 65%, rgb(0 0 0 / 0.5));
+  }
+
+  .awf-time {
+    position: absolute;
+    z-index: 2;
+    top: calc(var(--u) * 7.5);
+    right: calc(var(--u) * 9);
+    font-size: calc(var(--u) * 8.6);
+    font-weight: 600;
+    line-height: 1;
+    letter-spacing: 0.01em;
+  }
+
+  /* The page dots of the watch app's vertical pages, on the right edge. */
+  .awf-dots {
+    position: absolute;
+    z-index: 2;
+    right: calc(var(--u) * 3.2);
+    top: 30%;
+    display: flex;
+    flex-direction: column;
+    gap: calc(var(--u) * 1.3);
+  }
+
+  .awf-dots i {
+    width: calc(var(--u) * 2);
+    height: calc(var(--u) * 2);
+    border-radius: 50%;
+    background: rgb(255 255 255 / 0.35);
+  }
+
+  .awf-dots i.on {
+    background: #fff;
+  }
+
+  .awf-face {
+    position: absolute;
+    inset: calc(var(--u) * 17) 0 calc(var(--u) * 6);
+    z-index: 2;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .awf-dial {
+    position: relative;
+    width: 64%;
+    aspect-ratio: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .awf-screen--quit .awf-dial {
+    width: 80%;
+  }
+
+  .awf-ring {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+  }
+
+  .awf-track,
+  .awf-arc {
+    fill: none;
+    stroke-width: 4.4;
+  }
+
+  .awf-track {
+    stroke: rgb(255 255 255 / 0.14);
+  }
+
+  .awf-arc {
+    stroke: #5ed5f9;
+    stroke-linecap: round;
+    filter: drop-shadow(0 0 2.5px rgb(94 213 249 / 0.85));
+  }
+
+  .awf-screen--quit .awf-track {
+    stroke: rgb(255 255 255 / 0.3);
+    stroke-width: 2.6;
+  }
+
+  .awf-screen--quit .awf-arc {
+    stroke: #fff;
+    stroke-width: 2.6;
+    filter: none;
+  }
+
+  .awf-press {
+    width: 86%;
+    height: auto;
+  }
+
+  .awf-count {
+    margin: calc(var(--u) * 2) 0 0;
+    font-size: calc(var(--u) * 14);
+    font-weight: 700;
+    line-height: 1;
+  }
+
+  .awf-count span {
+    font-size: 0.55em;
+    font-weight: 600;
+    color: rgb(255 255 255 / 0.62);
+  }
+
+  .awf-since {
+    margin: calc(var(--u) * 1.6) 0 0;
+    font-size: calc(var(--u) * 5);
+    font-weight: 500;
+    color: rgb(255 255 255 / 0.62);
+  }
+
+  .awf-days {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    max-width: 78%;
+    line-height: 1;
+    text-align: center;
+    text-shadow: 0 calc(var(--u) * 0.5) calc(var(--u) * 2) rgb(0 0 0 / 0.45);
+  }
+
+  /* Near the top of the ring the circle is narrow: small enough that the longest label
+     ("Ilman nuuskaa jo", "Snus nélkül már") keeps clear of it. */
+  .awf-days-label {
+    font-size: calc(var(--u) * 5.3);
+    font-weight: 600;
+    opacity: 0.9;
+    white-space: nowrap;
+  }
+
+  .awf-days-n {
+    margin: calc(var(--u) * 1.5) 0 calc(var(--u) * 0.8);
+    font-size: calc(var(--u) * 30);
+    font-weight: 700;
+  }
+
+  .awf-days-unit {
+    font-size: calc(var(--u) * 7.5);
+    font-weight: 600;
+  }
+</style>

@@ -31,6 +31,8 @@ import Title from '../../../../../../components/store/Title.astro';
 import HomeWidget from '../../../../../../components/store/HomeWidget.astro';
 import AndroidWidget from '../../../../../../components/store/AndroidWidget.astro';
 import Watch3D from '../../../../../../components/store/Watch3D.astro';
+import AppleWatchFrame from '../../../../../../components/store/AppleWatchFrame.astro';
+import { appleWatchBezel } from '../../../../../../components/store/appleWatchBezel';
 import { appText, hasAppText } from '../../../../../../i18n/appScreens';
 import pressHand from '../../../../../../assets/images/app/press-hand.png';
 import {
@@ -139,7 +141,15 @@ const widgetPaths: ('track' | 'quit')[] = page === 'default' ? ['track', 'quit']
 // Android shows its own widget (AndroidWidget, redesigned in 1.4.1) in its wide
 // 4x2 layouts, stacked; iOS the small square iOS widgets side by side.
 const widgetSize = ios ? unitW * (widgetPaths.length === 2 ? 0.43 : 0.52) : unitW * 0.84;
-const widgetsTop = stageTop + screenH * (ios || widgetPaths.length === 1 ? 0.47 : 0.4);
+// On App Store images Apple's own watch frame where it is on this machine (appleWatchBezel.ts),
+// upright and whole, bands included. It stands taller than the CSS watch, so the widgets move
+// up a little on the iPhone and the watch covers their corner, never their figures. On the iPad
+// the watch stands beside them, and the small widgets under the time leave no room to move up.
+const bezel = ios ? appleWatchBezel() : null;
+// On an Android tablet the lock screen's small widgets sit lower than on the phone: the big
+// ones start under them there, or they cover the small row.
+const widgetsShare = tablet && !ios ? 0.5 : ios || widgetPaths.length === 1 ? (bezel && !tablet ? 0.42 : 0.47) : 0.4;
+const widgetsTop = stageTop + screenH * widgetsShare;
 /*
  * The watch on the widgets image (since the watch apps, 12.2026): bottom right, in front of
  * the phone, the third place Breezer can be seen without opening the app. The quit page shows
@@ -149,6 +159,7 @@ const widgetsTop = stageTop + screenH * (ios || widgetPaths.length === 1 ? 0.47 
 const watchVariant: 'track' | 'quit' = page === 'quit' ? 'quit' : 'track';
 // Android's widgets are wide and stacked and fill more of the screen: a smaller watch there.
 const watchSize = unitW * (tablet ? 0.62 : ios ? 0.48 : 0.42);
+const bezelSize = unitW * (tablet ? 0.68 : 0.5);
 ---
 
 {
@@ -181,10 +192,16 @@ const watchSize = unitW * (tablet ? 0.62 : ios ? 0.48 : 0.42);
             </div>
           )}
 
-          {frame === 'widgets' && (
+          {frame === 'widgets' && bezel && (
+            <div class="watch" style={`right:${(W * (tablet ? 0.07 : 0.035)).toFixed(1)}px;bottom:${(H * 0.018).toFixed(1)}px`}>
+              <AppleWatchFrame variant={watchVariant} size={bezelSize} bezel={bezel} t={t} />
+            </div>
+          )}
+
+          {frame === 'widgets' && !bezel && (
             <div
               class="watch"
-              style={`width:${watchSize.toFixed(1)}px;right:${(W * (tablet ? 0.09 : 0.05)).toFixed(1)}px;bottom:${(H * (tablet ? 0.05 : ios ? 0.035 : 0.02)).toFixed(1)}px`}
+              style={`width:${watchSize.toFixed(1)}px;right:${(W * (tablet ? 0.09 : 0.015)).toFixed(1)}px;bottom:${(H * (tablet ? 0.05 : ios ? 0.035 : 0.02)).toFixed(1)}px`}
             >
               <Watch3D os={os} variant={watchVariant} size={watchSize} t={t} />
             </div>

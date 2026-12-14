@@ -116,3 +116,20 @@ Changing a number here means changing the function in the app repo, not this fil
   (`defaultColor: false`) — code blocks would otherwise be near-white on the light page.
 - `trailingSlash: 'never'`, `build.format: 'file'`. Keep links consistent with that.
 - Commit messages here are prose sentences describing intent, not Conventional Commits.
+
+## Store images and Apple's watch frame
+
+The store screenshots are rendered from `src/pages/dev/store/...` (dev server only, never
+built for breezer.now) by `scripts/capture-store.mjs` into `react_Breezer/aso/shots`.
+
+**The Apple Watch on the App Store widgets image is Apple's own frame** (Apple Design
+Resources, Apple Watch Series 11, 46 mm Jet Black with the black sport band), read from
+`.local/apple-watch-bezel.png` by `src/components/store/appleWatchBezel.ts`. Its licence allows
+it in pictures of an app that runs only on Apple systems and forbids passing it on or changing
+it. So: `.local/` is ignored and must never be committed, the frame is never placed in
+`public/` or anything that ships to breezer.now, and it is shown upright and whole, only scaled
+(no 3D tilt, no crop). The screen lies underneath, in its cutout. Without the file the CSS
+watch (`Watch3D`) stands in. Never on Google Play images: the licence excludes other systems.
+
+The round Wear OS watch on Google Play images is ours (`Watch3D`, graphite, two buttons) and
+may be turned in 3D. It imitates no particular brand.

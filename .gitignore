@@ -47,3 +47,6 @@ skills-lock.json
 
 # macOS folder metadata
 .DS_Store
+
+# Apple's device frames (Apple Design Resources): licensed for our own mock-ups only, never committed or published
+.local/
