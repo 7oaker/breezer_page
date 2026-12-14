@@ -120,7 +120,7 @@ float band(vec3 p, bool holes) {
   return d;
 }
 
-// Material: 1 case, 2 buttons, 3 band.
+// Material: 1 case, 2 lower button, 3 band, 4 upper button (Breezer blue, the watch's accent).
 float map(vec3 p, out int mat) {
   vec3 q = p - vec3(C, 0.0);
   float dc = roundedCyl(q - vec3(0.0, 0.0, CZ), CR, CH, CRB);
@@ -136,7 +136,7 @@ float map(vec3 p, out int mat) {
     vec2 t = vec2(-dir.y, dir.x);
     vec3 c = vec3(dir * (CR + 0.15), CZ - 0.2);
     float db = capsule(q, c - vec3(t * 1.7, 0.0), c + vec3(t * 1.7, 0.0), 1.05);
-    if (db < d) { d = db; mat = 2; }
+    if (db < d) { d = db; mat = i == 0 ? 4 : 2; }
   }
 
   float dt = band(q, false);
@@ -236,6 +236,14 @@ void main() {
     }
     // The black border round the screen, under the same glass.
     col = vec3(0.004) + env(r, 0.03) * (0.04 + 0.96 * fres) * 0.6;
+  } else if (mat == 4) {
+    // Anodised Breezer blue, the one colour on the watch.
+    vec3 base = vec3(0.02, 0.33, 0.78);
+    vec3 F = base + (1.0 - base) * fres;
+    col = env(r, 0.18) * F * 1.5 + base * 0.12;
+    vec3 h = normalize(KEY + v);
+    col += vec3(0.8, 0.9, 1.0) * pow(clamp(dot(n, h), 0.0, 1.0), 300.0) * 1.5 * sh;
+    col *= mix(0.4, 1.0, occ);
   } else if (mat == 1 || mat == 2) {
     // Graphite aluminium, finely brushed; the polished chamfer round the glass catches more light.
     float chamfer = mat == 1 ? smoothstep(BLACK_R, BLACK_R + 0.25, rr) * (1.0 - smoothstep(BLACK_R + 0.35, BLACK_R + 0.7, rr)) : 0.0;
@@ -247,13 +255,14 @@ void main() {
     col += vec3(1.0, 0.97, 0.92) * pow(clamp(dot(n, h), 0.0, 1.0), mix(40.0, 400.0, 1.0 - rough)) * 1.2 * sh;
     col *= mix(0.35, 1.0, occ);
   } else {
-    // Rubber: matte, a soft sheen at grazing angles, darker as it bends away.
-    vec3 albedo = vec3(0.026, 0.028, 0.032);
+    // Black rubber with a satin finish: almost no colour of its own, the light lies on its
+    // rounded edges and on the bend as soft sheen.
+    vec3 albedo = vec3(0.008, 0.0085, 0.0095);
     float diff = clamp(dot(n, KEY) * 0.5 + 0.5, 0.0, 1.0);
     diff = diff * diff;
-    vec3 lit = albedo * (0.3 + 2.2 * diff * mix(0.3, 1.0, sh));
-    lit += albedo * env(n, 0.9) * 1.0;
-    lit += env(r, 0.5) * (0.03 + 0.3 * fres) * 0.5;
+    vec3 lit = albedo * (0.4 + 2.5 * diff * mix(0.3, 1.0, sh));
+    lit += albedo * env(n, 0.9);
+    lit += env(r, 0.32) * (0.045 + 0.45 * fres) * 0.55;
     col = lit * mix(0.3, 1.0, occ);
   }
 

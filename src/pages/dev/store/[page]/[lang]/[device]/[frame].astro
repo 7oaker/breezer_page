@@ -142,12 +142,15 @@ const handW = unitW * 0.5;
 // There the default page shows the tracking widget and the watch the quit screen, so both paths
 // are still on the image, and the widget sits under the small row, clear of the watch.
 const androidPhone = !ios && !tablet;
-// The watch there stands lower and further right, its case under the widget, and its lower band
-// runs out of the image the way the phone does.
+// The watch there is large (Klaus: on a phone screen it has to read): its case sits on the
+// phone's right edge, half over the background, beside the widget, and its lower band runs out
+// of the image the way the phone does.
 const widgetPaths: ('track' | 'quit')[] = page === 'default' ? (androidPhone ? ['track'] : ['track', 'quit']) : [page];
 // Android shows its own widget (AndroidWidget, redesigned in 1.4.1) in its wide
 // 4x2 layouts, stacked; iOS the small square iOS widgets side by side.
-const widgetSize = ios ? unitW * (widgetPaths.length === 2 ? 0.43 : 0.52) : unitW * 0.84;
+// On an Android phone the widget makes room for a large watch: narrower, moved left.
+const widgetSize = ios ? unitW * (widgetPaths.length === 2 ? 0.43 : 0.52) : unitW * (androidPhone ? 0.7 : 0.84);
+const widgetsShift = androidPhone ? -unitW * 0.1 : 0;
 // On App Store images Apple's own watch frame where it is on this machine (appleWatchBezel.ts),
 // upright and whole, bands included. It stands taller than the CSS watch, so the widgets move
 // up a little on the iPhone and the watch covers their corner, never their figures. On the iPad
@@ -191,7 +194,7 @@ const bezelSize = unitW * (tablet ? 0.68 : 0.5);
           {frame === 'widgets' && (
             <div
               class="widgets"
-              style={`top:${widgetsTop.toFixed(1)}px;gap:${(unitW * (ios ? 0.05 : 0.035)).toFixed(1)}px;flex-direction:${ios ? 'row' : 'column'}`}
+              style={`top:${widgetsTop.toFixed(1)}px;margin-left:${widgetsShift.toFixed(1)}px;gap:${(unitW * (ios ? 0.05 : 0.035)).toFixed(1)}px;flex-direction:${ios ? 'row' : 'column'}`}
             >
               {widgetPaths.map((variant) =>
                 ios ? <HomeWidget variant={variant} t={t} size={widgetSize} /> : <AndroidWidget variant={variant} t={t} size={widgetSize} />,
@@ -203,12 +206,12 @@ const bezelSize = unitW * (tablet ? 0.68 : 0.5);
             <div
               class="watch"
               style={androidPhone
-                ? `right:${(W * 0.01).toFixed(1)}px;bottom:${(-H * 0.03).toFixed(1)}px`
+                ? `left:${(W / 2 + unitW * 0.183).toFixed(1)}px;bottom:${(-H * 0.012).toFixed(1)}px`
                 : `right:${(W * (tablet ? 0.07 : 0.035)).toFixed(1)}px;bottom:${(H * 0.018).toFixed(1)}px`}>
               {bezel ? (
                 <AppleWatchFrame variant={watchVariant} size={bezelSize} bezel={bezel} t={t} />
               ) : (
-                <WearWatch variant={watchVariant} size={unitW * (tablet ? 0.68 : 0.45)} t={t} />
+                <WearWatch variant={watchVariant} size={unitW * (tablet ? 0.8 : 0.62)} t={t} />
               )}
             </div>
           )}
