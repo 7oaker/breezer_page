@@ -11,6 +11,7 @@ import QuitPhone from './QuitPhone.astro';
 import AppHandCursor from './AppHandCursor.astro';
 import CommunityStats from './CommunityStats.astro';
 import PricingBand from './PricingBand.astro';
+import WearWatch from '../store/WearWatch.astro';
 import type { UI } from '../../i18n/ui';
 import { siteText } from '../../i18n/siteScreens';
 import type { Lang } from '../../i18n/routes';
@@ -720,6 +721,9 @@ const screenModes = [
               <p class="text-base text-body">
                 {t.quicktrack_your_snus_and_see_quitting}
               </p>
+              <p class="mt-1 text-base font-medium text-black dark:text-white">
+                {t.widget_watch_line}
+              </p>
             </div>
 
             <div
@@ -741,11 +745,14 @@ const screenModes = [
                       class="h-auto w-[150px] sm:w-[180px] rounded-2xl" loading="lazy" decoding="async" />
                   </div>
                   <div
-                    class="hidden overflow-hidden rounded-2xl bg-white/0 shadow-lg shadow-black/5 transition hover:-translate-y-1 hover:shadow-xl dark:bg-white/5 sm:block"
+                    class="hidden overflow-hidden rounded-2xl bg-white/0 shadow-lg shadow-black/5 transition hover:-translate-y-1 hover:shadow-xl dark:bg-white/5 sm:block md:hidden xl:block"
                   >
                     <Image src={img_widget_track_2} width={1080} height={912}
                       alt={t.breezer_tracking_widget_quick_action}
                       class="h-auto w-[150px] sm:w-[180px] rounded-2xl" loading="lazy" decoding="async" />
+                  </div>
+                  <div class="self-center transition hover:-translate-y-1">
+                    <WearWatch variant="track" size={96} t={siteText(lang)} lazy />
                   </div>
                 </div>
               </div>
@@ -766,11 +773,14 @@ const screenModes = [
                       class="h-auto w-[150px] sm:w-[180px] rounded-2xl" loading="lazy" decoding="async" />
                   </div>
                   <div
-                    class="hidden overflow-hidden rounded-2xl bg-white/0 shadow-lg shadow-black/5 transition hover:-translate-y-1 hover:shadow-xl dark:bg-white/5 sm:block"
+                    class="hidden overflow-hidden rounded-2xl bg-white/0 shadow-lg shadow-black/5 transition hover:-translate-y-1 hover:shadow-xl dark:bg-white/5 sm:block md:hidden xl:block"
                   >
                     <Image src={img_widget_quit_2} width={1080} height={912}
                       alt={t.breezer_quitting_widget_savings_view}
                       class="h-auto w-[150px] sm:w-[180px] rounded-2xl" loading="lazy" decoding="async" />
+                  </div>
+                  <div class="self-center transition hover:-translate-y-1">
+                    <WearWatch variant="quit" size={96} t={siteText(lang)} lazy />
                   </div>
                 </div>
               </div>

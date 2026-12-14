@@ -1,0 +1,261 @@
+---
+/**
+ * The Wear OS watch on the Google Play widgets image: a round watch seen straight from the
+ * front, upright like the Apple Watch on the App Store images (AppleWatchFrame), so both
+ * stores show the watch the same way (Klaus, 14 December 2026: the turned 3D watch looked odd).
+ *
+ * It is ours: a raytraced render (scripts/render-wear-watch.mjs, src/assets/store/wear-watch.png)
+ * of a graphite case with two buttons and a rubber band that curves away round the wrist, its
+ * screen left open. The screen lies underneath, the way AppleWatchFrame puts the app under
+ * Apple's frame. In the style of current Wear OS watches, no particular one, no logo, so it may
+ * be shown anywhere, the homepage included. Its proportions follow Apple's frame (560 x 880), so
+ * the two watches stand the same size on their images.
+ *
+ * What the screen shows follows the Wear OS app (react_Breezer android/wear): the time at the
+ * top, the press button inside the day's ring with the count under it, or the snus free days
+ * in a white ring in front of the quit picture. The figures match the widgets (2/7, 24 days).
+ */
+import { Image } from 'astro:assets';
+import pressButton from '../../assets/images/app/press-button-big.png';
+import quitPicture from '../../assets/images/app/quit-bg.jpg';
+import frame from '../../assets/store/wear-watch.png';
+import type { AppText } from '../../i18n/appScreens';
+
+interface Props {
+  variant: 'track' | 'quit';
+  /** The watch's width in CSS px, buttons included. */
+  size: number;
+  t: AppText;
+  /** On a web page further down: load lazily. The store images want everything at once. */
+  lazy?: boolean;
+}
+const { variant, size, t, lazy = false } = Astro.props;
+const loading = lazy ? 'lazy' : 'eager';
+// Images at three times the size they are shown at, never more than the files themselves.
+const at3x = (share: number, max: number) => Math.min(max, Math.round(size * 3 * share));
+
+const fraction = variant === 'track' ? 2 / 7 : 24 / 30;
+const R = 46;
+const circumference = 2 * Math.PI * R;
+
+// The rendered frame (scripts/render-wear-watch.mjs) and its screen hole, in its pixels.
+const FRAME = { w: 1120, h: 1760, cx: 536, cy: 880, r: 368 };
+const pct = (v: number, of: number) => `${((v / of) * 100).toFixed(3)}%`;
+// Two pixels more than the hole on every side: the black border covers them, no gap shows.
+const sr = FRAME.r + 2;
+const screenStyle = [
+  `left:${pct(FRAME.cx - sr, FRAME.w)}`,
+  `top:${pct(FRAME.cy - sr, FRAME.h)}`,
+  `width:${pct(2 * sr, FRAME.w)}`,
+  `height:${pct(2 * sr, FRAME.h)}`,
+  `--s:${((size * 2 * FRAME.r) / FRAME.w / 100).toFixed(3)}px`,
+].join(';');
+// Sharp at the store's three times scale, never more than the render itself.
+const frameWidth = Math.min(FRAME.w, Math.round(size * 3));
+---
+
+<div
+  class="ww"
+  style={`width:${size.toFixed(1)}px;height:${((size * FRAME.h) / FRAME.w).toFixed(1)}px;filter:drop-shadow(0 ${(size * 0.035).toFixed(1)}px ${(size * 0.05).toFixed(1)}px rgb(2 10 36 / 0.5))`}
+  aria-hidden="true">
+  <div class:list={['ww-screen', `ww-screen--${variant}`]} style={screenStyle}>
+    {variant === 'quit' && <Image src={quitPicture} width={at3x(0.66, 600)} alt="" aria-hidden="true" class="ww-picture" loading={loading} />}
+    <span class="ww-time">9:41</span>
+    <div class="ww-face">
+      <div class="ww-dial">
+        <svg viewBox="0 0 100 100" class="ww-ring">
+          <circle cx="50" cy="50" r={R} class="ww-track"></circle>
+          <circle
+            cx="50"
+            cy="50"
+            r={R}
+            class="ww-arc"
+            stroke-dasharray={`${(circumference * fraction).toFixed(2)} ${circumference.toFixed(2)}`}
+            transform="rotate(-90 50 50)"></circle>
+        </svg>
+        {
+          variant === 'track' ? (
+            <Image src={pressButton} width={at3x(0.4, 400)} alt="" aria-hidden="true" class="ww-press" loading={loading} />
+          ) : (
+            <div class="ww-days">
+              <span class="ww-days-label">{t.app_widget_snus_free_for}</span>
+              <span class="ww-days-n">24</span>
+              <span class="ww-days-unit">{t.app_widget_days}</span>
+            </div>
+          )
+        }
+      </div>
+      {
+        variant === 'track' && (
+          <p class="ww-count">
+            2<span> / 7</span>
+          </p>
+        )
+      }
+    </div>
+  </div>
+  <Image src={frame} width={frameWidth} alt="" aria-hidden="true" class="ww-frame" loading={loading} format="webp" quality={92} />
+</div>
+
+<style>
+  .ww {
+    position: relative;
+  }
+
+  /* The rendered frame lies over the screen; its hole shows the screen through. */
+  .ww-frame {
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    width: 100%;
+    height: 100%;
+  }
+
+  .ww-screen {
+    position: absolute;
+    z-index: 1;
+    border-radius: 50%;
+    overflow: hidden;
+    background: #000;
+    font-family: 'Poppins', sans-serif;
+    color: #fff;
+  }
+
+  .ww-screen--track {
+    background: radial-gradient(circle at 50% 45%, rgb(94 213 249 / 0.3), rgb(94 213 249 / 0.07) 42%, #000 70%),
+      #000;
+  }
+
+  .ww-picture {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .ww-screen--quit::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(180deg, rgb(0 0 0 / 0.45), rgb(0 0 0 / 0.1) 30%, rgb(0 0 0 / 0.15) 65%, rgb(0 0 0 / 0.5));
+  }
+
+  /* Wear OS shows the time centred at the top. */
+  .ww-time {
+    position: absolute;
+    z-index: 2;
+    top: calc(var(--s) * 7);
+    left: 0;
+    right: 0;
+    text-align: center;
+    font-size: calc(var(--s) * 7.5);
+    font-weight: 600;
+    line-height: 1;
+  }
+
+  .ww-face {
+    position: absolute;
+    inset: calc(var(--s) * 16) 0 calc(var(--s) * 8);
+    z-index: 2;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .ww-dial {
+    position: relative;
+    width: 58%;
+    aspect-ratio: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .ww-screen--quit .ww-dial {
+    width: 72%;
+  }
+
+  .ww-ring {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+  }
+
+  .ww-track,
+  .ww-arc {
+    fill: none;
+    stroke-width: 4.4;
+  }
+
+  .ww-track {
+    stroke: rgb(255 255 255 / 0.14);
+  }
+
+  .ww-arc {
+    stroke: #5ed5f9;
+    stroke-linecap: round;
+    filter: drop-shadow(0 0 2.5px rgb(94 213 249 / 0.85));
+  }
+
+  .ww-screen--quit .ww-track {
+    stroke: rgb(255 255 255 / 0.3);
+    stroke-width: 2.6;
+  }
+
+  .ww-screen--quit .ww-arc {
+    stroke: #fff;
+    stroke-width: 2.6;
+    filter: none;
+  }
+
+  .ww-press {
+    width: 86%;
+    height: auto;
+  }
+
+  .ww-count {
+    margin: calc(var(--s) * 2) 0 0;
+    font-size: calc(var(--s) * 13);
+    font-weight: 700;
+    line-height: 1;
+  }
+
+  .ww-count span {
+    font-size: 0.55em;
+    font-weight: 600;
+    color: rgb(255 255 255 / 0.62);
+  }
+
+  .ww-days {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    max-width: 80%;
+    line-height: 1;
+    text-align: center;
+    text-shadow: 0 calc(var(--s) * 0.5) calc(var(--s) * 2) rgb(0 0 0 / 0.45);
+  }
+
+  /* The ring is narrow near its top: small enough for "Ilman nuuskaa jo". */
+  .ww-days-label {
+    font-size: calc(var(--s) * 4.6);
+    font-weight: 600;
+    opacity: 0.9;
+    white-space: nowrap;
+  }
+
+  .ww-days-n {
+    margin: calc(var(--s) * 1.5) 0 calc(var(--s) * 0.8);
+    font-size: calc(var(--s) * 27);
+    font-weight: 700;
+  }
+
+  .ww-days-unit {
+    font-size: calc(var(--s) * 7);
+    font-weight: 600;
+  }
+</style>

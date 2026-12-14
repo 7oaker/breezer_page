@@ -131,5 +131,10 @@ it. So: `.local/` is ignored and must never be committed, the frame is never pla
 (no 3D tilt, no crop). The screen lies underneath, in its cutout. Without the file the CSS
 watch (`Watch3D`) stands in. Never on Google Play images: the licence excludes other systems.
 
-The round Wear OS watch on Google Play images is ours (`Watch3D`, graphite, two buttons) and
-may be turned in 3D. It imitates no particular brand.
+The round Wear OS watch on Google Play images and on the homepage is ours (`WearWatch`): a
+raytraced render, `src/assets/store/wear-watch.png`, made by `node scripts/render-wear-watch.mjs`
+(a fragment shader in Chrome, no 3D library), its screen left open and the app's screen laid
+underneath like Apple's frame. Upright, like the Apple Watch (Klaus, 14 December 2026: the turned
+watch looked odd). It imitates no particular brand, so it may be shown anywhere. The hole's
+position is written in both the script and `WearWatch.astro`; change one, change the other.
+`Watch3D` is left only as the Apple Watch fallback for a machine without Apple's frame.

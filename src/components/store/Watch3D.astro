@@ -1,8 +1,8 @@
 ---
 /**
- * The watch for the store's widgets image: Breezer on the wrist, in front of the phone at
- * the bottom right. An Apple Watch on App Store images, a round Wear OS watch on Google Play
- * ones, each turned in space so the case shows its edge, the crown and the bands.
+ * An Apple Watch in CSS, turned in space so the case shows its edge, the crown and the bands:
+ * the fallback for the App Store widgets image on a machine without Apple's own frame
+ * (AppleWatchFrame, appleWatchBezel.ts). The Wear OS watch is WearWatch.
  *
  * Built in CSS rather than pasted in as a photo: the store wants three times the CSS size,
  * and a rebuilt screen stays sharp at any of them. What the screen shows is the watch app as
@@ -12,11 +12,6 @@
  *
  * The thickness of the case is a stack of slices behind the front, so turning it shows a
  * real edge instead of a painted one.
- *
- * The Apple Watch here is only the fallback for a machine without Apple's frame
- * (AppleWatchFrame). The round watch is ours: graphite, a thin bezel, two buttons on the side
- * and a dark band with holes, in the style of current Wear OS watches but no particular one
- * (Klaus, 14 December 2026).
  */
 import { Image } from 'astro:assets';
 import pressButton from '../../assets/images/app/press-button-big.png';
@@ -24,14 +19,12 @@ import quitPicture from '../../assets/images/app/quit-bg.jpg';
 import type { AppText } from '../../i18n/appScreens';
 
 interface Props {
-  os: 'ios' | 'android';
   variant: 'track' | 'quit';
   /** The case's width in CSS px; everything else is a share of it. */
   size: number;
   t: AppText;
 }
-const { os, variant, size, t } = Astro.props;
-const round = os === 'android';
+const { variant, size, t } = Astro.props;
 
 // The day's ring: 2 of 7 while tracking, 24 of 30 days toward the next milestone while quitting.
 const fraction = variant === 'track' ? 2 / 7 : 24 / 30;
@@ -40,41 +33,16 @@ const circumference = 2 * Math.PI * R;
 const slices = Array.from({ length: 12 }, (_, i) => i + 1);
 ---
 
-<div class:list={['w3d', round ? 'w3d--round' : 'w3d--apple']} style={`--u:${(size / 100).toFixed(3)}px`} aria-hidden="true">
+<div class="w3d" style={`--u:${(size / 100).toFixed(3)}px`} aria-hidden="true">
   <div class="w3d-shadow"></div>
   <div class="w3d-body">
-    {
-      round ? (
-        <div class="w3d-curve">
-          <div class="w3d-seg">
-            <div class="w3d-seg">
-              <div class="w3d-seg"></div>
-            </div>
-          </div>
-        </div>
-      ) : (
-        <div class="w3d-band w3d-band--top">
-          <span></span>
-        </div>
-      )
-    }
+    <div class="w3d-band w3d-band--top"><span></span></div>
     <div class="w3d-band w3d-band--bottom"><span></span></div>
 
     {slices.map((i) => <div class="w3d-slice" style={`--i:${i}`}></div>)}
 
-    {
-      round ? (
-        <>
-          <div class="w3d-pusher w3d-pusher--top"></div>
-          <div class="w3d-pusher w3d-pusher--bottom"></div>
-        </>
-      ) : (
-        <>
-          <div class="w3d-crown"><span></span></div>
-          <div class="w3d-button"></div>
-        </>
-      )
-    }
+    <div class="w3d-crown"><span></span></div>
+    <div class="w3d-button"></div>
 
     <div class="w3d-case">
       <div class="w3d-glass">
@@ -131,10 +99,6 @@ const slices = Array.from({ length: 12 }, (_, i) => i + 1);
     perspective: calc(var(--u) * 900);
   }
 
-  .w3d--round {
-    height: calc(var(--u) * 100);
-  }
-
   /* The watch's shadow on the image, soft and offset away from the light (top left). */
   .w3d-shadow {
     position: absolute;
@@ -164,11 +128,6 @@ const slices = Array.from({ length: 12 }, (_, i) => i + 1);
     border-radius: 27% / 23%;
   }
 
-  .w3d--round .w3d-case,
-  .w3d--round .w3d-slice {
-    border-radius: 50%;
-  }
-
   /* Aluminium in the light from the top left: brighter on the upper rim, darker below. */
   .w3d-case {
     transform: translateZ(0);
@@ -178,20 +137,6 @@ const slices = Array.from({ length: 12 }, (_, i) => i + 1);
     box-shadow:
       inset 0 0 0 calc(var(--u) * 0.5) rgb(255 255 255 / 0.7),
       inset calc(var(--u) * -1.2) calc(var(--u) * -1.6) calc(var(--u) * 2.4) rgb(40 48 64 / 0.45);
-  }
-
-  /* Graphite: dark brushed metal, the light catching the upper left of the rim. */
-  .w3d--round .w3d-case {
-    background:
-      radial-gradient(circle at 28% 20%, rgb(255 255 255 / 0.34), rgb(255 255 255 / 0) 30%),
-      conic-gradient(from 210deg, #5d636c, #33373e, #1b1d21, #2b2f35, #737a84, #3a3e45, #5d636c);
-    box-shadow:
-      inset 0 0 0 calc(var(--u) * 0.45) rgb(255 255 255 / 0.22),
-      inset calc(var(--u) * -1) calc(var(--u) * -1.4) calc(var(--u) * 2.2) rgb(0 0 0 / 0.55);
-  }
-
-  .w3d--round .w3d-slice {
-    background: linear-gradient(150deg, #4e535c, #2a2d33 55%, #131518);
   }
 
   /* The edge: slices of the case behind the front, darker the further back. */
@@ -218,7 +163,7 @@ const slices = Array.from({ length: 12 }, (_, i) => i + 1);
   }
 
   /* The Apple Watch crown carries a red ring; Breezer's blue stands in for it. */
-  .w3d--apple .w3d-crown span {
+  .w3d-crown span {
     position: absolute;
     left: 18%;
     right: 18%;
@@ -227,32 +172,6 @@ const slices = Array.from({ length: 12 }, (_, i) => i + 1);
     border-radius: 999px;
     background: #1fd9ff;
     box-shadow: 0 0 calc(var(--u) * 1.5) #1fd9ff;
-  }
-
-  .w3d--round .w3d-crown {
-    top: 40%;
-    height: calc(var(--u) * 16);
-    right: calc(var(--u) * -6);
-  }
-
-  /* The round watch's two buttons, where the Apple Watch has crown and button. */
-  .w3d-pusher {
-    position: absolute;
-    right: calc(var(--u) * -3.4);
-    width: calc(var(--u) * 5.5);
-    height: calc(var(--u) * 13);
-    border-radius: calc(var(--u) * 2.6);
-    transform: translateZ(calc(var(--u) * -6.5));
-    background: linear-gradient(90deg, #1d2024, #7d848e 48%, #2a2e34);
-    box-shadow: inset 0 0 0 calc(var(--u) * 0.35) rgb(0 0 0 / 0.4);
-  }
-
-  .w3d-pusher--top {
-    top: 27%;
-  }
-
-  .w3d-pusher--bottom {
-    top: 58%;
   }
 
   .w3d-button {
@@ -264,90 +183,6 @@ const slices = Array.from({ length: 12 }, (_, i) => i + 1);
     border-radius: calc(var(--u) * 2);
     transform: translateZ(calc(var(--u) * -6.5));
     background: linear-gradient(90deg, #6a7280, #dfe4ec 50%, #6a7280);
-  }
-
-  /* --- the bands, leaving the case at top and bottom and curving away ----------------------- */
-
-  .w3d-band {
-    position: absolute;
-    left: 13%;
-    right: 13%;
-    height: 66%;
-    transform-style: preserve-3d;
-  }
-
-  .w3d--round .w3d-band {
-    left: 21%;
-    right: 21%;
-  }
-
-  /* The round watch's band: dark grey rubber, holes down the middle of the lower part. */
-  .w3d--round .w3d-band span {
-    background:
-      linear-gradient(90deg, rgb(0 0 0 / 0.55), rgb(255 255 255 / 0.04) 18%, rgb(255 255 255 / 0.12) 46%, rgb(255 255 255 / 0.03) 74%, rgb(0 0 0 / 0.6)),
-      linear-gradient(180deg, #4b5057, #33373d);
-  }
-
-  /* The round watch's upper band curves away over the wrist: three pieces, each bent further
-     than the one below it, so it ends edge on like a real band instead of in a cut edge. Each
-     piece hangs off the top of the one before and darkens as it turns from the light. */
-  .w3d-curve {
-    position: absolute;
-    left: 21%;
-    right: 21%;
-    bottom: 86%;
-    height: 0;
-    transform-style: preserve-3d;
-    transform: translateZ(calc(var(--u) * -7));
-  }
-
-  .w3d-seg {
-    position: absolute;
-    left: 0;
-    right: 0;
-    bottom: 0;
-    height: calc(var(--u) * 19);
-    transform-origin: 50% 100%;
-    transform-style: preserve-3d;
-    transform: rotateX(-6deg);
-    background:
-      linear-gradient(90deg, rgb(0 0 0 / 0.55), rgb(255 255 255 / 0.04) 18%, rgb(255 255 255 / 0.12) 46%, rgb(255 255 255 / 0.03) 74%, rgb(0 0 0 / 0.6)),
-      linear-gradient(180deg, #43474e, #4b5057);
-  }
-
-  .w3d-seg .w3d-seg {
-    bottom: calc(100% - var(--u) * 0.6);
-    transform: rotateX(16deg);
-    background:
-      linear-gradient(90deg, rgb(0 0 0 / 0.6), rgb(255 255 255 / 0.03) 18%, rgb(255 255 255 / 0.08) 46%, rgb(255 255 255 / 0.02) 74%, rgb(0 0 0 / 0.65)),
-      linear-gradient(180deg, #34383e, #43474e);
-  }
-
-  .w3d-seg .w3d-seg .w3d-seg {
-    transform: rotateX(26deg);
-    border-radius: calc(var(--u) * 6) calc(var(--u) * 6) 0 0;
-    background:
-      linear-gradient(90deg, rgb(0 0 0 / 0.65), rgb(255 255 255 / 0.02) 18%, rgb(255 255 255 / 0.05) 46%, rgb(0 0 0 / 0.7)),
-      linear-gradient(180deg, #1f2226, #34383e);
-  }
-
-  .w3d--round .w3d-band--bottom span::after {
-    background: linear-gradient(180deg, transparent 30%, rgb(0 0 0 / 0.55));
-  }
-
-  .w3d--round .w3d-band--bottom span::before {
-    content: '';
-    position: absolute;
-    left: 45%;
-    right: 45%;
-    top: 34%;
-    bottom: 6%;
-    background: repeating-linear-gradient(
-      180deg,
-      transparent 0 calc(var(--u) * 5),
-      #15171a calc(var(--u) * 5) calc(var(--u) * 7.4)
-    );
-    border-radius: calc(var(--u) * 1.2);
   }
 
   /* A sport band in Breezer's blue: round edges catching the light, the middle a touch brighter. */
@@ -396,37 +231,12 @@ const slices = Array.from({ length: 12 }, (_, i) => i + 1);
     background: linear-gradient(180deg, transparent 30%, rgb(4 18 60 / 0.65));
   }
 
-  /* --- the glass and the screen ------------------------------------------------------------ */
-
-  .w3d-glass {
-    position: absolute;
-    inset: calc(var(--u) * 4.2);
-    border-radius: 23% / 19.5%;
-    background: #000;
-    overflow: hidden;
-    box-shadow: 0 0 0 calc(var(--u) * 0.5) rgb(0 0 0 / 0.9);
-  }
-
-  /* A thin black bezel around flat glass. */
-  .w3d--round .w3d-glass {
-    inset: calc(var(--u) * 4.6);
-    border-radius: 50%;
-    box-shadow:
-      0 0 0 calc(var(--u) * 0.6) rgb(0 0 0 / 0.95),
-      0 0 0 calc(var(--u) * 1.1) rgb(255 255 255 / 0.08);
-  }
-
   .w3d-screen {
     position: absolute;
     inset: calc(var(--u) * 3.4);
     border-radius: 19% / 16%;
     overflow: hidden;
     background: #000;
-  }
-
-  .w3d--round .w3d-screen {
-    inset: calc(var(--u) * 2);
-    border-radius: 50%;
   }
 
   /* As in the app: a glow in the button's colour behind it. */
@@ -473,10 +283,6 @@ const slices = Array.from({ length: 12 }, (_, i) => i + 1);
 
   .w3d-screen--quit .w3d-dial {
     width: 74%;
-  }
-
-  .w3d--round .w3d-screen--track .w3d-dial {
-    width: 58%;
   }
 
   .w3d-ring {
@@ -570,9 +376,4 @@ const slices = Array.from({ length: 12 }, (_, i) => i + 1);
     box-shadow: inset 0 0 calc(var(--u) * 2.5) rgb(255 255 255 / 0.08);
   }
 
-  .w3d--round .w3d-glare {
-    background:
-      radial-gradient(circle at 30% 20%, rgb(255 255 255 / 0.22), rgb(255 255 255 / 0) 38%),
-      radial-gradient(circle at 50% 50%, transparent 62%, rgb(255 255 255 / 0.08) 70%, transparent 74%);
-  }
 </style>

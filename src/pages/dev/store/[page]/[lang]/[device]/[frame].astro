@@ -32,6 +32,7 @@ import HomeWidget from '../../../../../../components/store/HomeWidget.astro';
 import AndroidWidget from '../../../../../../components/store/AndroidWidget.astro';
 import Watch3D from '../../../../../../components/store/Watch3D.astro';
 import AppleWatchFrame from '../../../../../../components/store/AppleWatchFrame.astro';
+import WearWatch from '../../../../../../components/store/WearWatch.astro';
 import { appleWatchBezel } from '../../../../../../components/store/appleWatchBezel';
 import { appText, hasAppText } from '../../../../../../i18n/appScreens';
 import pressHand from '../../../../../../assets/images/app/press-hand.png';
@@ -137,7 +138,13 @@ const handW = unitW * 0.5;
  * enlarged in front of it, the one detail the image is about. Both paths side by
  * side on the default page (the one place they meet), one path on a pure page.
  */
-const widgetPaths: ('track' | 'quit')[] = page === 'default' ? ['track', 'quit'] : [page];
+// An Android phone's wide 4x2 widgets fill the screen and leave the watch no room beside them.
+// There the default page shows the tracking widget and the watch the quit screen, so both paths
+// are still on the image, and the widget sits under the small row, clear of the watch.
+const androidPhone = !ios && !tablet;
+// The watch there stands lower and further right, its case under the widget, and its lower band
+// runs out of the image the way the phone does.
+const widgetPaths: ('track' | 'quit')[] = page === 'default' ? (androidPhone ? ['track'] : ['track', 'quit']) : [page];
 // Android shows its own widget (AndroidWidget, redesigned in 1.4.1) in its wide
 // 4x2 layouts, stacked; iOS the small square iOS widgets side by side.
 const widgetSize = ios ? unitW * (widgetPaths.length === 2 ? 0.43 : 0.52) : unitW * 0.84;
@@ -148,7 +155,7 @@ const widgetSize = ios ? unitW * (widgetPaths.length === 2 ? 0.43 : 0.52) : unit
 const bezel = ios ? appleWatchBezel() : null;
 // On an Android tablet the lock screen's small widgets sit lower than on the phone: the big
 // ones start under them there, or they cover the small row.
-const widgetsShare = tablet && !ios ? 0.5 : ios || widgetPaths.length === 1 ? (bezel && !tablet ? 0.42 : 0.47) : 0.4;
+const widgetsShare = androidPhone ? 0.4 : tablet && !ios ? 0.5 : ios || widgetPaths.length === 1 ? (bezel && !tablet ? 0.42 : 0.47) : 0.4;
 const widgetsTop = stageTop + screenH * widgetsShare;
 /*
  * The watch on the widgets image (since the watch apps, 12.2026): bottom right, in front of
@@ -156,7 +163,7 @@ const widgetsTop = stageTop + screenH * widgetsShare;
  * the quit face, every other page the press button. Sized by the phone screen like the
  * widgets, so it keeps its proportion to them on a tablet.
  */
-const watchVariant: 'track' | 'quit' = page === 'quit' ? 'quit' : 'track';
+const watchVariant: 'track' | 'quit' = page === 'quit' || (androidPhone && page === 'default') ? 'quit' : 'track';
 // Android's widgets are wide and stacked and fill more of the screen: a smaller watch there.
 const watchSize = unitW * (tablet ? 0.62 : ios ? 0.48 : 0.42);
 const bezelSize = unitW * (tablet ? 0.68 : 0.5);
@@ -192,18 +199,26 @@ const bezelSize = unitW * (tablet ? 0.68 : 0.5);
             </div>
           )}
 
-          {frame === 'widgets' && bezel && (
-            <div class="watch" style={`right:${(W * (tablet ? 0.07 : 0.035)).toFixed(1)}px;bottom:${(H * 0.018).toFixed(1)}px`}>
-              <AppleWatchFrame variant={watchVariant} size={bezelSize} bezel={bezel} t={t} />
+          {frame === 'widgets' && (bezel || !ios) && (
+            <div
+              class="watch"
+              style={androidPhone
+                ? `right:${(W * 0.012).toFixed(1)}px;bottom:${(-H * 0.03).toFixed(1)}px`
+                : `right:${(W * (tablet ? 0.07 : 0.035)).toFixed(1)}px;bottom:${(H * 0.018).toFixed(1)}px`}>
+              {bezel ? (
+                <AppleWatchFrame variant={watchVariant} size={bezelSize} bezel={bezel} t={t} />
+              ) : (
+                <WearWatch variant={watchVariant} size={unitW * (tablet ? 0.68 : 0.5)} t={t} />
+              )}
             </div>
           )}
 
-          {frame === 'widgets' && !bezel && (
+          {frame === 'widgets' && !bezel && ios && (
             <div
               class="watch"
               style={`width:${watchSize.toFixed(1)}px;right:${(W * (tablet ? 0.09 : 0.015)).toFixed(1)}px;bottom:${(H * (tablet ? 0.05 : ios ? 0.035 : 0.02)).toFixed(1)}px`}
             >
-              <Watch3D os={os} variant={watchVariant} size={watchSize} t={t} />
+              <Watch3D variant={watchVariant} size={watchSize} t={t} />
             </div>
           )}
 
