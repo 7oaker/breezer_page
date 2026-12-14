@@ -13,7 +13,7 @@
  *   node scripts/render-wear-watch.mjs
  *
  * Output: 1120 x 1760 px for 56 x 88 mm, 20 px per mm (rendered at twice that and scaled down).
- * The screen's hole, in output pixels: centre (536, 880), radius 368. WearWatch.astro places
+ * The screen's hole, in output pixels: centre (536, 880), radius 388. WearWatch.astro places
  * the screen there; change one and change the other.
  */
 import { writeFile, mkdir } from 'node:fs/promises';
@@ -34,27 +34,43 @@ const vec2 C = vec2(-1.2, 0.0);   // the case's centre
 const float CR = 22.0;            // case radius (44 mm watch)
 const float CZ = -1.3;            // case centre depth
 const float CH = 3.7;             // case half height: front at 2.4
-const float CRB = 2.3;            // rounding of the case edge
+const float CRB = 1.7;            // rounding of the case edge
 const float FRONT = 2.4;
-const float SCREEN_R = 18.4;
-const float BLACK_R = 19.15;
+const float SCREEN_R = 19.4;      // a large screen with thin edges
+const float BLACK_R = 19.85;
 const float CAM = 240.0;          // camera distance from the front plane: a long lens
 
-// The band.
-const float B_HW = 11.2;          // half width at the case
+// The lugs: two slim horns either side, flowing out of the case; the band runs between them
+// and under them, a seam where its end piece meets the strap.
+const float L_X = 14.9;           // centre of a horn
+const float L_W = 1.6;            // half width of a horn
+const float L_END = 25.6;         // how far out from the centre
+// The band: broad, about three quarters of the case, as on current Wear OS watches.
+const float B_HW = 16.0;          // half width at the lug
 const float B_HT = 1.45;          // half thickness
 const float B_RR = 1.25;          // rounding of its edges
 const float B_Y0 = 14.0;          // starts under the case
-const float B_Y1 = 24.0;          // straight until here
-const float B_Z = -1.6;           // depth of its middle
-const float B_R = 12.5;           // radius of the bend round the wrist
-const float B_TH = 1.9;           // how far it bends (radians)
+const float B_Y1 = 34.0;          // straight until here
+const float B_Z = -1.7;           // depth of its middle
+const float B_R = 6.5;            // radius of the bend round the wrist
+const float B_TH = 1.8;           // how far it bends (radians)
+const float B_CORNER = 4.2;       // its corners round off as it turns away
 
 const vec3 KEY = normalize(vec3(-0.55, 0.72, 0.62));
 
 float roundedCyl(vec3 p, float r, float h, float rb) {
   vec2 d = vec2(length(p.xy) - (r - rb), abs(p.z) - (h - rb));
   return min(max(d.x, d.y), 0.0) + length(max(d, 0.0)) - rb;
+}
+
+float roundBox(vec3 p, vec3 b, float r) {
+  vec3 q = abs(p) - b + r;
+  return length(max(q, 0.0)) + min(max(q.x, max(q.y, q.z)), 0.0) - r;
+}
+
+float smin(float a, float b, float k) {
+  float h = clamp(0.5 + 0.5 * (b - a) / k, 0.0, 1.0);
+  return mix(b, a, h) - k * h * (1.0 - h);
 }
 
 float capsule(vec3 p, vec3 a, vec3 b, float r) {
@@ -80,14 +96,22 @@ float band(vec3 p, bool holes) {
     s = (B_Y1 - B_Y0) + clamp(phi, 0.0, B_TH) * B_R;
     over = (phi - B_TH) * length(v);
   }
-  float hw = B_HW - 1.1 * clamp(s / 28.0, 0.0, 1.0);
+  // Slightly narrower towards the end, and the corners round off where it turns from the viewer.
+  float hw = B_HW - 0.6 * clamp(s / 12.0, 0.0, 1.0);
+  if (q.x > B_Y1) {
+    float k = clamp((atan(q.x - B_Y1, q.y - (B_Z - B_R)) - 0.35) / (1.5708 - 0.35), 0.0, 1.0);
+    hw -= B_CORNER * (1.0 - sqrt(1.0 - k * k));
+  }
   vec2 d2 = vec2(abs(x) - (hw - B_RR), abs(off) - (B_HT - B_RR));
   float d = min(max(d2.x, d2.y), 0.0) + length(max(d2, 0.0)) - B_RR;
   d = max(d, over);
+  // The seam where the band's end piece meets the strap, level with the horns' ends.
+  float seam = max(abs(q.x - L_END) - 0.2, -(off - (B_HT - 0.35)));
+  d = max(d, -seam);
   if (holes) {
-    float sl = s - 12.5;
-    float k = clamp(floor(sl / 2.75 + 0.5), 0.0, 6.0);
-    float ds = sl - k * 2.75;
+    float sl = s - 14.5;
+    float k = clamp(floor(sl / 2.5 + 0.5), 0.0, 4.0);
+    float ds = sl - k * 2.5;
     float dh = length(vec2(max(abs(x) - 0.75, 0.0), ds)) - 0.62;
     // Pressed in, not through: on a wrist the holes show shadow, not the background.
     dh = max(dh, -(off - (B_HT - 1.0)));
@@ -100,6 +124,10 @@ float band(vec3 p, bool holes) {
 float map(vec3 p, out int mat) {
   vec3 q = p - vec3(C, 0.0);
   float dc = roundedCyl(q - vec3(0.0, 0.0, CZ), CR, CH, CRB);
+  // The horns, lower than the bezel, flowing out of the case.
+  vec3 ql = vec3(abs(q.x) - L_X, q.y, q.z - (CZ - 0.35));
+  float dl = roundBox(ql, vec3(L_W, L_END, 1.85), 1.1);
+  dc = smin(dc, dl, 3.6);
   float d = dc; mat = 1;
 
   for (int i = 0; i < 2; i++) {
