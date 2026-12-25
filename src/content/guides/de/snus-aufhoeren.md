@@ -145,6 +145,8 @@ Die folgenden Muster tauchen in Aussteigerberichten immer wieder auf, etwa im Fo
 
 **Erst den Beutel, dann das Nikotin.** Ein Nutzer, der es zuvor nie über Tag zwei hinaus geschafft hatte, ist zuerst nur von den Beuteln weg und eine Woche lang auf Kaugummi und Pastillen geblieben, danach vom Nikotin. Das ist die Alltagsversion des Nikotinersatzes aus der Tabelle oben, mit der schwächsten, aber vorhandenen Evidenz (Risikoverhältnis 1,18). Der Gedanke dahinter: Ritual und Substanz einzeln angehen statt beides gleichzeitig.
 
+**Welche Tipps am häufigsten genannt werden,** haben wir nachgezählt: [Tipps zum Snus-Aufhören aus 1.516 Berichten](/de/blog/snus-aufhoeren-tipps), jeweils mit dem, was Studien dazu sagen.
+
 Und der Klassiker, der trotzdem gilt: **ein akutes Verlangen dauert wenige Minuten.** Es fühlt sich nur nicht so an.
 
 ## Warum die Umgebung mehr zählt als der Vorsatz
