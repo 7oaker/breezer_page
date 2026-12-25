@@ -18,7 +18,7 @@ const lang = 'en' as const;
     <div class="dark:text-white">
           <div class="container mx-auto p-6 pt-[100px] bg-white dark:bg-stroke-dark rounded-lg shadow-md">
             <h1 class="text-3xl font-bold text-gray-900 dark:text-white mb-6">Privacy Policy App for Breezer</h1>
-            <p class="text-sm text-gray-600 dark:text-gray-400 mb-8"><strong>Last updated: 04.09.2026</strong></p>
+            <p class="text-sm text-gray-600 dark:text-gray-400 mb-8"><strong>Last updated: 25.12.2026</strong></p>
 
             <p class="mb-4">At Breezer ("we", "our", or "us"), we value your privacy and are committed to protecting the personal
                 information you share with us. This Privacy Policy App explains how we collect, use, store, and protect your
@@ -137,6 +137,35 @@ const lang = 'en' as const;
             <p class="mb-4">The full participation terms for each draw are available in the app at any time under
                 Settings -&gt; Privacy &amp; Legal -&gt; Lottery Rules.</p>
 
+            <h3 class="text-lg font-medium text-gray-800 dark:text-gray-200 mb-2">2.9 Can Ratings and Can Photos</h3>
+            <p class="mb-2">If you use the can catalogue, we store what you send in:</p>
+            <ul class="list-disc pl-6 mb-4">
+                <li><strong>Ratings:</strong> your stars, your answers to the fixed questions and an optional note, together
+                    with your username and avatar. Ratings are visible to other users. You can change or delete your
+                    rating in the app at any time.</li>
+                <li><strong>Can photos:</strong> a photo of a can's lid that you take with the app's camera (stored via
+                    Appwrite Cloud Storage). It may be shown to all users as the picture of that can.</li>
+                <li><strong>Catalogue suggestions and reports:</strong> a can you suggest, a barcode you link to a can, or
+                    a rating you report, together with your internal account identifier.</li>
+                <li><strong>Barcode scanning:</strong> the camera image is read on your device. Only the barcode number
+                    is sent to us, never the image.</li>
+            </ul>
+
+            <h3 class="text-lg font-medium text-gray-800 dark:text-gray-200 mb-2">2.10 Quitting Tips ("What helped")</h3>
+            <p class="mb-2">If you use the list of quitting tips, we store the following together with your internal account
+                identifier:</p>
+            <ul class="list-disc pl-6 mb-4">
+                <li><strong>Ticks:</strong> which tips you marked as helpful. Other users only see how many people a tip
+                    helped, never who ticked it. You can remove a tick at any time.</li>
+                <li><strong>Your own tips:</strong> the text, its language and the list it belongs to. A tip you publish is
+                    visible to other users right away, without your name or avatar. You can delete it in the app at any
+                    time.</li>
+                <li><strong>Reports:</strong> which tip you reported. Other users do not see that it was you.</li>
+            </ul>
+            <p class="mb-4">Your ticks and tips are deleted when you delete your account in the app. Reports are kept, so that a
+                tip that was taken down does not come back. You can ask us to delete them at
+                <a href="mailto:info@breezer.now" class="text-blue-500 underline">info@breezer.now</a>.</p>
+
             <h2 class="text-2xl font-semibold text-gray-900 dark:text-white mb-4">3. Purpose of Data Collection</h2>
             <p class="mb-4">We use your personal information for the following purposes:</p>
             <ul class="list-disc pl-6 mb-4">
@@ -172,7 +201,7 @@ const lang = 'en' as const;
                     we never see or store your payment card details.</li>
                 <li><strong>Expo Push Notifications (for notifications delivery):</strong> Used to send push notifications to
                     your devices. Only device tokens and necessary metadata are shared for delivery.</li>
-                <li><strong>Appwrite Cloud Storage (for image storage):</strong> Images uploaded in community chat are stored via Appwrite Cloud Storage.</li>
+                <li><strong>Appwrite Cloud Storage (for image storage):</strong> Images uploaded in community chat and can photos are stored via Appwrite Cloud Storage.</li>
                 <li><strong>PostHog (for product analytics):</strong> Receives the usage events described in Section 2.4.
                     Processed on PostHog's European Union infrastructure.</li>
                 <li><strong>Sentry (for crash and error reporting):</strong> Receives the diagnostic reports described in
