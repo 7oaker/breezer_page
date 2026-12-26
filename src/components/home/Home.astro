@@ -11,14 +11,11 @@ import QuitPhone from './QuitPhone.astro';
 import AppHandCursor from './AppHandCursor.astro';
 import CommunityStats from './CommunityStats.astro';
 import PricingBand from './PricingBand.astro';
+import ReviewBoard from './ReviewBoard.astro';
 import WearWatch from '../store/WearWatch.astro';
 import type { UI } from '../../i18n/ui';
 import { siteText } from '../../i18n/siteScreens';
 import type { Lang } from '../../i18n/routes';
-import img_author_04 from '../../assets/images/testimonials/author-04.png';
-import img_author_1 from '../../assets/images/testimonials/author-1.png';
-import img_author_2 from '../../assets/images/testimonials/author-2.png';
-import img_author_3 from '../../assets/images/testimonials/author-3.png';
 import img_minigame_pouch_catch from '../../assets/images/screens/new/minigame-pouch-catch.png';
 import img_minigame_streak_catch from '../../assets/images/screens/new/minigame-streak-catch.png';
 import img_notification from '../../assets/images/screens/new/notification.png';
@@ -601,11 +598,11 @@ const screenModes = [
                     showAllLabel={t.features_show_all}
                     showLessLabel={t.features_show_less}
                     features={[
-                      { icon: 'analytics', title: t.tracking_and_charts, text: t.every_pouch_counted_as_a_chart, lead: true },
-                      { icon: 'group', title: t.link_with_friends, text: t.connect_and_share_your_journey_with },
-                      { icon: 'leaderboard', title: t.ranking_and_activities, text: t.compete_on_leaderboards_and_track_activities },
-                      { icon: 'notifications', title: t.smart_notifications, text: t.see_when_your_friends_take_snus },
-                      { icon: 'local-mall', title: t.exclusive_promotions, text: t.get_verified_partner_discounts_and_giveaways },
+                      { mood: 'success', title: t.tracking_and_charts, text: t.every_pouch_counted_as_a_chart, lead: true },
+                      { mood: 'love', title: t.link_with_friends, text: t.connect_and_share_your_journey_with },
+                      { mood: 'happy', title: t.ranking_and_activities, text: t.compete_on_leaderboards_and_track_activities },
+                      { mood: 'notification', title: t.smart_notifications, text: t.see_when_your_friends_take_snus },
+                      { mood: 'question', title: t.exclusive_promotions, text: t.get_verified_partner_discounts_and_giveaways },
                     ]}
                   />
                 </div>
@@ -646,10 +643,10 @@ const screenModes = [
                     showAllLabel={t.features_show_all}
                     showLessLabel={t.features_show_less}
                     features={[
-                      { icon: 'route', title: t.your_quitting_journey, text: t.every_day_carries_what_eases_and, lead: true },
-                      { icon: 'monitor-heart', title: t.health_monitor, text: t.monitor_your_health_improvements_over_time },
-                      { icon: 'pulse', title: t.cravings_and_slips, text: t.log_a_craving_while_it_lasts },
-                      { icon: 'emoji-events', title: t.achievements, text: t.unlock_badges_and_celebrate_your_milestones },
+                      { mood: 'syncing', title: t.your_quitting_journey, text: t.every_day_carries_what_eases_and, lead: true },
+                      { mood: 'love', title: t.health_monitor, text: t.monitor_your_health_improvements_over_time },
+                      { mood: 'warning', title: t.cravings_and_slips, text: t.log_a_craving_while_it_lasts },
+                      { mood: 'happy', title: t.achievements, text: t.unlock_badges_and_celebrate_your_milestones },
                     ]}
                   />
                   
@@ -966,126 +963,14 @@ const screenModes = [
             >
               {t.what_breezers_say}
             </h2>
-            <div class="flex flex-wrap items-center justify-center gap-3">
-              <div class="flex items-center">
-                <Image src={img_author_1} width={56} height={56} alt={t.user_review} class="relative z-[4] h-10 w-10 rounded-full border-[3px] border-white object-cover dark:border-black" loading="lazy" decoding="async" />
-                <Image src={img_author_2} width={56} height={56} alt={t.user_review} class="relative z-[3] -ml-3 h-10 w-10 rounded-full border-[3px] border-white object-cover dark:border-black" loading="lazy" decoding="async" />
-                <Image src={img_author_3} width={56} height={56} alt={t.user_review} class="relative z-[2] -ml-3 h-10 w-10 rounded-full border-[3px] border-white object-cover dark:border-black" loading="lazy" decoding="async" />
-                <Image src={img_author_04} width={56} height={56} alt={t.user_review} class="relative z-[1] -ml-3 h-10 w-10 rounded-full border-[3px] border-white object-cover dark:border-black" loading="lazy" decoding="async" />
-              </div>
-              <p class="text-base text-body">
-                <span class="text-[#EABF23]">★★★★★</span>{t.nbsp_48_27_reviews_on_app}
-              </p>
-            </div>
+            <p class="text-base text-body">
+              <span class="text-[#EABF23]" aria-hidden="true">★★★★★</span>{t.nbsp_48_27_reviews_on_app}
+            </p>
           </div>
         </div>
 
         <div class="container">
-          <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 lg:gap-5">
-            <div class="wow fadeInUp rounded-xl bg-white p-5 shadow-card duration-300 hover:-translate-y-1 hover:shadow-input dark:border dark:border-stroke-dark dark:bg-dark dark:shadow-card-dark dark:hover:border-primary" data-wow-delay=".10s">
-              <div class="mb-4 border-b border-stroke pb-4 dark:border-stroke-dark">
-                <p class="text-sm leading-relaxed text-body">{t.best_application_on_appstore}</p>
-              </div>
-              <div class="flex items-center justify-between">
-                <div>
-                  <p class="text-sm font-semibold text-black dark:text-white">{t.adrianrwtp}</p>
-                  <p class="text-xs text-body">{t.poland_app_store_feb_2026}</p>
-                </div>
-                <span class="text-[#EABF23] text-base leading-none" role="img" aria-label={lang === 'de' ? '5 von 5 Sternen' : '5 out of 5 stars'}>★★★★★</span>
-              </div>
-            </div>
-
-            <div class="wow fadeInUp rounded-xl bg-white p-5 shadow-card duration-300 hover:-translate-y-1 hover:shadow-input dark:border dark:border-stroke-dark dark:bg-dark dark:shadow-card-dark dark:hover:border-primary" data-wow-delay=".15s">
-              <div class="mb-4 border-b border-stroke pb-4 dark:border-stroke-dark">
-                <p class="text-sm leading-relaxed text-body">{t.the_best_app_in_the_store}</p>
-              </div>
-              <div class="flex items-center justify-between">
-                <div>
-                  <p class="text-sm font-semibold text-black dark:text-white">{t.mihael_doric}</p>
-                  <p class="text-xs text-body">{t.google_play_jun_2026}</p>
-                </div>
-                <span class="text-[#EABF23] text-base leading-none" role="img" aria-label={lang === 'de' ? '5 von 5 Sternen' : '5 out of 5 stars'}>★★★★★</span>
-              </div>
-            </div>
-
-            <div class="wow fadeInUp rounded-xl bg-white p-5 shadow-card duration-300 hover:-translate-y-1 hover:shadow-input dark:border dark:border-stroke-dark dark:bg-dark dark:shadow-card-dark dark:hover:border-primary" data-wow-delay=".20s">
-              <div class="mb-4 border-b border-stroke pb-4 dark:border-stroke-dark">
-                <p class="text-sm leading-relaxed text-body">{t.absolutely_brilliant_the_statistics_make_real}</p>
-              </div>
-              <div class="flex items-center justify-between">
-                <div>
-                  <p class="text-sm font-semibold text-black dark:text-white">{t.snusgott69}</p>
-                  <p class="text-xs text-body">{t.austria_app_store_dec_2024}</p>
-                </div>
-                <span class="text-[#EABF23] text-base leading-none" role="img" aria-label={lang === 'de' ? '5 von 5 Sternen' : '5 out of 5 stars'}>★★★★★</span>
-              </div>
-            </div>
-
-            <div class="wow fadeInUp rounded-xl bg-white p-5 shadow-card duration-300 hover:-translate-y-1 hover:shadow-input dark:border dark:border-stroke-dark dark:bg-dark dark:shadow-card-dark dark:hover:border-primary" data-wow-delay=".25s">
-              <div class="mb-4 border-b border-stroke pb-4 dark:border-stroke-dark">
-                <p class="text-sm leading-relaxed text-body">{t.the_app_helped_me_control_my}</p>
-              </div>
-              <div class="flex items-center justify-between">
-                <div>
-                  <p class="text-sm font-semibold text-black dark:text-white">{t.mko97}</p>
-                  <p class="text-xs text-body">{t.austria_app_store_dec_2024}</p>
-                </div>
-                <span class="text-base leading-none" role="img" aria-label={lang === 'de' ? '4 von 5 Sternen' : '4 out of 5 stars'}><span class="text-[#EABF23]">★★★★</span><span class="text-body/40">★</span></span>
-              </div>
-            </div>
-
-            <div class="wow fadeInUp rounded-xl bg-white p-5 shadow-card duration-300 hover:-translate-y-1 hover:shadow-input dark:border dark:border-stroke-dark dark:bg-dark dark:shadow-card-dark dark:hover:border-primary" data-wow-delay=".30s">
-              <div class="mb-4 border-b border-stroke pb-4 dark:border-stroke-dark">
-                <p class="text-sm leading-relaxed text-body">{t.a_really_good_and_helpful_app}</p>
-              </div>
-              <div class="flex items-center justify-between">
-                <div>
-                  <p class="text-sm font-semibold text-black dark:text-white">{t.jakub_gladysz}</p>
-                  <p class="text-xs text-body">{t.poland_google_play_oct_2025}</p>
-                </div>
-                <span class="text-[#EABF23] text-base leading-none" role="img" aria-label={lang === 'de' ? '5 von 5 Sternen' : '5 out of 5 stars'}>★★★★★</span>
-              </div>
-            </div>
-
-            <div class="wow fadeInUp rounded-xl bg-white p-5 shadow-card duration-300 hover:-translate-y-1 hover:shadow-input dark:border dark:border-stroke-dark dark:bg-dark dark:shadow-card-dark dark:hover:border-primary" data-wow-delay=".35s">
-              <div class="mb-4 border-b border-stroke pb-4 dark:border-stroke-dark">
-                <p class="text-sm leading-relaxed text-body">{t.i_dont_usually_write_reviews_but}</p>
-              </div>
-              <div class="flex items-center justify-between">
-                <div>
-                  <p class="text-sm font-semibold text-black dark:text-white">{t.brotherinlaw07}</p>
-                  <p class="text-xs text-body">{t.austria_app_store_jul_2025}</p>
-                </div>
-                <span class="text-base leading-none" role="img" aria-label={lang === 'de' ? '4 von 5 Sternen' : '4 out of 5 stars'}><span class="text-[#EABF23]">★★★★</span><span class="text-body/40">★</span></span>
-              </div>
-            </div>
-
-            <div class="wow fadeInUp rounded-xl bg-white p-5 shadow-card duration-300 hover:-translate-y-1 hover:shadow-input dark:border dark:border-stroke-dark dark:bg-dark dark:shadow-card-dark dark:hover:border-primary" data-wow-delay=".40s">
-              <div class="mb-4 border-b border-stroke pb-4 dark:border-stroke-dark">
-                <p class="text-sm leading-relaxed text-body">{t.great_app_for_tracking_snus_consumption}</p>
-              </div>
-              <div class="flex items-center justify-between">
-                <div>
-                  <p class="text-sm font-semibold text-black dark:text-white">{t.maximilian_s}</p>
-                  <p class="text-xs text-body">{t.google_play_jul_2025}</p>
-                </div>
-                <span class="text-[#EABF23] text-base leading-none" role="img" aria-label={lang === 'de' ? '5 von 5 Sternen' : '5 out of 5 stars'}>★★★★★</span>
-              </div>
-            </div>
-
-            <div class="wow fadeInUp rounded-xl bg-white p-5 shadow-card duration-300 hover:-translate-y-1 hover:shadow-input dark:border dark:border-stroke-dark dark:bg-dark dark:shadow-card-dark dark:hover:border-primary" data-wow-delay=".45s">
-              <div class="mb-4 border-b border-stroke pb-4 dark:border-stroke-dark">
-                <p class="text-sm leading-relaxed text-body">{t.goat}</p>
-              </div>
-              <div class="flex items-center justify-between">
-                <div>
-                  <p class="text-sm font-semibold text-black dark:text-white">{t.mikoaj_koksin}</p>
-                  <p class="text-xs text-body">{t.poland_google_play_oct_2025}</p>
-                </div>
-                <span class="text-[#EABF23] text-base leading-none" role="img" aria-label={lang === 'de' ? '5 von 5 Sternen' : '5 out of 5 stars'}>★★★★★</span>
-              </div>
-            </div>
-          </div>
+          <ReviewBoard t={t} lang={lang} />
         </div>
       </section>
 
