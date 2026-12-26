@@ -7,8 +7,8 @@ lang: en
 publishDate: 2026-08-22
 translationKey: nicotine-pouches-quit-smoking
 author: Klaus Siebeneicher
-heroImage: ../../../assets/images/screens/new/quitting-achievements.png
-heroImageAlt: Snus-free milestones and money saved unlocking in Breezer Quit Mode
+heroImage: ../../../assets/images/screens/app/en/goals.webp
+heroImageAlt: Snus-free milestones and money saved as achievements in Breezer
 faq:
   - q: "Do nicotine pouches help you quit smoking?"
     a: "Nobody knows. The Cochrane review published on 24 October 2025 found only four trials on the question, with 284 participants between them, and rated the evidence very low to low certainty. Its authors state they are uncertain whether pouches help people quit smoking compared with no support."

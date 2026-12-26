@@ -7,7 +7,7 @@ lang: en
 publishDate: 2026-12-01
 translationKey: snus-app-prices
 author: Klaus Siebeneicher
-heroImage: ../../../assets/images/screens/new/take-snus.png
+heroImage: ../../../assets/images/screens/app/en/press.webp
 heroImageAlt: Breezer's home screen with the one-tap button for logging a pouch, which is free to use
 faq:
   - q: "Is there a free snus tracker app?"
@@ -21,7 +21,7 @@ faq:
   - q: "How do I cancel a tracker app subscription?"
     a: "On an iPhone, open Settings, tap your name, then Subscriptions. On Android, open the Google Play Store, tap your profile, then Payments and subscriptions. The app itself cannot cancel it for you, because the store handles the payment. Deleting the app does not cancel the subscription."
   - q: "What is free in Breezer and what does Pro cost?"
-    a: "Logging, widgets, the daily limit, streaks, statistics for the current period, Quit Mode, friends, the ranking and the global chat are free. Pro costs €2.99 a month or €19.99 a year with one free week, and adds earlier statistics, all nine health improvements and 24 achievements, and unlimited games."
+    a: "Logging, widgets, the daily limit, streaks, statistics for the current period, Quit Mode, friends, the ranking and the global chat are free. Pro costs €2.99 a month or €19.99 a year with one free week, and adds earlier statistics, all nine health improvements and 34 achievements, and unlimited games."
 ---
 Many snus and nicotine pouch apps are free to download and then charge before you can log a single pouch. Of the eleven pouch trackers whose developers say it either way, **eight require a subscription to track**. Weekly plans in the Austrian App Store cost **€1.99 to €8.99**, which adds up to **€103 to €467 a year**. In Breezer, tracking and quitting are free, and Pro costs €2.99 a month.
 
@@ -81,7 +81,7 @@ Everything you need to [track your pouches](/snus-tracker) or [quit](/quit-snus)
 - Quit Mode with snus-free days, money saved and the first quit week
 - friends, the ranking, activities and the global chat
 
-**Breezer Pro costs €2.99 a month or €19.99 a year**, with one free week, once per person. It is a normal store subscription, so the free week turns into a paid plan unless you cancel it. Pro adds earlier periods and the nicotine chart in statistics, the [cut-down plan](/blog/taper-nicotine-pouches) with weekly steps and pacing, a second streak freeze, all nine health improvements instead of four, all 24 achievements instead of nine, unlimited minigames and the Pro drops.
+**Breezer Pro costs €2.99 a month or €19.99 a year**, with one free week, once per person. It is a normal store subscription, so the free week turns into a paid plan unless you cancel it. Pro adds earlier periods and the nicotine chart in statistics, the [cut-down plan](/blog/taper-nicotine-pouches) with weekly steps and pacing, a second streak freeze, all nine health improvements instead of four, all 34 achievements instead of nine, unlimited minigames and the Pro drops.
 
 Two honest notes. At the end of setup, Breezer shows the Pro offer once; you can close it and keep everything listed above. And you can get 30 days of Pro without paying by inviting three friends who sign up. The full split, with every limit as a number, is on the [Pro vs Free page](/pricing).
 

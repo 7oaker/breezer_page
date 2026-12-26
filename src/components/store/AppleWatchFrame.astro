@@ -5,13 +5,13 @@
  *
  * The screen lies underneath the frame, so the frame stays exactly as Apple delivers it and
  * its black border rounds the screen's corners. What the screen shows follows the watch app
- * (react_Breezer targets/watch): the time at the top right, the press button inside the
- * day's ring with the count under it, or the snus free days in a white ring in front of the
+ * (react_Breezer targets/watch): the time at the top right, the press button with the
+ * day as its own band and the count under it, or the snus free days in a white ring in front of the
  * quit picture. The figures match the lock screen widgets in the same image (2/7, 24 days).
  */
 import { Image } from 'astro:assets';
-import pressButton from '../../assets/images/app/press-button-big.png';
-import quitPicture from '../../assets/images/app/quit-bg.jpg';
+import PressDial from './PressDial.astro';
+import quitPicture from '../../assets/images/app/quit-mountains.jpg';
 import type { AppText } from '../../i18n/appScreens';
 import { BEZEL } from './appleWatchBezel';
 
@@ -38,7 +38,7 @@ const screenStyle = [
   `--u:${((s.w * scale) / 100).toFixed(3)}px`,
 ].join(';');
 
-const fraction = variant === 'track' ? 2 / 7 : 24 / 30;
+const fraction = 24 / 30;
 const R = 46;
 const circumference = 2 * Math.PI * R;
 ---
@@ -53,27 +53,27 @@ const circumference = 2 * Math.PI * R;
     <div class="awf-dots"><i class="on"></i><i></i></div>
     <div class="awf-face">
       <div class="awf-dial">
-        <svg viewBox="0 0 100 100" class="awf-ring">
-          <circle cx="50" cy="50" r={R} class="awf-track"></circle>
-          <circle
-            cx="50"
-            cy="50"
-            r={R}
-            class="awf-arc"
-            stroke-dasharray={`${(circumference * fraction).toFixed(2)} ${circumference.toFixed(2)}`}
-            transform="rotate(-90 50 50)"></circle>
-        </svg>
-        {
-          variant === 'track' ? (
-            <Image src={pressButton} width={400} height={400} alt="" class="awf-press" loading="eager" />
-          ) : (
+        {variant === 'track' ? (
+          <PressDial fraction={2 / 7} width={400} />
+        ) : (
+          <>
+            <svg viewBox="0 0 100 100" class="awf-ring">
+              <circle cx="50" cy="50" r={R} class="awf-track"></circle>
+              <circle
+                cx="50"
+                cy="50"
+                r={R}
+                class="awf-arc"
+                stroke-dasharray={`${(circumference * fraction).toFixed(2)} ${circumference.toFixed(2)}`}
+                transform="rotate(-90 50 50)"></circle>
+            </svg>
             <div class="awf-days">
               <span class="awf-days-label">{t.app_widget_snus_free_for}</span>
               <span class="awf-days-n">24</span>
               <span class="awf-days-unit">{t.app_widget_days}</span>
             </div>
-          )
-        }
+          </>
+        )}
       </div>
       {
         variant === 'track' && (
@@ -200,33 +200,16 @@ const circumference = 2 * Math.PI * R;
   .awf-track,
   .awf-arc {
     fill: none;
-    stroke-width: 4.4;
+    stroke-width: 2.6;
   }
 
   .awf-track {
-    stroke: rgb(255 255 255 / 0.14);
+    stroke: rgb(255 255 255 / 0.3);
   }
 
   .awf-arc {
-    stroke: #5ed5f9;
-    stroke-linecap: round;
-    filter: drop-shadow(0 0 2.5px rgb(94 213 249 / 0.85));
-  }
-
-  .awf-screen--quit .awf-track {
-    stroke: rgb(255 255 255 / 0.3);
-    stroke-width: 2.6;
-  }
-
-  .awf-screen--quit .awf-arc {
     stroke: #fff;
-    stroke-width: 2.6;
-    filter: none;
-  }
-
-  .awf-press {
-    width: 86%;
-    height: auto;
+    stroke-linecap: round;
   }
 
   .awf-count {

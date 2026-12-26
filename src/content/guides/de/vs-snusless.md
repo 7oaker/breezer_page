@@ -19,7 +19,7 @@ faq:
     a: "Ja, beide sind kostenlos installierbar. Bei Snusless brauchst du für die Tracking-Funktionen allerdings das Abo, ein reiner Funktionstest ohne Zahlung ist damit begrenzt. Prüfe die aktuellen Angaben immer selbst im Store, Funktionen und Preise ändern sich."
   - q: "Welche App ist besser?"
     a: "Das hängt vom Ziel ab, und ehrlich gesagt sind wir hier befangen. Wenn du einen strukturierten Reduktionsplan mit Waldgrafik willst und das Abo in Ordnung ist, ist Snusless dafür gebaut. Wenn du kostenlos tracken, markenübergreifend zählen und Freunde dabeihaben willst, ist Breezer dafür gebaut."
-heroImage: ../../../assets/images/screens/new/snus-ranking.png
+heroImage: ../../../assets/images/screens/app/de/ranking.webp
 heroImageAlt: Freunde-Rangliste in der Breezer App
 ---
 **Kurz: Snusless ist von der Reduktion her gedacht und bindet das Tracking an ein Abo. Breezer ist vom Tracking her gedacht, kostenlos in den Grundfunktionen, und hat Freunde und Ranglisten eingebaut.** Beides sind vertretbare Entwürfe, sie zielen nur auf unterschiedliche Leute.

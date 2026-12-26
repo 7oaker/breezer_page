@@ -8,7 +8,7 @@
  * Wide on purpose: these are the layouts a 4x2 widget gets, which is where the
  * redesign shows.
  * - `track` (`LargeLayout` at two rows): the count with the pouch, the time and
- *   the streak beside it, the week as seven bars, and the button, which is the
+ *   the streak beside it, the week as seven columns, and the button, which is the
  *   progress bar and fills with the day's share of the limit.
  * - `quit` (`QuittingLayout` at two rows): the picture chosen in the app behind
  *   it, the days, the tip of the day, the next milestone on one line, and the
@@ -34,14 +34,18 @@ const { variant, t, size } = Astro.props;
 
 const USAGE = 2;
 const LIMIT = 7;
-const STREAK = 12;
+const STREAK = 64;
 const FILL = `${((USAGE / LIMIT) * 100).toFixed(1)}%`;
-// The week before today, oldest first; one day over the limit, as the widget marks it.
-const WEEK = [5, 6, 3, 8, 6, 4, USAGE];
-const TOP = Math.max(LIMIT, ...WEEK);
-// Narrow weekday names in the image's language, ending on a Friday like the app's own demo.
+// The week of the app's own pictures (storeWorld.ts), Monday to today, one day over the limit.
+const WEEK = [5, 4, 7, 8, 4, 5, USAGE];
 const weekday = new Intl.DateTimeFormat(t.app_lang, { weekday: 'narrow' });
-const LETTERS = WEEK.map((_, i) => weekday.format(new Date(2026, 11, 5 + i)));
+const LETTERS = WEEK.map((_, i) => weekday.format(new Date(2026, 10, 16 + i)));
+/** WeekColumns.kt: a column is as high as the limit, one piece per pouch, red on top of it. */
+const HIGH = 44;
+const UNIT = HIGH / Math.max(LIMIT, ...WEEK);
+const GAP = Math.min(2, UNIT * 0.34);
+const piece = (i: number) => ({ y: HIGH - (i + 1) * UNIT + GAP / 2, height: UNIT - GAP, rx: Math.min(3, UNIT * 0.3) });
+const upTo = (from: number, to: number) => Array.from({ length: Math.max(0, to - from) }, (_, i) => piece(from + i));
 // The widget formats money with %.0f and time as whole hours (SnusWidget.kt).
 const SAVED = '61 €';
 const HOURS = '121h';
@@ -60,7 +64,7 @@ const NEXT_DAY = 30;
           <div class="aw-count">
             <span class="aw-usage">{USAGE}</span>
             <span class="aw-limit"> / {LIMIT}</span>
-            <img src={pouch.src} alt="" />
+            <img src={pouch.src} width={pouch.width} height={pouch.height} alt="" aria-hidden="true" />
           </div>
           <div class="aw-side">
             <span class="aw-last">{t.app_widget_ago}</span>
@@ -73,12 +77,17 @@ const NEXT_DAY = 30;
         <div class="aw-week">
           {WEEK.map((n, i) => (
             <span class="aw-day">
-              <span class="aw-slot">
-                <span
-                  class:list={['aw-bar', i === WEEK.length - 1 && 'aw-bar--today', n > LIMIT && 'aw-bar--over']}
-                  style={`height:${Math.max(3, (n / TOP) * 100).toFixed(1)}%`}
-                />
-              </span>
+              <svg width="26" height={HIGH} viewBox={`0 0 26 ${HIGH}`}>
+                <defs>
+                  <linearGradient id="awDay" gradientUnits="userSpaceOnUse" x1="0" y1={HIGH} x2="0" y2="0">
+                    <stop offset="0" stop-color="#0A62C9" />
+                    <stop offset="1" stop-color="#1FD9FF" />
+                  </linearGradient>
+                </defs>
+                {upTo(n, LIMIT).map((box) => <rect width="26" {...box} fill="#fff" fill-opacity=".09" />)}
+                {upTo(0, Math.min(n, LIMIT)).map((box) => <rect width="26" {...box} fill="url(#awDay)" />)}
+                {upTo(LIMIT, n).map((box) => <rect width="26" {...box} fill="#FF5A4E" />)}
+              </svg>
               <small class:list={[i === WEEK.length - 1 && 'aw-today']}>{LETTERS[i]}</small>
             </span>
           ))}
@@ -163,21 +172,9 @@ const NEXT_DAY = 30;
   .aw-streak { display: inline-flex; align-items: center; gap: 5px; font-size: 12px; font-weight: 700; }
   .aw-streak i { width: 7px; height: 7px; border-radius: 50%; background: #1fd9ff; }
 
-  /* WeekBars: seven slots, today in the brand colour, a day over the limit in red. */
-  .aw-week { display: flex; gap: 8px; margin-top: 10px; }
+  /* WeekBars: seven columns, each a picture in the widget (WeekColumns.kt). */
+  .aw-week { display: flex; margin-top: 10px; }
   .aw-day { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 1px; }
-  .aw-slot {
-    width: 100%;
-    height: 44px;
-    border-radius: 6px;
-    background: rgb(255 255 255 / 0.05);
-    display: flex;
-    align-items: flex-end;
-    overflow: hidden;
-  }
-  .aw-bar { width: 100%; border-radius: 6px; background: rgb(31 217 255 / 0.5); }
-  .aw-bar--today { background: #1fd9ff; }
-  .aw-bar--over { background: #ff6b6b; }
   .aw-day small { font-size: 9px; font-weight: 500; line-height: 1.4; color: #6b6b80; }
   .aw-day small.aw-today { color: #fff; font-weight: 700; }
 

@@ -7,8 +7,8 @@ lang: de
 publishDate: 2026-08-22
 translationKey: nicotine-pouches-quit-smoking
 author: Klaus Siebeneicher
-heroImage: ../../../assets/images/screens/new/quitting-achievements.png
-heroImageAlt: Snusfreie Meilensteine und gespartes Geld im Breezer Quit-Modus
+heroImage: ../../../assets/images/screens/app/de/goals.webp
+heroImageAlt: Snusfreie Meilensteine und gespartes Geld als Erfolge in Breezer
 faq:
   - q: "Helfen Nikotinbeutel beim Aufhören mit Rauchen?"
     a: "Niemand weiß es. Das Cochrane-Review vom 24. Oktober 2025 fand zu dieser Frage nur vier Studien mit zusammen 284 Teilnehmenden und stufte die Aussagesicherheit als sehr niedrig bis niedrig ein. Die Autorinnen und Autoren schreiben, sie seien unsicher, ob Nikotinbeutel gegenüber keiner Unterstützung beim Rauchstopp helfen."

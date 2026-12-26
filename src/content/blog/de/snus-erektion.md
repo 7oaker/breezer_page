@@ -7,8 +7,8 @@ lang: de
 publishDate: 2026-09-08
 translationKey: nicotine-pouches-erectile-function
 author: Klaus Siebeneicher
-heroImage: ../../../assets/images/screens/new/quitting-health.png
-heroImageAlt: Der Gesundheitsverlauf in Breezer, Durchblutung nach 14 Tagen ohne Nikotin bei 100 Prozent
+heroImage: ../../../assets/images/screens/app/de/health.webp
+heroImageAlt: Der Gesundheits-Bildschirm in Breezer an Tag 24 ohne Nikotin, mit den Entzugssymptomen
 faq:
   - q: "Verursachen Nikotinbeutel Erektionsstörungen?"
     a: "Keine Studie hat Nikotinbeutel direkt auf die Erektionsfähigkeit geprüft. Am nächsten kommt eine doppelblinde Studie, in der 6 mg Nikotinkaugummi die gemessene Erektionsreaktion gegenüber Placebo um 23 Prozent senkten, und eine große US-Befragung, in der tägliche E-Zigaretten-Nutzer etwa die doppelte Wahrscheinlichkeit für Erektionsstörungen hatten. Beides zeigt in dieselbe Richtung, keines davon nutzte Beutel."

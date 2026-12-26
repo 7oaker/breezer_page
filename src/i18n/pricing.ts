@@ -13,7 +13,7 @@
  * change means editing this file, and all locales at once.
  *
  * Every limit below was read out of `react_Breezer`: FREE_IMP_COUNT = 4 of 9,
- * FREE_SYM_COUNT = 3 of 6, FREE_BUILTIN_COUNT = 9 of 24, FREE_CUSTOM_LIMIT = 1,
+ * FREE_SYM_COUNT = 3 of 6, FREE_BUILTIN_COUNT = 9 of 34, FREE_CUSTOM_LIMIT = 1,
  * FREE_PLAYS_PER_DAY = 3, FREE_FEED_LIMIT = 6, and the referral grant of 30 days
  * for 3 invites in `functions/grant-referral-pro`. Two things people assume that
  * are wrong and are therefore said out loud on the page: the chat itself is
@@ -133,6 +133,7 @@ export const pricing: Record<Locale, PricingCopy> = {
         { label: 'Ranking and activities', free: true },
         { label: 'Global chat', free: true },
         { label: 'Statistics for the current period', free: true },
+        { label: 'Can ratings: scan a can, see what others think', free: true },
         { label: 'Premium statistics: earlier periods, brand and strength', free: false },
         { label: 'Nicotine chart: mg per day and the daily curve', free: false },
         { label: 'Cut-down plan: weekly steps and pacing', free: false },
@@ -148,9 +149,11 @@ export const pricing: Record<Locale, PricingCopy> = {
         { label: 'Quitting statistics', free: true },
         { label: 'The first four health improvements', free: true },
         { label: 'Global chat and the quitting community', free: true },
+        { label: 'Help when a craving hits, and a diary for your reasons', free: true },
+        { label: 'What helped: tips from other quitters', free: true },
         { label: 'The full quitting journey', free: false },
         { label: 'Health monitor: all nine improvements, all six symptom curves', free: false },
-        { label: 'All 24 quitting achievements and unlimited goals of your own', free: false },
+        { label: 'All 34 quitting achievements and unlimited goals of your own', free: false },
         { label: 'Full quitting feed', free: false },
       ],
     },
@@ -160,7 +163,7 @@ export const pricing: Record<Locale, PricingCopy> = {
     limits: [
       { value: '4 of 9', label: 'Health improvements' },
       { value: '3 of 6', label: 'Symptom curves' },
-      { value: '9 of 24', label: 'Achievements' },
+      { value: '9 of 34', label: 'Achievements' },
       { value: '1', label: 'Goal of your own' },
       { value: '3 a day', label: 'Minigame runs' },
       { value: '6', label: 'Feed entries' },
@@ -206,7 +209,7 @@ export const pricing: Record<Locale, PricingCopy> = {
       },
       {
         q: 'What do I lose without Pro?',
-        a: 'Nothing you need to track or to quit. You get the first four of nine health improvements, three of six symptom curves, nine of 24 achievements, one goal of your own, three minigame runs a day, six items of the feed, and statistics for the current period. You hold one streak freeze instead of two, and the cut-down plan with its pacing is Pro. You can join a squad; creating one is Pro.',
+        a: 'Nothing you need to track or to quit. You get the first four of nine health improvements, three of six symptom curves, nine of 34 achievements, one goal of your own, three minigame runs a day, six items of the feed, and statistics for the current period. You hold one streak freeze instead of two, and the cut-down plan with its pacing is Pro. You can join a squad; creating one is Pro.',
       },
       {
         q: 'Can I get Breezer Pro without paying?',
@@ -277,6 +280,7 @@ export const pricing: Record<Locale, PricingCopy> = {
         { label: 'Ranking und Aktivitäten', free: true },
         { label: 'Globaler Chat', free: true },
         { label: 'Statistiken im aktuellen Zeitraum', free: true },
+        { label: 'Dosen-Bewertungen: Dose scannen, sehen was andere sagen', free: true },
         { label: 'Premium-Statistiken: frühere Zeiträume, Marke und Stärke', free: false },
         { label: 'Nikotin-Diagramm: mg pro Tag und Tageskurve', free: false },
         { label: 'Reduzieren: Stufenplan und Takt', free: false },
@@ -292,9 +296,11 @@ export const pricing: Record<Locale, PricingCopy> = {
         { label: 'Aufhör-Statistiken', free: true },
         { label: 'Die ersten vier Gesundheitsverbesserungen', free: true },
         { label: 'Globaler Chat und die Community der Aufhörenden', free: true },
+        { label: 'Hilfe, wenn das Verlangen kommt, und ein Tagebuch für deine Gründe', free: true },
+        { label: 'Was geholfen hat: Tipps von anderen', free: true },
         { label: 'Die vollständige Journey', free: false },
         { label: 'Gesundheitsmonitor: alle neun Verbesserungen, alle sechs Symptomverläufe', free: false },
-        { label: 'Alle 24 Aufhör-Erfolge und beliebig viele eigene Ziele', free: false },
+        { label: 'Alle 34 Aufhör-Erfolge und beliebig viele eigene Ziele', free: false },
         { label: 'Vollständiger Aufhör-Feed', free: false },
       ],
     },
@@ -304,7 +310,7 @@ export const pricing: Record<Locale, PricingCopy> = {
     limits: [
       { value: '4 von 9', label: 'Gesundheitsverbesserungen' },
       { value: '3 von 6', label: 'Symptomverläufe' },
-      { value: '9 von 24', label: 'Erfolge' },
+      { value: '9 von 34', label: 'Erfolge' },
       { value: '1', label: 'Eigenes Ziel' },
       { value: '3 am Tag', label: 'Spielrunden' },
       { value: '6', label: 'Feed-Einträge' },
@@ -350,7 +356,7 @@ export const pricing: Record<Locale, PricingCopy> = {
       },
       {
         q: 'Was fehlt mir ohne Pro?',
-        a: 'Nichts, was du zum Tracken oder Aufhören brauchst. Gratis sind die ersten vier von neun Gesundheitsverbesserungen, drei von sechs Symptomverläufen, neun von 24 Erfolgen, ein eigenes Ziel, drei Spielrunden am Tag, sechs Feed-Einträge und die Statistik im aktuellen Zeitraum. Du hältst einen Streak-Freeze statt zwei, und der Stufenplan zum Reduzieren mit dem Takt ist Pro. Einem Squad beitreten geht gratis, eines erstellen ist Pro.',
+        a: 'Nichts, was du zum Tracken oder Aufhören brauchst. Gratis sind die ersten vier von neun Gesundheitsverbesserungen, drei von sechs Symptomverläufen, neun von 34 Erfolgen, ein eigenes Ziel, drei Spielrunden am Tag, sechs Feed-Einträge und die Statistik im aktuellen Zeitraum. Du hältst einen Streak-Freeze statt zwei, und der Stufenplan zum Reduzieren mit dem Takt ist Pro. Einem Squad beitreten geht gratis, eines erstellen ist Pro.',
       },
       {
         q: 'Komme ich ohne Zahlung an Breezer Pro?',
@@ -421,6 +427,7 @@ export const pricing: Record<Locale, PricingCopy> = {
         { label: 'Topplista och aktiviteter', free: true },
         { label: 'Global chatt', free: true },
         { label: 'Statistik för den aktuella perioden', free: true },
+        { label: 'Dosbetyg: skanna en dosa, se vad andra tycker', free: true },
         { label: 'Premiumstatistik: tidigare perioder, märke och styrka', free: false },
         { label: 'Nikotindiagram: mg per dag och dagskurvan', free: false },
         { label: 'Dra ner: nedtrappningsplan och takt', free: false },
@@ -436,9 +443,11 @@ export const pricing: Record<Locale, PricingCopy> = {
         { label: 'Statistik för snusstoppet', free: true },
         { label: 'De första fyra hälsoförbättringarna', free: true },
         { label: 'Global chatt och gemenskapen som slutar', free: true },
+        { label: 'Hjälp när suget kommer, och en dagbok för dina skäl', free: true },
+        { label: 'Det som hjälpte: tips från andra som slutat', free: true },
         { label: 'Hela resan', free: false },
         { label: 'Hälsomonitor: alla nio förbättringar, alla sex besvärskurvor', free: false },
-        { label: 'Alla 24 utmärkelser och obegränsat med egna mål', free: false },
+        { label: 'Alla 34 utmärkelser och obegränsat med egna mål', free: false },
         { label: 'Hela sluta-flödet', free: false },
       ],
     },
@@ -448,7 +457,7 @@ export const pricing: Record<Locale, PricingCopy> = {
     limits: [
       { value: '4 av 9', label: 'Hälsoförbättringar' },
       { value: '3 av 6', label: 'Besvärskurvor' },
-      { value: '9 av 24', label: 'Utmärkelser' },
+      { value: '9 av 34', label: 'Utmärkelser' },
       { value: '1', label: 'Eget mål' },
       { value: '3 per dag', label: 'Spelomgångar' },
       { value: '6', label: 'Flödesposter' },
@@ -494,7 +503,7 @@ export const pricing: Record<Locale, PricingCopy> = {
       },
       {
         q: 'Vad förlorar jag utan Pro?',
-        a: 'Inget du behöver för att tracka eller sluta. Du får de första fyra av nio hälsoförbättringar, tre av sex besvärskurvor, nio av 24 utmärkelser, ett eget mål, tre spelomgångar per dag, sex poster i flödet och statistik för den aktuella perioden. Du har en frysning i stället för två, och nedtrappningsplanen med takten är Pro.',
+        a: 'Inget du behöver för att tracka eller sluta. Du får de första fyra av nio hälsoförbättringar, tre av sex besvärskurvor, nio av 34 utmärkelser, ett eget mål, tre spelomgångar per dag, sex poster i flödet och statistik för den aktuella perioden. Du har en frysning i stället för två, och nedtrappningsplanen med takten är Pro.',
       },
       {
         q: 'Kan jag få Pro utan att betala?',

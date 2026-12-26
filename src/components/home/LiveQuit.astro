@@ -1,0 +1,63 @@
+---
+/**
+ * The app's home for somebody quitting: a picture of the real screen (scripts/capture-app.mjs)
+ * on which the clock runs, because a number that moves in your favour every second is what this
+ * screen is about. The clock lies on the picture's own sky, laid exactly over the card's.
+ * Behaviour: src/scripts/quit-phone.js. With JS off this is a still of the app.
+ */
+import { Image, getImage } from 'astro:assets';
+import AppScreen from './AppScreen.astro';
+import { appShot } from '../../lib/appShots';
+import type { AppText } from '../../i18n/appScreens';
+import type { Lang } from '../../i18n/routes';
+import mountains from '../../assets/images/app/quit-mountains.jpg';
+import appIcon from '../../assets/images/app/app-icon-dark.png';
+
+interface Props { t: AppText; lang: Lang; class?: string }
+const { t, lang, class: className = '' } = Astro.props;
+
+/** What the picture says (src/data/storeWorld.ts): 24 days, 7 hours, 12 minutes and 41 seconds. */
+const CLOCK = { hours: 7, minutes: 12, seconds: 41 };
+const sky = (await getImage({ src: mountains, width: 874, format: 'webp' })).src;
+---
+
+<AppScreen class={className} data-quit-phone data-clock={JSON.stringify(CLOCK)}>
+  <div class="stage">
+    <Image src={appShot(lang, 'quit')} width={402} height={874} densities={[1.3, 2]} alt={t.app_quit_snus_free_for} class="shot" loading="lazy" decoding="async" />
+    <span class="sky" style={`background-image:linear-gradient(rgba(8,32,66,.26),rgba(8,32,66,.26)),url(${sky})`} aria-hidden="true"></span>
+    <p class="clock">
+      <span><b data-quit-chip="hours">{CLOCK.hours}</b> {t.app_quit_label_hour}</span>
+      <span><b data-quit-chip="minutes">{CLOCK.minutes}</b> {t.app_quit_label_min}</span>
+      <span><b data-quit-chip="seconds">{CLOCK.seconds}</b> {t.app_quit_label_sec}</span>
+    </p>
+  </div>
+
+  {/* A milestone arrives as a push, under the notch of the frame. */}
+  <div class="banner" data-quit-banner aria-hidden="true">
+    <div class="flex items-start gap-[7px] rounded-[16px] bg-[#1c1c1e]/85 p-[8px] shadow-lg backdrop-blur-md">
+      <Image src={appIcon} width={44} height={44} alt="" aria-hidden="true" class="h-[26px] w-[26px] shrink-0 rounded-[7px]" loading="lazy" decoding="async" />
+      <div class="min-w-0 flex-1">
+        <div class="flex items-baseline justify-between gap-[6px]">
+          <span class="truncate text-[10px] font-semibold leading-[13px] text-white">{t.app_quit_notif_title}</span>
+          <span class="shrink-0 text-[8px] leading-[13px] text-[#9ca3af]">{t.app_notif_ago}</span>
+        </div>
+        <p class="text-[10px] leading-[13px] text-white/90">{t.app_quit_notif_body}</p>
+      </div>
+    </div>
+  </div>
+</AppScreen>
+
+<style>
+  /* In points of the picture, see LivePress.astro. The card is 370 x 291.33 at (16, 154), the
+     sky fills it like the app does: as high as the card, cut left and right. */
+  .stage { position: absolute; left: 0; top: 0; width: 402px; height: 874px; transform: scale(0.649254); transform-origin: 0 0; }
+  .shot { position: absolute; inset: 0; width: 402px; height: 874px; max-width: none; }
+  .sky { position: absolute; left: 100px; top: 265px; width: 202px; height: 21px; background-size: 100% 100%, 437px 291.33px; background-position: 0 0, -117.5px -111px; }
+  .clock { position: absolute; left: 0; top: 265px; width: 402px; display: flex; justify-content: center; gap: 11px; color: #fff; font-size: 14px; line-height: 20px; font-weight: 600; font-variant-numeric: tabular-nums; }
+  .clock b { font-weight: 600; }
+  .banner { position: absolute; left: 8px; right: 8px; top: 26px; pointer-events: none; opacity: 0; transform: translateY(-120%); }
+  .banner[data-visible] { opacity: 1; transform: translateY(0); }
+  @media (prefers-reduced-motion: no-preference) {
+    .banner { transition: opacity 320ms ease, transform 380ms cubic-bezier(0.16, 0.84, 0.44, 1); }
+  }
+</style>

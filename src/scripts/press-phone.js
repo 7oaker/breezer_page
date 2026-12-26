@@ -1,22 +1,18 @@
 /**
- * Behaviour for the hero's live app mockup (`src/components/home/PressPhone.astro`).
+ * Behaviour for the hero's live app mockup (`src/components/home/LivePress.astro`).
  *
  * Loaded only when `[data-press-phone]` is on the page, which is the homepage
- * and nowhere else. The markup already renders every value at its seeded state,
- * so nothing here paints anything on load — it only reacts.
+ * and nowhere else. The markup already shows every value at its first state, so
+ * nothing here paints anything on load, it only reacts.
  *
  * The arithmetic mirrors `react_Breezer/components/homecards/TrackingView.jsx`:
  * a press is one pouch, so overall +1, cost + the unit price, usage time +30min,
- * and today +1 against the daily limit the donut draws.
+ * and today +1 on the button's band and in today's column.
  */
 import { track } from './analytics.js';
 
-/**
- * The unit price implied by the seeded 3632 pouches / 726.40 € in the source
- * screenshot. Hard-coding 0.25 (the app's own fallback of 6 € per 24) would
- * make the two numbers stop agreeing after the first press.
- */
-const UNIT_PRICE = 0.2;
+/** 908 € for 3632 pouches: what the app counts a pouch at when nothing else is known. */
+const UNIT_PRICE = 0.25;
 /** The app values a pouch at half an hour of use. */
 const MINUTES_PER_POUCH = 30;
 
@@ -45,57 +41,11 @@ const PRESS_NOTIFICATION_MS = 1200;
  */
 const PRESS_LOCK_MS = 9000;
 
-/**
- * The app's `${d}d ${h}h ${m}min` with zero parts dropped, cut to the two most
- * significant units. The app itself keeps all three and lets the label ellipsis
- * take the overflow, but it has half again this much width to play with — at
- * 261px "14d 16h 30min" truncates to "14d 16h …" the moment anyone presses,
- * which reads as a bug rather than as a stat.
- */
+/** The app's `spanText`: the two largest units, "75d 16h". */
 function formatUsageTime(total) {
   const d = Math.floor(total / 1440);
   const h = Math.floor((total % 1440) / 60);
-  const m = total % 60;
-  const parts = [d && `${d}d`, h && `${h}h`, m && `${m}min`].filter(Boolean);
-  return parts.slice(0, 2).join(' ') || '0min';
-}
-
-/**
- * "20 minutes" / "20 Minuten" / "20 minuter" without translating a single
- * duration string: Intl already knows all three, and the page's `lang` is the
- * only input it needs. The app humanises the same way through moment.
- */
-function formatSince(seconds, lang) {
-  // Under three quarters of a minute the app says "a few seconds", not a count.
-  // `numeric: 'auto'` at zero is the same idea in every locale Intl knows —
-  // "now", "jetzt", "nu" — and costs no translated string.
-  if (seconds < 45) {
-    try {
-      return new Intl.RelativeTimeFormat(lang, { numeric: 'auto' }).format(0, 'second');
-    } catch {
-      /* falls through to the counted form below */
-    }
-  }
-
-  const scale =
-    seconds < 60
-      ? ['second', Math.max(1, Math.round(seconds))]
-      : seconds < 3600
-        ? ['minute', Math.floor(seconds / 60)]
-        : seconds < 86400
-          ? ['hour', Math.floor(seconds / 3600)]
-          : ['day', Math.floor(seconds / 86400)];
-
-  try {
-    return new Intl.NumberFormat(lang, {
-      style: 'unit',
-      unit: scale[0],
-      unitDisplay: 'long',
-    }).format(scale[1]);
-  } catch {
-    // `style: 'unit'` is ES2020; a browser without it still gets a number.
-    return `${scale[1]}`;
-  }
+  return d ? (h ? `${d}d ${h}h` : `${d}d`) : `${h}h`;
 }
 
 export function init() {
@@ -113,18 +63,18 @@ export function init() {
   const halo = root.querySelector('[data-press-halo]');
   const arrow = root.querySelector('[data-press-arrow]');
   const since = root.querySelector('[data-press-since]');
-  const donut = root.querySelector('[data-press-donut]');
-  const todayLabel = root.querySelector('[data-press-today-label]');
+  const band = root.querySelector('[data-press-band]');
+  const todayEl = root.querySelector('[data-press-today]');
+  const pieces = [...root.querySelectorAll('[data-press-piece]')];
+  const figure = root.querySelector('[data-press-figure]');
   const overallEl = root.querySelector('[data-press-overall]');
   const costEl = root.querySelector('[data-press-cost]');
   const usageTimeEl = root.querySelector('[data-press-usage-time]');
-  const activityEl = root.querySelector('[data-press-activity]');
   const banner = root.querySelector('[data-press-banner]');
   const bannerName = root.querySelector('[data-press-banner-name]');
 
   if (!button) return;
 
-  const lang = document.documentElement.lang || 'en';
   const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   const state = {
@@ -133,24 +83,32 @@ export function init() {
     overall: seed.overall ?? 0,
     cost: seed.cost ?? 0,
     minutes: seed.minutes ?? 0,
-    sinceSeconds: (seed.sinceLast ?? 0) * 60,
-    activity: seed.activity ?? 0,
+    since: seed.since ?? 0,
   };
 
   let pressed = false;
   let friendIndex = 0;
   let lockTimer = null;
 
+  // Two text nodes and two units, as the app's SinceCounter sets them.
   function renderSince() {
-    if (since) since.textContent = formatSince(state.sinceSeconds, lang);
+    if (!since) return;
+    const s = String(state.since % 60).padStart(2, '0');
+    since.innerHTML = `${Math.floor(state.since / 60)}<i> min</i> ${s}<i> s</i>`;
   }
 
   function renderStats() {
-    const pct = Math.min(100, (state.today / state.limit) * 100);
-    if (donut) donut.setAttribute('stroke-dasharray', `${pct} 100`);
-    if (todayLabel) todayLabel.textContent = `${state.today}/${state.limit}`;
+    const over = state.today > state.limit;
+    if (band) band.setAttribute('stroke-dashoffset', String(Number(band.dataset.pressBand) * (1 - Math.min(1, state.today / state.limit))));
+    button.toggleAttribute('data-over', over);
+    if (todayEl) todayEl.textContent = String(state.today);
+    pieces.forEach((piece, i) => piece.toggleAttribute('data-on', i < state.today));
+    if (figure) {
+      figure.textContent = String(state.today);
+      figure.setAttribute('y', over ? '592.5' : '603.5');
+    }
     if (overallEl) overallEl.textContent = String(state.overall);
-    if (costEl) costEl.textContent = `${state.cost.toFixed(2)}€`;
+    if (costEl) costEl.textContent = `${Number.isInteger(state.cost) ? state.cost : state.cost.toFixed(2)}€`;
     if (usageTimeEl) usageTimeEl.textContent = formatUsageTime(state.minutes);
   }
 
@@ -177,7 +135,7 @@ export function init() {
     state.overall += 1;
     state.cost += UNIT_PRICE;
     state.minutes += MINUTES_PER_POUCH;
-    state.sinceSeconds = 0;
+    state.since = 0;
 
     renderStats();
     renderSince();
@@ -226,24 +184,14 @@ export function init() {
     });
   }
 
-  // The brand pills are cosmetic, but a row of pills that does not respond to a
-  // click reads as broken rather than as decoration.
-  root.querySelectorAll('[data-press-brand]').forEach((pill) => {
-    pill.addEventListener('click', () => {
-      root
-        .querySelectorAll('[data-press-brand]')
-        .forEach((other) => other.setAttribute('aria-pressed', String(other === pill)));
-    });
-  });
-
-  // Counter ticks on the app's own 10s cadence.
+  // The clock runs, seconds and all, as the app's does in the first hour.
   let tickTimer = null;
   function startTicking() {
     if (tickTimer) return;
     tickTimer = window.setInterval(() => {
-      state.sinceSeconds += 10;
+      state.since += 1;
       renderSince();
-    }, 10000);
+    }, 1000);
   }
   function stopTicking() {
     if (!tickTimer) return;
@@ -264,10 +212,6 @@ export function init() {
     if (bannerName) bannerName.textContent = FRIENDS[friendIndex % FRIENDS.length];
     friendIndex += 1;
     banner.setAttribute('data-visible', '');
-
-    // A friend's pouch is exactly what the Social card's activity count counts.
-    state.activity += 1;
-    if (activityEl) activityEl.textContent = String(state.activity);
 
     window.clearTimeout(hideTimer);
     hideTimer = window.setTimeout(

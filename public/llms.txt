@@ -5,8 +5,10 @@
 > connects friends through rankings, squads, an activity feed and a global chat,
 > and carries a Quit Mode with a day-by-day quitting journey: the withdrawal
 > symptom that eases, the health improvement that follows, and what has been
-> saved by then, plus logging for cravings and slips and reminders timed to the
-> days attempts usually break.
+> saved by then, help while a craving lasts (breathing, a timer, a game, the
+> reader's own diary of reasons), tips from other quitters, and reminders timed
+> to the days attempts usually break. Snus and pouch cans can be scanned and
+> rated by the people who use them; Breezer sells none.
 
 Breezer is made in Austria. The site is in English, German (Austria) and
 Swedish. Download: App Store
@@ -21,7 +23,7 @@ global chat, and Quit Mode with days snus-free, savings and the first four
 health improvements. Breezer Pro is an optional subscription at **2.99 € a month
 or 19.99 € a year**, each with one free week, once per person. Pro adds the full
 quitting journey, all nine health improvements and all six symptom curves, all
-24 achievements, premium statistics across earlier periods, the full community
+34 achievements, premium statistics across earlier periods, the full community
 feed, photos in chat, entry to Pro drops and unlimited minigames. Those are the
 euro prices from the stores, checked September 2026; outside the euro area the
 App Store and Google Play set the local price. Inviting three friends earns 30

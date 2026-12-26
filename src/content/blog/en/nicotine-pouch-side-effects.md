@@ -7,8 +7,8 @@ lang: en
 publishDate: 2026-08-28
 translationKey: nicotine-pouch-side-effects
 author: Klaus Siebeneicher
-heroImage: ../../../assets/images/screens/new/quitting-health.png
-heroImageAlt: Health recovery milestones tracked in Breezer Quit Mode
+heroImage: ../../../assets/images/screens/app/en/health.webp
+heroImageAlt: "Breezer's health screen on day 24 without nicotine, with the withdrawal symptoms below"
 faq:
   - q: "What are the side effects of nicotine pouches?"
     a: "In randomised trials the reported effects were mild and dose-dependent: cough, throat irritation and headache, with no serious adverse events. A controlled crossover study additionally measured a heart-rate rise of about 25 beats per minute from a 30 mg pouch. Mucosal changes where the pouch sits are documented, though on a thin evidence base."

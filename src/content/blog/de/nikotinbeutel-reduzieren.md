@@ -7,8 +7,8 @@ lang: de
 publishDate: 2026-08-19
 translationKey: taper-nicotine-pouches
 author: Klaus Siebeneicher
-heroImage: ../../../assets/images/screens/new/snus-stats.png
-heroImageAlt: Eine Woche Beutel gegen das Tageslimit in Breezer, darunter die Aufteilung nach Stärke
+heroImage: ../../../assets/images/screens/app/de/stats.webp
+heroImageAlt: Eine Woche Beutel gegen das Tageslimit in Breezer, darunter die Uhrzeiten
 faq:
   - q: "Wie reduziere ich Nikotinbeutel schrittweise?"
     a: "Mit einem festen Plan statt mit dem Vorsatz, weniger zu nehmen. Das Schema aus der größten Studie zu dieser Methode senkt die Ausgangsmenge in den ersten zwölf Tagen alle drei Tage um 15 Prozent, danach alle drei Tage um weitere 10 Prozent bis Tag 21. Bei zwölf Beuteln am Tag heißt das: 10, dann 8, 7, 5, 4, 2, 1, und ein Schlusstag."

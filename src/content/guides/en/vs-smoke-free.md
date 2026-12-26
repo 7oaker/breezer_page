@@ -22,13 +22,13 @@ faq:
   - q: "Is Breezer better than Smoke Free?"
     a: "That is the wrong question, and we are hardly neutral. For cigarettes with a structured, clinically grounded programme, Smoke Free is the more suitable app. For nicotine pouches, for tracking without pressure to quit, and for having friends involved, Breezer is what is built for that."
 gallery:
-  - image: ../../../assets/images/screens/new/notification.png
+  - image: ../../../assets/images/screens/app/notification.webp
     alt: Notification in Breezer when a friend takes a pouch
     caption: A private habit becomes a visible one.
-  - image: ../../../assets/images/screens/new/snus-ranking.png
+  - image: ../../../assets/images/screens/app/en/ranking.webp
     alt: Friends rankings and global snus leaderboard in Breezer
     caption: Friends rankings and global leaderboard, free in the core features.
-  - image: ../../../assets/images/screens/new/quitting-health.png
+  - image: ../../../assets/images/screens/app/en/health.webp
     alt: Quit Mode in Breezer with health milestones and snus-free days
     caption: Quit Mode logs withdrawal, snus-free days, savings and milestones.
 ---

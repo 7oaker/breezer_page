@@ -27,15 +27,15 @@ faq:
     a: "Not in Breezer. A slip is logged as an entry and the attempt keeps running. That matches how quitting actually goes: among the quit accounts quoted in this guide, several people needed three or four attempts before one held, and most failed attempts break in weeks two and three, when the physical symptoms have already faded."
   - q: "How much money do you save by quitting snus?"
     a: "It depends on your previous use. At a can every two days it adds up to several hundred a year, and at a can a day it runs well into four figures. Breezer calculates the saving from your quit date using what you actually used before and your own pack price, rather than an average."
-heroImage: ../../../assets/images/screens/new/quitting-home.png
+heroImage: ../../../assets/images/screens/app/en/quit.webp
 heroImageAlt: Breezer Quit Mode showing days snus-free and money saved
 gallery:
-  - image: ../../../assets/images/screens/new/quitting-health.png
-    alt: Health recovery milestones in Breezer Quit Mode
-    caption: Health milestones
-  - image: ../../../assets/images/screens/new/quitting-achievements.png
+  - image: ../../../assets/images/screens/app/en/health.webp
+    alt: "Breezer's health screen on day 24 without nicotine"
+    caption: Health, day by day
+  - image: ../../../assets/images/screens/app/en/goals.webp
     alt: Achievements for quitting snus in Breezer
-    caption: Streaks and achievements
+    caption: Achievements and goals of your own
 ---
 Snus withdrawal starts **4 to 24 hours** after your last pouch, peaks at around **day three**, and tapers off over the following **three to four weeks**. That part is well documented. What outlasts it is habit, and the thing with the strongest evidence against that is not willpower. It is structured support, which raises quit rates by roughly three quarters.
 

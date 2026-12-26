@@ -7,7 +7,7 @@ lang: de
 publishDate: 2026-12-01
 translationKey: snus-app-prices
 author: Klaus Siebeneicher
-heroImage: ../../../assets/images/screens/new/take-snus.png
+heroImage: ../../../assets/images/screens/app/de/press.webp
 heroImageAlt: Der Startbildschirm von Breezer mit dem Knopf, der einen Beutel mit einem Tipp einträgt, gratis nutzbar
 faq:
   - q: "Gibt es eine kostenlose Snus-App?"
@@ -21,7 +21,7 @@ faq:
   - q: "Wie kündige ich ein App-Abo?"
     a: "Am iPhone in den Einstellungen auf deinen Namen tippen, dann Abonnements. Unter Android im Google Play Store aufs Profilbild, dann Zahlungen und Abos. Die App selbst kann nicht kündigen, weil der Store die Zahlung abwickelt. Die App zu löschen kündigt das Abo nicht."
   - q: "Was ist bei Breezer gratis und was kostet Pro?"
-    a: "Eintragen, Widgets, das Tageslimit, Streaks, die Statistik im aktuellen Zeitraum, der Quit-Modus, Freunde, das Ranking und der globale Chat sind gratis. Pro kostet 2,99 € im Monat oder 19,99 € im Jahr mit einer Gratiswoche und bringt frühere Zeiträume, alle neun Gesundheitsverbesserungen, alle 24 Erfolge und unbegrenztes Spielen."
+    a: "Eintragen, Widgets, das Tageslimit, Streaks, die Statistik im aktuellen Zeitraum, der Quit-Modus, Freunde, das Ranking und der globale Chat sind gratis. Pro kostet 2,99 € im Monat oder 19,99 € im Jahr mit einer Gratiswoche und bringt frühere Zeiträume, alle neun Gesundheitsverbesserungen, alle 34 Erfolge und unbegrenztes Spielen."
 ---
 Viele Snus- und Nikotinbeutel-Apps sind gratis zu laden und verlangen dann Geld, bevor du den ersten Beutel eintragen kannst. Von elf Pouch-Trackern, deren Entwickler es klar angeben, verlangen **acht ein Abo fürs Tracken**. Wochenabos kosten im österreichischen App Store **1,99 € bis 8,99 €**, aufs Jahr gerechnet **103 € bis 467 €**. Bei Breezer sind Tracken und Aufhören gratis, Pro kostet 2,99 € im Monat.
 
@@ -81,7 +81,7 @@ Alles, was du zum [Tracken deiner Beutel](/de/snus-tracker) oder zum [Aufhören]
 - der Quit-Modus mit snusfreien Tagen, Ersparnis und der ersten Woche nach dem Aufhören
 - Freunde, das Ranking, Aktivitäten und der globale Chat
 
-**Breezer Pro kostet 2,99 € im Monat oder 19,99 € im Jahr**, mit einer Gratiswoche, einmal pro Person. Es ist ein normales Store-Abo, die Gratiswoche geht also in ein bezahltes Abo über, wenn du nicht kündigst. Pro bringt frühere Zeiträume und das Nikotin-Diagramm in der Statistik, den [Stufenplan zum Reduzieren](/de/blog/nikotinbeutel-reduzieren) mit Wochenstufen und Takt, einen zweiten Streak-Freeze, alle neun Gesundheitsverbesserungen statt vier, alle 24 Erfolge statt neun, unbegrenztes Spielen und die Pro-Drops.
+**Breezer Pro kostet 2,99 € im Monat oder 19,99 € im Jahr**, mit einer Gratiswoche, einmal pro Person. Es ist ein normales Store-Abo, die Gratiswoche geht also in ein bezahltes Abo über, wenn du nicht kündigst. Pro bringt frühere Zeiträume und das Nikotin-Diagramm in der Statistik, den [Stufenplan zum Reduzieren](/de/blog/nikotinbeutel-reduzieren) mit Wochenstufen und Takt, einen zweiten Streak-Freeze, alle neun Gesundheitsverbesserungen statt vier, alle 34 Erfolge statt neun, unbegrenztes Spielen und die Pro-Drops.
 
 Zwei ehrliche Hinweise. Am Ende der Einrichtung zeigt Breezer einmal das Pro-Angebot. Du kannst es schließen und behältst alles oben Genannte. Und 30 Tage Pro bekommst du ohne Zahlung, wenn sich drei Freunde über deine Einladung anmelden. Die ganze Aufteilung, jedes Limit als Zahl, steht auf der Seite [Pro vs Gratis](/de/preise).
 

@@ -7,7 +7,7 @@ lang: en
 publishDate: 2026-08-16
 translationKey: nicotine-pouch-strength
 author: Klaus Siebeneicher
-heroImage: ../../../assets/images/screens/new/take-snus.png
+heroImage: ../../../assets/images/screens/app/en/press.webp
 heroImageAlt: Logging a nicotine pouch with one tap in Breezer
 faq:
   - q: "What does mg/g mean on a nicotine pouch can?"

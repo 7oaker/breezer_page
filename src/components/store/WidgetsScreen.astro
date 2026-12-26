@@ -31,7 +31,7 @@ const tablet = Boolean((Astro.locals as { storeTablet?: unknown }).storeTablet);
 
 // A fixed Wednesday, so the date line does not change with the day the images
 // are rendered on.
-const date = new Intl.DateTimeFormat(lang, { weekday: 'long', day: 'numeric', month: 'long' }).format(new Date(2026, 10, 11));
+const date = new Intl.DateTimeFormat(lang, { weekday: 'long', day: 'numeric', month: 'long' }).format(new Date(2026, 10, 22));
 const saved = `60.8 € ${t.app_widget_saved.toLocaleLowerCase(lang)}`;
 ---
 

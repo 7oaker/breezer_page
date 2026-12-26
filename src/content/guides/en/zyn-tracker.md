@@ -23,7 +23,7 @@ faq:
     a: "Breezer is brand-agnostic. Zyn, Velo, LOOP, XQS, Killa, Pablo and traditional snus are all handled the same way. You can run several brands in parallel and still see one total."
   - q: "What does Breezer cost?"
     a: "Tracking is free on iOS and Android, with no subscription for the core features. Breezer Pro adds premium statistics, the full feed and more, for €2.99 a month or €19.99 a year with one free week. The full split is on the pricing page."
-heroImage: ../../../assets/images/screens/new/take-snus.png
+heroImage: ../../../assets/images/screens/app/en/press.webp
 heroImageAlt: Logging a Zyn nicotine pouch with one tap in Breezer
 ---
 **Zyn does not offer an app for tracking how much you use.** If you want to know how many pouches a day actually add up to, you need a third-party app, and Breezer is one: one tap per pouch, any brand, free. What comes out surprises most people, because pouches get used in the gaps of a day rather than at fixed times.

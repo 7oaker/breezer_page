@@ -12,12 +12,11 @@
  * the two watches stand the same size on their images.
  *
  * What the screen shows follows the Wear OS app (react_Breezer android/wear): the time at the
- * top, the press button inside the day's ring with the count under it, or the snus free days
- * in a white ring in front of the quit picture. The figures match the widgets (2/7, 24 days).
+ * top, the press button with the day as its own band and the count under it, or the snus free days
+ * in a white ring, both on black, which Google asks of every Wear OS screen. The figures match the widgets (2/7, 24 days).
  */
 import { Image } from 'astro:assets';
-import pressButton from '../../assets/images/app/press-button-big.png';
-import quitPicture from '../../assets/images/app/quit-bg.jpg';
+import PressDial from './PressDial.astro';
 import frame from '../../assets/store/wear-watch.png';
 import type { AppText } from '../../i18n/appScreens';
 
@@ -34,7 +33,7 @@ const loading = lazy ? 'lazy' : 'eager';
 // Images at three times the size they are shown at, never more than the files themselves.
 const at3x = (share: number, max: number) => Math.min(max, Math.round(size * 3 * share));
 
-const fraction = variant === 'track' ? 2 / 7 : 24 / 30;
+const fraction = 24 / 30;
 const R = 46;
 const circumference = 2 * Math.PI * R;
 
@@ -59,31 +58,30 @@ const frameWidth = Math.min(FRAME.w, Math.round(size * 3));
   style={`width:${size.toFixed(1)}px;height:${((size * FRAME.h) / FRAME.w).toFixed(1)}px;filter:drop-shadow(0 ${(size * 0.035).toFixed(1)}px ${(size * 0.05).toFixed(1)}px rgb(2 10 36 / 0.5))`}
   aria-hidden="true">
   <div class:list={['ww-screen', `ww-screen--${variant}`]} style={screenStyle}>
-    {variant === 'quit' && <Image src={quitPicture} width={at3x(0.66, 600)} alt="" aria-hidden="true" class="ww-picture" loading={loading} />}
     <span class="ww-time">9:41</span>
     <div class="ww-face">
       <div class="ww-dial">
-        <svg viewBox="0 0 100 100" class="ww-ring">
-          <circle cx="50" cy="50" r={R} class="ww-track"></circle>
-          <circle
-            cx="50"
-            cy="50"
-            r={R}
-            class="ww-arc"
-            stroke-dasharray={`${(circumference * fraction).toFixed(2)} ${circumference.toFixed(2)}`}
-            transform="rotate(-90 50 50)"></circle>
-        </svg>
-        {
-          variant === 'track' ? (
-            <Image src={pressButton} width={at3x(0.4, 400)} alt="" aria-hidden="true" class="ww-press" loading={loading} />
-          ) : (
+        {variant === 'track' ? (
+          <PressDial fraction={2 / 7} width={at3x(0.4, 400)} loading={loading} />
+        ) : (
+          <>
+            <svg viewBox="0 0 100 100" class="ww-ring">
+              <circle cx="50" cy="50" r={R} class="ww-track"></circle>
+              <circle
+                cx="50"
+                cy="50"
+                r={R}
+                class="ww-arc"
+                stroke-dasharray={`${(circumference * fraction).toFixed(2)} ${circumference.toFixed(2)}`}
+                transform="rotate(-90 50 50)"></circle>
+            </svg>
             <div class="ww-days">
               <span class="ww-days-label">{t.app_widget_snus_free_for}</span>
               <span class="ww-days-n">24</span>
               <span class="ww-days-unit">{t.app_widget_days}</span>
             </div>
-          )
-        }
+          </>
+        )}
       </div>
       {
         variant === 'track' && (
@@ -124,21 +122,6 @@ const frameWidth = Math.min(FRAME.w, Math.round(size * 3));
   .ww-screen--track {
     background: radial-gradient(circle at 50% 45%, rgb(94 213 249 / 0.3), rgb(94 213 249 / 0.07) 42%, #000 70%),
       #000;
-  }
-
-  .ww-picture {
-    position: absolute;
-    inset: 0;
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-  }
-
-  .ww-screen--quit::after {
-    content: '';
-    position: absolute;
-    inset: 0;
-    background: linear-gradient(180deg, rgb(0 0 0 / 0.45), rgb(0 0 0 / 0.1) 30%, rgb(0 0 0 / 0.15) 65%, rgb(0 0 0 / 0.5));
   }
 
   /* Wear OS shows the time centred at the top. */
@@ -188,33 +171,16 @@ const frameWidth = Math.min(FRAME.w, Math.round(size * 3));
   .ww-track,
   .ww-arc {
     fill: none;
-    stroke-width: 4.4;
+    stroke-width: 2.6;
   }
 
   .ww-track {
-    stroke: rgb(255 255 255 / 0.14);
+    stroke: rgb(255 255 255 / 0.3);
   }
 
   .ww-arc {
-    stroke: #5ed5f9;
-    stroke-linecap: round;
-    filter: drop-shadow(0 0 2.5px rgb(94 213 249 / 0.85));
-  }
-
-  .ww-screen--quit .ww-track {
-    stroke: rgb(255 255 255 / 0.3);
-    stroke-width: 2.6;
-  }
-
-  .ww-screen--quit .ww-arc {
     stroke: #fff;
-    stroke-width: 2.6;
-    filter: none;
-  }
-
-  .ww-press {
-    width: 86%;
-    height: auto;
+    stroke-linecap: round;
   }
 
   .ww-count {

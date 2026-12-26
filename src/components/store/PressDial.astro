@@ -1,0 +1,63 @@
+---
+/**
+ * The press button on a watch, as the watch apps draw it since 1.6.0 (react_Breezer
+ * targets/watch/DayBand.swift, android/wear Screens.kt): the day is the button's own blue
+ * band, exactly over the band in the picture, and never a second ring around it. Fills the
+ * box it is put in. One drawing for AppleWatchFrame, WearWatch and Watch3D.
+ */
+import { Image } from 'astro:assets';
+import pressButton from '../../assets/images/app/press-button-big.png';
+
+interface Props {
+  /** How much of the day's limit is taken, 0 to 1. */
+  fraction: number;
+  /** Pixels to load the button at. */
+  width?: number;
+  loading?: 'eager' | 'lazy';
+}
+const { fraction, width = 400, loading = 'eager' } = Astro.props;
+/* The band in the picture, in hundredths of its side: its middle and a hair more than its width. */
+const R = 45.43;
+const LINE = 9.7;
+const round = 2 * Math.PI * R;
+---
+
+<div class="dial">
+  <Image src={pressButton} width={width} alt="" aria-hidden="true" loading={loading} />
+  <svg viewBox="0 0 100 100" aria-hidden="true">
+    <defs>
+      <linearGradient id="press-dial" gradientUnits="userSpaceOnUse" x1="100" y1="50" x2="0" y2="50">
+        <stop offset="0" stop-color="#18C8FB"></stop>
+        <stop offset="1" stop-color="#0A74DB"></stop>
+      </linearGradient>
+    </defs>
+    <circle cx="50" cy="50" r={R} fill="none" stroke="#1B2547" stroke-width={LINE}></circle>
+    <circle
+      cx="50"
+      cy="50"
+      r={R}
+      fill="none"
+      stroke="url(#press-dial)"
+      stroke-width={LINE}
+      stroke-linecap="round"
+      stroke-dasharray={`${(round * fraction).toFixed(2)} ${round.toFixed(2)}`}
+      transform="rotate(-90 50 50)"></circle>
+  </svg>
+</div>
+
+<style>
+  .dial {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 1;
+  }
+
+  .dial img,
+  .dial svg {
+    position: absolute;
+    inset: 0;
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+</style>

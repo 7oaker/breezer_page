@@ -7,8 +7,8 @@ lang: en
 publishDate: 2026-08-24
 translationKey: nicotine-pouches-sleep
 author: Klaus Siebeneicher
-heroImage: ../../../assets/images/screens/new/take-snus.png
-heroImageAlt: Logging a nicotine pouch with one tap in Breezer, timestamped
+heroImage: ../../../assets/images/screens/app/en/press.webp
+heroImageAlt: Logging a nicotine pouch with one tap in Breezer, with the time since the last one above it
 faq:
   - q: "Do nicotine pouches affect your sleep?"
     a: "No study has measured pouches specifically. What has been measured is nicotine within four hours of bedtime: across 5,164 nights of actigraphy, it reduced sleep efficiency by 1.74 percent and added six minutes of wakefulness after falling asleep. In people with insomnia symptoms it cost 42 minutes of sleep."

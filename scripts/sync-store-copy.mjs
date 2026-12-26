@@ -18,7 +18,7 @@ const APP_DIR = resolve(process.env.BREEZER_APP_DIR ?? '../react_Breezer');
 const SRC = `${APP_DIR}/aso/screens-copy`;
 const TARGET = new URL('../src/data/storeShots.ts', import.meta.url).pathname;
 const ORDER = ['en', 'de', 'it', 'pl', 'sv', 'no', 'cs', 'sk', 'sl', 'hr', 'da', 'fi', 'hu'];
-const FRAMES = ['press', 'stats', 'quit', 'widgets', 'community', 'ranking', 'games', 'journey', 'health', 'craving', 'chat', 'goals', 'merch'];
+const FRAMES = ['press', 'stats', 'quit', 'widgets', 'community', 'ranking', 'games', 'journey', 'health', 'craving', 'chat', 'goals', 'reasons', 'merch'];
 
 const problems = [];
 const checkLine = (where, s) => {

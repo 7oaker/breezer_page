@@ -1,0 +1,209 @@
+---
+/**
+ * The hero's phone: the app's own tracking home (scripts/capture-app.mjs), with the parts that
+ * answer laid over the picture: the button presses, the clock runs, the day's band and today's
+ * column grow, the totals count. Until 1.6.0 the whole screen was rebuilt here in HTML, and
+ * every change of the app made it a phone of yesterday.
+ *
+ * Everything is in points of the picture (402 wide), measured off it. What moves lies on a patch
+ * of the bare land behind it (`landShot`, the same light without a word on it), so the words of
+ * the picture are gone under it and no edge shows. The figures it starts with are the picture's.
+ *
+ * With JS off this is a still of the app. The behaviour is src/scripts/press-phone.js.
+ */
+import { Image, getImage } from 'astro:assets';
+import AppScreen from './AppScreen.astro';
+import { appShot, landShot } from '../../lib/appShots';
+import type { AppText } from '../../i18n/appScreens';
+import type { Lang } from '../../i18n/routes';
+import pressButton from '../../assets/images/app/press-button-big.png';
+import pressButtonGray from '../../assets/images/app/press-button-big-gray.png';
+import pressButtonRed from '../../assets/images/app/press-button-big-red.png';
+import appIcon from '../../assets/images/app/app-icon-dark.png';
+
+interface Props { t: AppText; lang: Lang; class?: string }
+const { t, lang, class: className = '' } = Astro.props;
+
+/** What the picture says (src/data/storeWorld.ts). A pouch is 0.25 € and half an hour. */
+const SEED = { today: 2, limit: 7, overall: 3632, cost: 908, minutes: 108960, since: 1201 };
+
+const land = (await getImage({ src: landShot(), width: 804, format: 'webp' })).src;
+const patch = (x: number, y: number, w: number, h: number) =>
+  `left:${x}px;top:${y}px;width:${w}px;height:${h}px;background:url(${land}) -${x}px -${y}px / 402px 874px no-repeat`;
+
+/** The app's DayRing: the band of the button's own picture, 220 points and 4 around it. */
+const C = 114;
+const R = 220 * 0.4543;
+const BAND = 220 * 0.0914 + 1.6;
+const ROUND = 2 * Math.PI * R;
+const circle = `M${C} ${C - R}A${R} ${R} 0 0 1 ${C} ${C + R}A${R} ${R} 0 0 1 ${C} ${C - R}`;
+
+/** Today's column in the app's Bars: pieces of 11 points on the line at 686, 26 wide. */
+const pieces = Array.from({ length: SEED.limit + 1 }, (_, i) => ({ i, y: 686 - (i + 1) * 11 + 1 }));
+
+/** Keeps the emoji at the end of the push with the word before it. */
+const notifBody = t.app_notif_body.replace(/ (\S+)$/u, ' $1');
+---
+
+<AppScreen class={className} data-press-phone data-seed={JSON.stringify(SEED)}>
+  <p class="sr-only">{t.app_demo_caption}</p>
+  <div class="stage">
+    <Image src={appShot(lang, 'press')} width={402} height={874} densities={[1.3, 2]} alt="" aria-hidden="true" class="shot" loading="eager" decoding="sync" fetchpriority="high" />
+
+    <span class="patch" style={patch(70, 130, 262, 46)} aria-hidden="true"></span>
+    <p class="clock" data-press-since>20<i> min</i> 01<i> s</i></p>
+
+    <button type="button" class="button" data-press-button aria-label={t.app_press_aria}>
+      <span class="halo" data-press-halo aria-hidden="true"></span>
+      <Image src={pressButton} width={440} height={440} alt="" aria-hidden="true" class="art art--live" loading="eager" decoding="async" />
+      <Image src={pressButtonGray} width={440} height={440} alt="" aria-hidden="true" class="art art--locked" loading="eager" fetchpriority="low" decoding="async" />
+      <Image src={pressButtonRed} width={440} height={440} alt="" aria-hidden="true" class="art art--over" loading="lazy" decoding="async" />
+      <svg class="band" viewBox="0 0 228 228" aria-hidden="true">
+        <defs>
+          <linearGradient id="lpBand" gradientUnits="userSpaceOnUse" x1="0" y1={C - R} x2="0" y2={C + R}>
+            <stop offset="0" class="from"></stop>
+            <stop offset="1" class="to"></stop>
+          </linearGradient>
+        </defs>
+        <circle cx={C} cy={C} r={R} stroke="#1B2547" stroke-width={BAND} fill="none"></circle>
+        <path
+          d={circle}
+          stroke="url(#lpBand)"
+          stroke-width={BAND}
+          stroke-linecap="round"
+          stroke-dasharray={`${ROUND} ${ROUND * 2}`}
+          stroke-dashoffset={ROUND * (1 - SEED.today / SEED.limit)}
+          fill="none"
+          data-press-band={ROUND}></path>
+      </svg>
+    </button>
+
+    <span class="patch" style={patch(140, 438, 122, 30)} aria-hidden="true"></span>
+    <p class="count" aria-live="polite"><span data-press-today>{SEED.today}</span><i> / {SEED.limit}</i></p>
+
+    <span class="patch" style={patch(334, 588, 46, 99)} aria-hidden="true"></span>
+    <svg class="column" viewBox="334 588 46 99" aria-hidden="true">
+      <defs>
+        <linearGradient id="lpDay" gradientUnits="userSpaceOnUse" x1="0" y1="686" x2="0" y2="598">
+          <stop offset="0" stop-color="#0A62C9"></stop>
+          <stop offset="1" stop-color="#1FD9FF"></stop>
+        </linearGradient>
+      </defs>
+      {pieces.map(({ i, y }) => (
+        <>
+          {i < SEED.limit && <rect x="343.4" y={y} width="26" height="9" rx="3" fill="#fff" fill-opacity=".09" />}
+          <rect
+            x="343.4" y={y} width="26" height="9" rx="3"
+            fill={i < SEED.limit ? 'url(#lpDay)' : '#FF5A4E'}
+            class="piece" data-press-piece data-on={i < SEED.today ? '' : undefined}
+          />
+        </>
+      ))}
+      <text x="356.4" y="603.5" text-anchor="middle" class="figure" data-press-figure>{SEED.today}</text>
+    </svg>
+
+    <span class="patch" style={patch(28, 726, 346, 22)} aria-hidden="true"></span>
+    <p class="totals">
+      <span data-press-overall>{SEED.overall}</span>
+      <span data-press-cost>{SEED.cost}€</span>
+      <span data-press-usage-time>75d 16h</span>
+    </p>
+    {/* The week opens the statistics in the app, here the section that shows them. */}
+    <a href="#about" class="week" aria-label={`${t.app_consum_statistic}: ${t.app_see_more}`} data-press-stats-link></a>
+  </div>
+
+  {/* A friend's push, the way the system draws it over the app: under the notch of the frame.
+      Hidden from screen readers, because it comes back every few seconds. */}
+  <div class="banner" data-press-banner aria-hidden="true">
+    <div class="flex items-start gap-[7px] rounded-[16px] bg-[#1c1c1e]/85 p-[8px] shadow-lg backdrop-blur-md">
+      <Image src={appIcon} width={44} height={44} alt="" aria-hidden="true" class="h-[26px] w-[26px] shrink-0 rounded-[7px]" loading="lazy" decoding="async" />
+      <div class="min-w-0 flex-1">
+        <div class="flex items-baseline justify-between gap-[6px]">
+          <span class="truncate text-[10px] font-semibold leading-[13px] text-white" data-press-banner-name>Marcus</span>
+          <span class="shrink-0 text-[8px] leading-[13px] text-[#9ca3af]">{t.app_notif_ago}</span>
+        </div>
+        <p class="text-[10px] leading-[13px] text-white/90">{notifBody}</p>
+      </div>
+    </div>
+  </div>
+
+  {/* The "press me" arrow, over the edge of the phone: one closed path, so that its white casing
+      has no seam. Its tip stands at the button's left edge. press-phone.js retires it. */}
+  <svg slot="overlay" class="press-arrow" viewBox="0 0 105 86" aria-hidden="true" data-press-arrow>
+    <defs>
+      <linearGradient id="pressArrowFill" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0" stop-color="#3EE0FF"></stop>
+        <stop offset="1" stop-color="#0D6BCD"></stop>
+      </linearGradient>
+    </defs>
+    <path
+      d="M6 11C14.5 47.7 36.3 67.4 62.7 70.2L62.7 80.2L98.8 59.1L62.6 38L62.6 48.1C42.3 47.8 28.2 37.4 14.7 6Z"
+      fill="url(#pressArrowFill)" stroke="#FFFFFF" stroke-width="6" stroke-linejoin="round" paint-order="stroke"></path>
+  </svg>
+</AppScreen>
+
+<style>
+  .stage { position: absolute; left: 0; top: 0; width: 402px; height: 874px; transform: scale(0.649254); transform-origin: 0 0; }
+  .shot { position: absolute; inset: 0; width: 402px; height: 874px; max-width: none; }
+  .patch { position: absolute; }
+  i { font-style: normal; }
+
+  .clock, .count, .totals { position: absolute; left: 0; width: 402px; text-align: center; color: #fff; white-space: nowrap; }
+  .clock { top: 126px; font-size: 38px; line-height: 50px; font-weight: 700; }
+  .clock :global(i) { font-size: 18px; font-weight: 500; color: #b4bad2; font-style: normal; }
+  .count { top: 436px; font-size: 24px; line-height: 32px; font-weight: 700; }
+  .count i { font-size: 16px; font-weight: 400; color: #c2c7db; }
+  .totals { left: 20px; width: 362px; top: 723px; display: flex; font-size: 19px; line-height: 28px; font-weight: 700; }
+  .totals span { flex: 1; }
+
+  .column { position: absolute; left: 334px; top: 588px; width: 46px; height: 99px; }
+  .figure { font-size: 11px; font-weight: 600; fill: #fff; }
+  .piece { opacity: 0; }
+  .piece[data-on] { opacity: 1; }
+
+  .week { position: absolute; left: 6px; top: 545px; width: 390px; height: 222px; border-radius: 14px; outline: none; }
+  .week:focus-visible { box-shadow: 0 0 0 3px #1fd9ff; }
+
+  .button { position: absolute; left: 91px; top: 202px; width: 220px; height: 220px; border-radius: 9999px; outline: none; cursor: pointer; }
+  .button:focus-visible { box-shadow: 0 0 0 4px #161622, 0 0 0 7px #1fd9ff; }
+  .button:active { opacity: 0.8; }
+  /* After a pouch the app rests the button for a quarter of an hour; here for a few seconds. */
+  .button[data-locked] { cursor: default; opacity: 1; }
+  .art { position: absolute; inset: 0; width: 220px; height: 220px; max-width: none; user-select: none; }
+  .button:not([data-locked]) .art--locked, .button[data-locked] .art--live, .button[data-locked] .art--over { visibility: hidden; }
+  .button:not([data-over]) .art--over { visibility: hidden; }
+  .band { position: absolute; left: -4px; top: -4px; width: 228px; height: 228px; overflow: visible; }
+  .band path { transition: stroke-dashoffset 700ms cubic-bezier(0.3, 1.2, 0.4, 1); }
+  .from { stop-color: #18c8fb; }
+  .to { stop-color: #0a74db; }
+  .button[data-over] .from { stop-color: #ff3a22; }
+  .button[data-over] .to { stop-color: #ee0410; }
+
+  .halo { position: absolute; inset: 0; border-radius: 9999px; opacity: 0; }
+
+  .banner { position: absolute; left: 8px; right: 8px; top: 26px; pointer-events: none; opacity: 0; transform: translateY(-120%); }
+  .banner[data-visible] { opacity: 1; transform: translateY(0); }
+
+  :global(.press-arrow) { position: absolute; left: -30px; top: 151px; width: 40%; height: auto; pointer-events: none; z-index: 10; transition: opacity 400ms ease; }
+  /* Below this the phone stands at the page's edge, and the arrow would make it scroll sideways. */
+  @media (max-width: 360px) { :global(.press-arrow) { left: -12px; } }
+  :global(.press-arrow[data-pressed]) { opacity: 0; }
+
+  @media (prefers-reduced-motion: reduce) { .band path { transition: none; } }
+  @media (prefers-reduced-motion: no-preference) {
+    /* The app's button breathes over four seconds. */
+    @keyframes lp-breathe { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.04); } }
+    @keyframes lp-halo {
+      0% { box-shadow: 0 0 0 0 rgb(31 217 255 / 0.4); opacity: 1; }
+      100% { box-shadow: 0 0 0 34px rgb(31 217 255 / 0); opacity: 0; }
+    }
+    @keyframes lp-arrow { 0%, 100% { transform: translate3d(0, 0, 0); } 50% { transform: translate3d(7px, 0, 0); } }
+    .button { animation: lp-breathe 4s ease-in-out infinite; will-change: transform; }
+    .button[data-locked] { animation: none; }
+    .halo { animation: lp-halo 2.2s ease-out infinite; }
+    .halo[data-pressed] { animation: none; }
+    :global(.press-arrow) { animation: lp-arrow 1.9s ease-in-out infinite; will-change: transform; }
+    :global(.press-arrow[data-pressed]) { animation: none; }
+    .banner { transition: opacity 320ms ease, transform 380ms cubic-bezier(0.16, 0.84, 0.44, 1); }
+  }
+</style>

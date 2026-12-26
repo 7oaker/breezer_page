@@ -21,7 +21,7 @@ faq:
     a: "Breezer ist markenunabhängig: Zyn, Velo, LOOP, XQS, Killa, Pablo und klassischer Snus werden gleich behandelt. Du kannst mehrere Marken parallel führen und siehst den Gesamtkonsum in einer Zahl."
   - q: "Was kostet Breezer?"
     a: "Das Tracking ist kostenlos, auf iOS und Android, ohne Abo für die Grundfunktionen. Pro schaltet zusätzliche Auswertungen und Erfolge frei."
-heroImage: ../../../assets/images/screens/new/take-snus.png
+heroImage: ../../../assets/images/screens/app/de/press.webp
 heroImageAlt: Zyn Nikotinbeutel mit einem Tipp in Breezer loggen
 ---
 **Zyn bietet keine App zum Erfassen des Konsums an.** Wer wissen will, wie viele Beutel am Tag tatsächlich zusammenkommen, braucht eine App von Drittanbietern. Breezer ist eine davon: ein Tipp pro Beutel, markenunabhängig, kostenlos. Was dabei herauskommt, überrascht die meisten, weil Beutel in Lücken konsumiert werden und nicht zu festen Zeiten.

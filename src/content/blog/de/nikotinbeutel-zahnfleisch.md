@@ -7,8 +7,8 @@ lang: de
 publishDate: 2026-08-16
 translationKey: nicotine-pouches-gums
 author: Klaus Siebeneicher
-heroImage: ../../../assets/images/screens/new/quitting-health.png
-heroImageAlt: Gesundheits-Meilensteine im Breezer Quit-Modus
+heroImage: ../../../assets/images/screens/app/de/health.webp
+heroImageAlt: Der Gesundheits-Bildschirm in Breezer an Tag 24 ohne Nikotin
 faq:
   - q: "Schaden Nikotinbeutel dem Zahnfleisch?"
     a: "Sie verändern sichtbar das Gewebe an der Stelle, an der sie liegen. Die verfügbare Forschung dokumentiert Schleimhautveränderungen an der Auflagestelle, von leichter Fältelung bis zu weißen Läsionen, wobei die Ausprägung mit Dauer und Menge des Konsums zusammenhängt. Ob daraus bleibender Schaden wird, ist nicht belegt."

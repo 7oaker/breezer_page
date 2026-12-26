@@ -1,0 +1,63 @@
+---
+/**
+ * The statistics of the app in its four periods, each one a picture of the real screen
+ * (scripts/capture-app.mjs). The app's own switch on it is four buttons here, and until somebody
+ * uses them the periods take turns. Behaviour: src/scripts/stats-phone.js. With JS off this is
+ * the week.
+ */
+import { Image } from 'astro:assets';
+import AppScreen from './AppScreen.astro';
+import { appShot } from '../../lib/appShots';
+import type { AppText } from '../../i18n/appScreens';
+import type { Lang } from '../../i18n/routes';
+
+interface Props { t: AppText; lang: Lang; class?: string }
+const { t, lang, class: className = '' } = Astro.props;
+
+const PERIODS = [
+  { id: 'day', shot: 'stats-day', label: t.app_period_day, title: t.app_stats_title_day },
+  { id: 'week', shot: 'stats', label: t.app_period_week, title: t.app_stats_title_week },
+  { id: 'month', shot: 'stats-month', label: t.app_period_month, title: t.app_stats_title_month },
+  { id: 'year', shot: 'stats-year', label: t.app_period_year, title: t.app_stats_title_year },
+];
+---
+
+<AppScreen class={className} data-stats-phone>
+  <div class="stage">
+    {PERIODS.map(({ id, shot, title }) => (
+      <Image
+        src={appShot(lang, shot)}
+        width={402}
+        height={874}
+        densities={[1.3, 2]}
+        alt={title}
+        class="shot"
+        data-stats-shot={id}
+        data-on={id === 'week' ? '' : undefined}
+        aria-hidden={id === 'week' ? undefined : 'true'}
+        loading="lazy"
+        decoding="async"
+      />
+    ))}
+    <div class="switch">
+      {PERIODS.map(({ id, label }) => (
+        <button type="button" data-stats-period={id} aria-pressed={id === 'week' ? 'true' : 'false'} aria-label={label}></button>
+      ))}
+    </div>
+  </div>
+</AppScreen>
+
+<style>
+  /* In points of the picture, see LivePress.astro. */
+  .stage { position: absolute; left: 0; top: 0; width: 402px; height: 874px; transform: scale(0.649254); transform-origin: 0 0; }
+  .shot { position: absolute; inset: 0; width: 402px; height: 874px; max-width: none; opacity: 0; }
+  .shot[data-on] { opacity: 1; z-index: 1; }
+  .switch { position: absolute; z-index: 2; left: 12px; top: 116px; width: 378px; height: 52px; display: flex; }
+  .switch button { flex: 1; border-radius: 9999px; outline: none; cursor: pointer; }
+  .switch button:focus-visible { box-shadow: inset 0 0 0 2px #fff; }
+  /* The new one comes in over the old one, which stays until it is covered. */
+  @media (prefers-reduced-motion: no-preference) {
+    .shot { transition: opacity 0ms linear 260ms; }
+    .shot[data-on] { transition: opacity 240ms ease; }
+  }
+</style>

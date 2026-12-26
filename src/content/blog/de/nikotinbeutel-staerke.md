@@ -7,7 +7,7 @@ lang: de
 publishDate: 2026-08-16
 translationKey: nicotine-pouch-strength
 author: Klaus Siebeneicher
-heroImage: ../../../assets/images/screens/new/take-snus.png
+heroImage: ../../../assets/images/screens/app/de/press.webp
 heroImageAlt: Einen Nikotinbeutel mit einem Tipp in Breezer loggen
 faq:
   - q: "Was bedeutet mg/g auf einer Snus-Dose?"

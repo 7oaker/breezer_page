@@ -20,12 +20,12 @@ faq:
     a: "Sluta-röka-linjen på 020-84 00 00 är kostnadsfri och anonym, och gäller uttryckligen snus och inte bara rökning. Rådgivarna är utbildade tobaksavvänjare. Du kan också chatta på slutarokalinjen.se eller vända dig till din vårdcentral."
   - q: "Hur många snusar i Sverige?"
     a: "Enligt Folkhälsomyndigheten snusade 22 procent av männen och 10 procent av kvinnorna dagligen 2024, i åldern 16 till 84 år. Bland kvinnor 16 till 29 år har andelen ökat från 3 procent 2018 till 18 procent 2024."
-heroImage: ../../../assets/images/screens/new/quitting-home.png
+heroImage: ../../../assets/images/screens/app/sv/quit.webp
 heroImageAlt: Breezer Quit-läge med snusfria dagar och sparade pengar
 gallery:
-  - image: ../../../assets/images/screens/new/quitting-health.png
-    alt: Hälsomilstolpar i Breezers Quit-läge
-    caption: Hälsomilstolpar
+  - image: ../../../assets/images/screens/app/sv/health.webp
+    alt: Hälsoskärmen i Breezer på dag 24 utan nikotin
+    caption: Hälsa, dag för dag
 ---
 Abstinensbesvären efter sista prillan brukar försvinna efter **en till tre veckor**. Ett enskilt sug varar **20 till 30 sekunder**. Det är den del som är väl beskriven. Det som sitter kvar längre är vanan, och mot den hjälper inte viljestyrka utan strukturerat stöd: rådgivning höjer andelen som lyckas från 16 av 100 till mellan 23 och 34 av 100.
 

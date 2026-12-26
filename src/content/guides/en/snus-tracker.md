@@ -21,15 +21,15 @@ faq:
     a: "Yes, Breezer is brand-agnostic. Zyn, Velo, LOOP, XQS, Killa, Pablo and traditional snus all land in the same counter. Brand-specific detail, including how to read the strength on the can, is on the Zyn tracker page."
   - q: "What does Breezer cost?"
     a: "Tracking is free on iOS and Android, with no subscription for the core features. Pro unlocks additional analysis and achievements."
-heroImage: ../../../assets/images/screens/new/snus-stats.png
-heroImageAlt: Breezer snus tracker showing weekly statistics and spending
+heroImage: ../../../assets/images/screens/app/en/stats.webp
+heroImageAlt: Breezer snus tracker showing the statistics of one week
 gallery:
-  - image: ../../../assets/images/screens/new/take-snus.png
+  - image: ../../../assets/images/screens/app/en/press.webp
     alt: Logging snus with one tap in Breezer
     caption: One tap per pouch
-  - image: ../../../assets/images/screens/new/snus-ranking.png
-    alt: Global snus leaderboard in the Breezer app
-    caption: Compare worldwide
+  - image: ../../../assets/images/screens/app/en/ranking.webp
+    alt: Friends leaderboard in the Breezer app
+    caption: Compare with friends
 ---
 A snus tracker answers one question: **how many pouches is it really?** Almost nobody can say, because nicotine pouches get used alongside other things rather than at mealtimes, so estimates run low. Breezer logs each one with a tap, and it does not require you to want to quit.
 

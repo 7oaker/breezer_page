@@ -10,6 +10,8 @@
     "check": "astro check",
     "audit": "node scripts/seo-audit.mjs",
     "store": "node scripts/capture-store.mjs",
+    "site:shots": "node scripts/site-shots.mjs",
+    "store:app": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/capture-app.mjs",
     "motion": "node scripts/capture-motion.mjs",
     "sync:app-screens": "node scripts/sync-app-screens.mjs",
     "sync:store-copy": "node scripts/sync-store-copy.mjs"

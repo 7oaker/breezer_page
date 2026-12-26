@@ -7,7 +7,7 @@ lang: en
 publishDate: 2026-08-16
 translationKey: nicotine-pouches-sport
 author: Klaus Siebeneicher
-heroImage: ../../../assets/images/screens/new/snus-stats.png
+heroImage: ../../../assets/images/screens/app/en/stats.webp
 heroImageAlt: Weekly nicotine pouch consumption pattern in Breezer
 faq:
   - q: "Is nicotine banned in sport?"

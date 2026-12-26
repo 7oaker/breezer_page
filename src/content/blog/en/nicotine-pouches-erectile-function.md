@@ -7,8 +7,8 @@ lang: en
 publishDate: 2026-09-08
 translationKey: nicotine-pouches-erectile-function
 author: Klaus Siebeneicher
-heroImage: ../../../assets/images/screens/new/quitting-health.png
-heroImageAlt: Breezer's health recovery screen, with circulation reaching 100 percent after 14 days without nicotine
+heroImage: ../../../assets/images/screens/app/en/health.webp
+heroImageAlt: "Breezer's health screen on day 24 without nicotine, with the withdrawal symptoms"
 faq:
   - q: "Do nicotine pouches cause erectile dysfunction?"
     a: "No study has tested nicotine pouches against erectile function directly. The closest evidence is a double-blind trial in which 6 mg of nicotine gum reduced measured erectile response by 23% against placebo, and a large US survey in which daily e-cigarette users had roughly twice the odds of erectile dysfunction. Both point the same way, neither used pouches."

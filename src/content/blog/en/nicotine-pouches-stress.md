@@ -7,7 +7,7 @@ lang: en
 publishDate: 2026-09-03
 translationKey: nicotine-pouches-stress
 author: Klaus Siebeneicher
-heroImage: ../../../assets/images/screens/new/quitting-home.png
+heroImage: ../../../assets/images/screens/app/en/quit.webp
 heroImageAlt: Breezer Quit Mode showing days snus-free and money saved
 faq:
   - q: "Do nicotine pouches help with stress?"

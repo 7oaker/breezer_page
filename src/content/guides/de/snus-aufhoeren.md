@@ -29,15 +29,15 @@ faq:
     a: "In der Trafik im Schnitt rund 6,50 Euro. Seit Anfang April 2026 fallen Nikotinbeutel unter das Tabakmonopolgesetz, dürfen nur noch in Trafiken verkauft werden und der Onlinehandel ist verboten. Zuvor lag der Onlinepreis bei etwa 3,50 Euro. Bei einer Dose alle zwei Tage sind das rund 1.190 Euro im Jahr statt vorher etwa 640 Euro."
   - q: "Kann eine App beim Snus aufhören helfen?"
     a: "Sie ersetzt keine Beratung, und Beratung ist die Maßnahme mit dem stärksten Beleg. Was eine App kann, ist den Fortschritt sichtbar machen: snusfreie Tage, ausgelassene Beutel, gespartes Geld und den Verlauf der Entzugssymptome. Genau das fehlt beim Aufhören sonst, weil sich ein guter Verlauf an einem schlechten Tag nicht so anfühlt."
-heroImage: ../../../assets/images/screens/new/quitting-home.png
+heroImage: ../../../assets/images/screens/app/de/quit.webp
 heroImageAlt: Breezer Quit-Modus mit snusfreien Tagen und gespartem Geld
 gallery:
-  - image: ../../../assets/images/screens/new/quitting-health.png
-    alt: Gesundheits-Meilensteine im Breezer Quit-Modus
-    caption: Gesundheits-Meilensteine
-  - image: ../../../assets/images/screens/new/quitting-achievements.png
+  - image: ../../../assets/images/screens/app/de/health.webp
+    alt: Der Gesundheits-Bildschirm in Breezer an Tag 24 ohne Nikotin
+    caption: Gesundheit, Tag für Tag
+  - image: ../../../assets/images/screens/app/de/goals.webp
     alt: Erfolge beim Snus-Aufhören in Breezer
-    caption: Streaks und Erfolge
+    caption: Erfolge und eigene Ziele
 ---
 Der körperliche Snus-Entzug beginnt **4 bis 24 Stunden** nach der letzten Dose, ist etwa am **dritten Tag** am stärksten und klingt über die folgenden **drei bis vier Wochen** ab. Das ist der gut belegte Teil. Was danach bleibt, ist Gewohnheit. Und dagegen hilft nachweislich nicht Willenskraft, sondern Beratung: sie erhöht die Erfolgsquote um rund drei Viertel.
 

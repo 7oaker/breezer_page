@@ -10,14 +10,9 @@
  * swiped, and a soft light behind it. The background is Breezer's blue gradient
  * (`brandGradient` in src/data/storeShots.ts), the same on every image.
  *
- * Where the phone content comes from:
- * - press, stats, quit: the homepage's rebuilt screens in their store mode
- *   (`bare`), with the words from src/i18n/appScreens.ts;
- * - widgets: components/store/WidgetsScreen + HomeWidget;
- * - every other frame: components/store/screens/<Frame>Screen.astro, picked up
- *   by file name, plus an optional <Frame>Breakout.astro for the one enlarged
- *   detail in front of the device. A frame without a screen answers 404, which
- *   the capture script skips, so a missing screen never becomes an empty image.
+ * Where the phone content comes from: photographs of the app itself (`npm run store:app`,
+ * components/store/CaptureScreen); only the widgets image is drawn here
+ * (components/store/WidgetsScreen + HomeWidget).
  */
 import '@fontsource/poppins/latin-ext-400.css';
 import '@fontsource/poppins/latin-ext-500.css';
@@ -48,7 +43,6 @@ import {
   urlLang,
   fromUrlLang,
   brandGradient,
-  deviceShares,
   type FrameId,
   type Lang,
   type PageId,
@@ -74,24 +68,6 @@ const device = DEVICES.find((d) => d.id === deviceId)!;
 // German page. Refuse instead of falling back.
 if (!hasAppText(lang)) throw new Error(`No app-screen words for "${lang}" in src/i18n/appScreens.ts`);
 const t = appText(lang);
-
-/* Screens and breakouts by file name: JourneyScreen.astro is the `journey` frame. */
-type Comp = (props: Record<string, unknown>) => unknown;
-const byFrame = (files: Record<string, { default: Comp }>, suffix: string) =>
-  Object.fromEntries(
-    Object.entries(files).map(([file, mod]) => {
-      const name = file.split('/').pop()!.replace(`${suffix}.astro`, '');
-      return [name.charAt(0).toLowerCase() + name.slice(1), mod.default];
-    }),
-  ) as Record<string, Comp>;
-const screens = byFrame(import.meta.glob('../../../../../../components/store/screens/*Screen.astro', { eager: true }), 'Screen');
-const breakouts = byFrame(import.meta.glob('../../../../../../components/store/screens/*Breakout.astro', { eager: true }), 'Breakout');
-
-const BUILT_IN: FrameId[] = ['press', 'stats', 'quit', 'widgets'];
-const Screen = screens[frame];
-const Breakout = breakouts[frame];
-const exists = BUILT_IN.includes(frame) || Boolean(Screen);
-if (!exists) Astro.response.status = 404;
 
 const path = pathOf(page, frame);
 const colors = PATH_COLOR[path];
@@ -127,9 +103,6 @@ const screenH = (tablet?.height ?? 566) * scale;
  */
 const unitW = 261 * scale;
 const stageTop = H * (layout?.stage ?? (ios ? 0.27 : 0.3));
-/** Where the screen itself starts: the device's ring and bezel below its top (Device.astro). */
-const shares = deviceShares(os, Boolean(tablet));
-const screenTop = stageTop + screenW * (shares.ring + shares.bezel);
 const titleSize = W * (layout?.title ?? (ios ? 0.098 : 0.088));
 const handW = unitW * 0.5;
 
@@ -172,9 +145,7 @@ const watchSize = unitW * (tablet ? 0.62 : ios ? 0.48 : 0.42);
 const bezelSize = unitW * (tablet ? 0.68 : 0.5);
 ---
 
-{
-  exists ? (
-    <html lang={lang}>
+<html lang={lang}>
       <head>
         <meta charset="utf-8" />
         <meta name="robots" content="noindex" />
@@ -223,10 +194,6 @@ const bezelSize = unitW * (tablet ? 0.68 : 0.5);
             >
               <Watch3D variant={watchVariant} size={watchSize} t={t} />
             </div>
-          )}
-
-          {Breakout && (
-            <Breakout lang={lang} page={page} os={os} screenW={unitW} screenH={screenH} stageTop={stageTop} canvasW={W} screenTop={screenTop} />
           )}
 
           {frame === 'press' && (
@@ -323,7 +290,3 @@ const bezelSize = unitW * (tablet ? 0.68 : 0.5);
         </style>
       </body>
     </html>
-  ) : (
-    <p>no screen for {frame} yet</p>
-  )
-}

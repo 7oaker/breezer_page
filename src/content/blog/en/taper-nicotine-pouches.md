@@ -7,8 +7,8 @@ lang: en
 publishDate: 2026-08-19
 translationKey: taper-nicotine-pouches
 author: Klaus Siebeneicher
-heroImage: ../../../assets/images/screens/new/snus-stats.png
-heroImageAlt: A week of pouch counts against a daily limit in Breezer, with the split by strength below
+heroImage: ../../../assets/images/screens/app/en/stats.webp
+heroImageAlt: A week of pouch counts against a daily limit in Breezer, with the hours of the day below
 faq:
   - q: "How do you taper off nicotine pouches?"
     a: "With a fixed schedule rather than a vague intention to use fewer. The step-down protocol tested in the largest trial of the method cut the baseline count by 15 percent every three days for the first twelve days, then by 10 percent every three days until day 21. Applied to twelve pouches a day, that means 10, then 8, then 7, 5, 4, 2, 1, and a quit day."

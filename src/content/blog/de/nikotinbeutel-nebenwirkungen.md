@@ -7,8 +7,8 @@ lang: de
 publishDate: 2026-08-28
 translationKey: nicotine-pouch-side-effects
 author: Klaus Siebeneicher
-heroImage: ../../../assets/images/screens/new/quitting-health.png
-heroImageAlt: Gesundheits-Meilensteine im Breezer Quit-Modus
+heroImage: ../../../assets/images/screens/app/de/health.webp
+heroImageAlt: Der Gesundheits-Bildschirm in Breezer an Tag 24 ohne Nikotin, darunter die Entzugssymptome
 faq:
   - q: "Welche Nebenwirkungen haben Nikotinbeutel?"
     a: "In randomisierten Studien waren die berichteten Effekte mild und dosisabhängig: Husten, Reizungen im Rachen und Kopfschmerzen, ohne schwerwiegende unerwünschte Ereignisse. Eine kontrollierte Crossover-Studie maß zusätzlich einen Anstieg der Herzfrequenz um rund 25 Schläge pro Minute bei einem 30-mg-Beutel. Schleimhautveränderungen an der Auflagestelle sind dokumentiert, allerdings auf dünner Datenbasis."

@@ -5,41 +5,24 @@ import Icon from '../Icon.astro';
 import ScreenCarousel from './ScreenCarousel.astro';
 import FeatureList from './FeatureList.astro';
 import Vision from './Vision.astro';
-import PressPhone from './PressPhone.astro';
-import StatsPhone from './StatsPhone.astro';
-import QuitPhone from './QuitPhone.astro';
+import LivePress from './LivePress.astro';
+import LiveStats from './LiveStats.astro';
+import LiveQuit from './LiveQuit.astro';
 import AppHandCursor from './AppHandCursor.astro';
 import CommunityStats from './CommunityStats.astro';
 import PricingBand from './PricingBand.astro';
+import AndroidWidget from '../store/AndroidWidget.astro';
 import WearWatch from '../store/WearWatch.astro';
 import type { UI } from '../../i18n/ui';
 import { siteText } from '../../i18n/siteScreens';
+import { quittingSlides, trackingSlides } from '../../data/siteSlides';
 import type { Lang } from '../../i18n/routes';
 import img_author_04 from '../../assets/images/testimonials/author-04.png';
 import img_author_1 from '../../assets/images/testimonials/author-1.png';
 import img_author_2 from '../../assets/images/testimonials/author-2.png';
 import img_author_3 from '../../assets/images/testimonials/author-3.png';
-import img_minigame_pouch_catch from '../../assets/images/screens/new/minigame-pouch-catch.png';
-import img_minigame_streak_catch from '../../assets/images/screens/new/minigame-streak-catch.png';
-import img_notification from '../../assets/images/screens/new/notification.png';
-import img_quitting_achievements from '../../assets/images/screens/new/quitting-achievements.png';
-import img_quitting_health from '../../assets/images/screens/new/quitting-health.png';
-import img_quitting_home from '../../assets/images/screens/new/quitting-home.png';
-import img_quitting_home_scrolled from '../../assets/images/screens/new/quitting-home-scrolled.png';
-import img_quitting_journey from '../../assets/images/screens/new/quitting-journey.png';
-import img_snus_activities from '../../assets/images/screens/new/snus-activities.png';
-import img_snus_chat from '../../assets/images/screens/new/snus-chat.png';
-import img_snus_feed from '../../assets/images/screens/new/snus-feed.png';
-import img_snus_profile from '../../assets/images/screens/new/snus-profile.png';
-import img_snus_promotions from '../../assets/images/screens/new/snus-promotions.png';
-import img_snus_ranking from '../../assets/images/screens/new/snus-ranking.png';
-import img_snus_stats from '../../assets/images/screens/new/snus-stats.png';
-import img_take_snus from '../../assets/images/screens/new/take-snus.png';
-import img_take_snus_scrolled from '../../assets/images/screens/new/take-snus-scrolled.png';
 import img_widget_quit_1 from '../../assets/images/screens/widget/widget_quit_1.jpg';
-import img_widget_quit_2 from '../../assets/images/screens/widget/widget_quit_2.jpg';
 import img_widget_track_1 from '../../assets/images/screens/widget/widget_track_1.jpg';
-import img_widget_track_2 from '../../assets/images/screens/widget/widget_track_2.jpg';
 
 interface Props {
   t: UI;
@@ -50,36 +33,12 @@ const { t, lang } = Astro.props;
 /**
  * The screens carousel, split by app mode. The section shows one list at a
  * time behind a Tracking / Quitting filter, so a visitor who came to quit is
- * not scrolled through eleven tracking screens to reach the five that answer
- * their question. Order within a list is the order the app presents them: the
- * screen as it opens, then the same screen scrolled, then what it links to.
+ * not scrolled through the tracking screens to reach the ones that answer
+ * their question.
  */
-const trackingSlides = [
-  { src: img_take_snus, alt: t.breezer_app_log_a_snus_pouch },
-  { src: img_take_snus_scrolled, alt: t.breezer_app_home_squad_minigames_and },
-  { src: img_snus_stats, alt: t.breezer_app_weekly_snus_consumption_statistics },
-  { src: img_snus_profile, alt: t.breezer_app_user_profile_with_personal },
-  { src: img_snus_ranking, alt: t.breezer_app_global_snus_ranking_leaderboard },
-  { src: img_snus_activities, alt: t.breezer_app_social_snus_activity_feed },
-  { src: img_snus_feed, alt: t.breezer_app_community_feed_and_social },
-  { src: img_snus_chat, alt: t.breezer_app_community_chat_channels },
-  { src: img_minigame_pouch_catch, alt: t.breezer_app_minigame_pouch_catch },
-  { src: img_snus_promotions, alt: t.breezer_app_drops_giveaways_lotteries_and },
-  { src: img_notification, alt: t.breezer_app_realtime_friend_activity_notifications },
-];
-
-const quittingSlides = [
-  { src: img_quitting_home, alt: t.breezer_app_quit_mode_days_snusfree },
-  { src: img_quitting_home_scrolled, alt: t.breezer_quit_mode_drops_minigames_chat },
-  { src: img_minigame_streak_catch, alt: t.breezer_quit_mode_minigame_streak_catch },
-  { src: img_quitting_journey, alt: t.breezer_quit_mode_your_journey_milestones },
-  { src: img_quitting_health, alt: t.breezer_quit_mode_health_improvements_after },
-  { src: img_quitting_achievements, alt: t.breezer_quit_mode_achievements_and_snusfree },
-];
-
 const screenModes = [
-  { id: 'tracking', label: t.screens_mode_tracking, slides: trackingSlides },
-  { id: 'quitting', label: t.screens_mode_quitting, slides: quittingSlides },
+  { id: 'tracking', label: t.screens_mode_tracking, slides: trackingSlides(lang) },
+  { id: 'quitting', label: t.screens_mode_quitting, slides: quittingSlides(lang) },
 ] as const;
 ---
 <main>
@@ -207,10 +166,10 @@ const screenModes = [
                   Was a flat screenshot of an older build. It is the app's own
                   tracking screen as real markup now, so the PRESS button in the
                   hero is the product's one-tap claim rather than a picture of
-                  it. `float-slow` still drifts the device; PressPhone pauses
+                  it. `float-slow` still drifts the device; LivePress pauses
                   that while someone is aiming at the button.
                 */}
-                <PressPhone t={siteText(lang)} lang={lang} class="float-slow" />
+                <LivePress t={siteText(lang)} lang={lang} class="float-slow" />
                 <div
                   class="max-auto absolute top-0 left-0 right-0 pointer-events-none -z-10 aspect-square w-full rounded-full bg-gradient-1"
                 >
@@ -533,7 +492,7 @@ const screenModes = [
                     can slice consumption by day, week, month and year, which a
                     still can only ever show one of — so the selector is live.
                   */}
-                  <StatsPhone t={siteText(lang)} lang={lang} />
+                  <LiveStats t={siteText(lang)} lang={lang} />
 
                   <div class="absolute top-0 right-5 pointer-events-none -z-10">
                     <svg
@@ -605,6 +564,7 @@ const screenModes = [
                       { icon: 'group', title: t.link_with_friends, text: t.connect_and_share_your_journey_with },
                       { icon: 'leaderboard', title: t.ranking_and_activities, text: t.compete_on_leaderboards_and_track_activities },
                       { icon: 'notifications', title: t.smart_notifications, text: t.see_when_your_friends_take_snus },
+                      { icon: 'scan', title: t.know_your_can, text: t.scan_a_can_strength_flavour },
                       { icon: 'local-mall', title: t.exclusive_promotions, text: t.get_verified_partner_discounts_and_giveaways },
                     ]}
                   />
@@ -649,6 +609,8 @@ const screenModes = [
                       { icon: 'route', title: t.your_quitting_journey, text: t.every_day_carries_what_eases_and, lead: true },
                       { icon: 'monitor-heart', title: t.health_monitor, text: t.monitor_your_health_improvements_over_time },
                       { icon: 'pulse', title: t.cravings_and_slips, text: t.log_a_craving_while_it_lasts },
+                      { icon: 'book', title: t.my_reasons, text: t.why_you_quit_in_a_diary },
+                      { icon: 'check-list', title: t.what_helped, text: t.tips_from_other_quitters },
                       { icon: 'emoji-events', title: t.achievements, text: t.unlock_badges_and_celebrate_your_milestones },
                     ]}
                   />
@@ -666,7 +628,7 @@ const screenModes = [
                     mode: a number moving in your favour every second. This one
                     runs.
                   */}
-                  <QuitPhone t={siteText(lang)} />
+                  <LiveQuit t={siteText(lang)} lang={lang} />
 
                   <div class="absolute top-0 right-5 pointer-events-none -z-10">
                     <svg
@@ -747,9 +709,9 @@ const screenModes = [
                   <div
                     class="hidden overflow-hidden rounded-2xl bg-white/0 shadow-lg shadow-black/5 transition hover:-translate-y-1 hover:shadow-xl dark:bg-white/5 sm:block md:hidden xl:block"
                   >
-                    <Image src={img_widget_track_2} width={1080} height={912}
-                      alt={t.breezer_tracking_widget_quick_action}
-                      class="h-auto w-[150px] sm:w-[180px] rounded-2xl" loading="lazy" decoding="async" />
+                    <div role="img" aria-label={t.breezer_tracking_widget_quick_action} class="flex aspect-[1080/912] w-[180px] items-center justify-center bg-[#0e1a33]">
+                      <AndroidWidget variant="track" size={168} t={siteText(lang)} />
+                    </div>
                   </div>
                   <div class="self-center transition hover:-translate-y-1">
                     <WearWatch variant="track" size={96} t={siteText(lang)} lazy />
@@ -775,9 +737,9 @@ const screenModes = [
                   <div
                     class="hidden overflow-hidden rounded-2xl bg-white/0 shadow-lg shadow-black/5 transition hover:-translate-y-1 hover:shadow-xl dark:bg-white/5 sm:block md:hidden xl:block"
                   >
-                    <Image src={img_widget_quit_2} width={1080} height={912}
-                      alt={t.breezer_quitting_widget_savings_view}
-                      class="h-auto w-[150px] sm:w-[180px] rounded-2xl" loading="lazy" decoding="async" />
+                    <div role="img" aria-label={t.breezer_quitting_widget_savings_view} class="flex aspect-[1080/912] w-[180px] items-center justify-center bg-[#0e1a33]">
+                      <AndroidWidget variant="quit" size={168} t={siteText(lang)} />
+                    </div>
                   </div>
                   <div class="self-center transition hover:-translate-y-1">
                     <WearWatch variant="quit" size={96} t={siteText(lang)} lazy />

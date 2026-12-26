@@ -7,8 +7,8 @@ lang: de
 publishDate: 2026-08-24
 translationKey: nicotine-pouches-sleep
 author: Klaus Siebeneicher
-heroImage: ../../../assets/images/screens/new/take-snus.png
-heroImageAlt: Einen Nikotinbeutel mit einem Tipp in Breezer loggen, mit Uhrzeit
+heroImage: ../../../assets/images/screens/app/de/press.webp
+heroImageAlt: Einen Nikotinbeutel mit einem Tipp in Breezer loggen, darüber die Zeit seit dem letzten
 faq:
   - q: "Beeinflussen Nikotinbeutel den Schlaf?"
     a: "Für Beutel selbst hat das niemand gemessen. Gemessen ist Nikotin in den vier Stunden vor dem Zubettgehen: über 5.164 mit Aktigrafie erfasste Nächte senkte es die Schlafeffizienz um 1,74 Prozent und verlängerte die Wachzeit nach dem Einschlafen um sechs Minuten. Bei Menschen mit Schlafstörungen kostete es 42 Minuten Schlaf."

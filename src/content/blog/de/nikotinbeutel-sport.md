@@ -7,7 +7,7 @@ lang: de
 publishDate: 2026-08-16
 translationKey: nicotine-pouches-sport
 author: Klaus Siebeneicher
-heroImage: ../../../assets/images/screens/new/snus-stats.png
+heroImage: ../../../assets/images/screens/app/de/stats.webp
 heroImageAlt: Wochenmuster des Nikotinbeutel-Konsums in Breezer
 faq:
   - q: "Ist Nikotin im Sport verboten?"

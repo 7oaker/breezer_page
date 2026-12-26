@@ -7,7 +7,7 @@ lang: de
 publishDate: 2026-09-03
 translationKey: nicotine-pouches-stress
 author: Klaus Siebeneicher
-heroImage: ../../../assets/images/screens/new/quitting-home.png
+heroImage: ../../../assets/images/screens/app/de/quit.webp
 heroImageAlt: Breezer Quit-Modus mit snusfreien Tagen und gespartem Geld
 faq:
   - q: "Helfen Nikotinbeutel gegen Stress?"

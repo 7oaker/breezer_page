@@ -7,8 +7,8 @@ lang: en
 publishDate: 2026-08-16
 translationKey: nicotine-pouches-gums
 author: Klaus Siebeneicher
-heroImage: ../../../assets/images/screens/new/quitting-health.png
-heroImageAlt: Health recovery milestones tracked in Breezer
+heroImage: ../../../assets/images/screens/app/en/health.webp
+heroImageAlt: "Breezer's health screen on day 24 without nicotine"
 faq:
   - q: "Do nicotine pouches damage your gums?"
     a: "They visibly affect the tissue where you place them. The available research documents mucosal changes at the placement site, ranging from slight wrinkling to white lesions, with severity linked to how long and how much someone uses. Whether that leads to lasting damage is not yet established."

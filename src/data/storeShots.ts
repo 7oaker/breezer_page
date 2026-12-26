@@ -70,6 +70,7 @@ export type FrameId =
   | 'craving'
   | 'chat'
   | 'goals'
+  | 'reasons'
   | 'merch';
 
 /** Which path a frame belongs to, which is what it is coloured as on the default page. */
@@ -86,6 +87,7 @@ export const FRAME_PATH: Record<FrameId, Path> = {
   craving: 'quit',
   chat: 'quit',
   goals: 'quit',
+  reasons: 'quit',
   merch: 'both',
 };
 
@@ -99,9 +101,10 @@ export type PageId = 'default' | 'track' | 'quit';
 export const PAGES: Record<PageId, FrameId[]> = {
   default: ['press', 'stats', 'quit', 'widgets', 'community', 'journey', 'games', 'merch'],
   track: ['press', 'stats', 'widgets', 'ranking', 'community', 'games', 'merch'],
-  /* `health` replaced `craving` (Klaus, 11.11.2026): symptoms easing and the body
-     recovering say more to somebody about to quit than a list of exercises. */
-  quit: ['quit', 'journey', 'health', 'widgets', 'chat', 'goals', 'merch'],
+  /* Play takes eight at most. The craving screen and the diary came in with 1.6.0: they are
+     what somebody about to quit is afraid of and what brings them back to why. The shirt went
+     for them, it says nothing about quitting and stands on the two other pages. */
+  quit: ['quit', 'journey', 'craving', 'health', 'widgets', 'reasons', 'chat', 'goals'],
 };
 
 /** The path one image belongs to: the page's own on a pure page, the frame's on the default page. */
@@ -223,6 +226,7 @@ export const COPY: Partial<Record<Lang, Copy>> = {
       "craving": "Help for *every craving.*",
       "chat": "You don't quit *alone.*",
       "goals": "Save up for *something real.*",
+      "reasons": "Remember *why you quit.*",
       "merch": "Win *Breezer merch.*"
     },
     "overrides": {
@@ -261,6 +265,7 @@ export const COPY: Partial<Record<Lang, Copy>> = {
       "craving": "Hilfe bei *Verlangen.*",
       "chat": "Du hörst *nicht allein auf.*",
       "goals": "Spar auf *etwas Echtes.*",
+      "reasons": "Vergiss nie, *warum.*",
       "merch": "Gewinn *Breezer-Merch.*"
     },
     "overrides": {
@@ -299,6 +304,7 @@ export const COPY: Partial<Record<Lang, Copy>> = {
       "craving": "Aiuto per *ogni voglia.*",
       "chat": "Smetti *in compagnia.*",
       "goals": "Risparmia per *qualcosa di vero.*",
+      "reasons": "Ricorda *perché smetti.*",
       "merch": "Vinci il *merch Breezer.*"
     },
     "overrides": {
@@ -337,6 +343,7 @@ export const COPY: Partial<Record<Lang, Copy>> = {
       "craving": "Pomoc na *każdy głód.*",
       "chat": "Nie rzucasz *w pojedynkę.*",
       "goals": "Odkładaj na *coś realnego.*",
+      "reasons": "Pamiętaj, *dlaczego.*",
       "merch": "Wygraj *merch Breezer.*"
     },
     "overrides": {
@@ -375,6 +382,7 @@ export const COPY: Partial<Record<Lang, Copy>> = {
       "craving": "Hjälp mot *varje sug.*",
       "chat": "Du slutar *inte ensam.*",
       "goals": "Spara till *något på riktigt.*",
+      "reasons": "Minns *varför du slutar.*",
       "merch": "Vinn *Breezer-merch.*"
     },
     "overrides": {
@@ -413,6 +421,7 @@ export const COPY: Partial<Record<Lang, Copy>> = {
       "craving": "Hjelp når *suget kommer.*",
       "chat": "Du slutter *ikke alene.*",
       "goals": "Spar til *noe ekte.*",
+      "reasons": "Husk *hvorfor.*",
       "merch": "Vinn *Breezer-merch.*"
     },
     "overrides": {
@@ -451,6 +460,7 @@ export const COPY: Partial<Record<Lang, Copy>> = {
       "craving": "Pomoc při *každé chuti.*",
       "chat": "Přestáváme *spolu.*",
       "goals": "Šetři na *něco svého.*",
+      "reasons": "Pamatuj, *proč přestáváš.*",
       "merch": "Vyhraj *Breezer merch.*"
     },
     "overrides": {
@@ -489,6 +499,7 @@ export const COPY: Partial<Record<Lang, Copy>> = {
       "craving": "Pomoc pri *každej chuti.*",
       "chat": "Prestávame *spolu.*",
       "goals": "Šetri na *niečo skutočné.*",
+      "reasons": "Pamätaj, *prečo prestávaš.*",
       "merch": "Vyhraj *Breezer merch.*"
     },
     "overrides": {
@@ -527,6 +538,7 @@ export const COPY: Partial<Record<Lang, Copy>> = {
       "craving": "Pomoč ob *vsaki želji.*",
       "chat": "Opuščaš *v dobri družbi.*",
       "goals": "Prihrani za *nekaj pravega.*",
+      "reasons": "Ne pozabi, *zakaj opuščaš.*",
       "merch": "Osvoji *Breezer merch.*"
     },
     "overrides": {
@@ -565,6 +577,7 @@ export const COPY: Partial<Record<Lang, Copy>> = {
       "craving": "Pomoć kod *svake žudnje.*",
       "chat": "Zajedno *je lakše.*",
       "goals": "Štedi za *nešto stvarno.*",
+      "reasons": "Sjeti se *zašto prestaješ.*",
       "merch": "Osvoji *Breezer merch.*"
     },
     "overrides": {
@@ -603,6 +616,7 @@ export const COPY: Partial<Record<Lang, Copy>> = {
       "craving": "Hjælp mod *trangen.*",
       "chat": "Du stopper *ikke alene.*",
       "goals": "Spar op til *noget ægte.*",
+      "reasons": "Husk *hvorfor.*",
       "merch": "Vind *Breezer-merch.*"
     },
     "overrides": {
@@ -641,6 +655,7 @@ export const COPY: Partial<Record<Lang, Copy>> = {
       "craving": "Apua *himoon.*",
       "chat": "Et lopeta *yksin.*",
       "goals": "Säästä *unelmaan.*",
+      "reasons": "Muista, *miksi lopetat.*",
       "merch": "Voita *Breezer-paita.*"
     },
     "overrides": {
@@ -679,6 +694,7 @@ export const COPY: Partial<Record<Lang, Copy>> = {
       "craving": "Segítség *sóvárgásnál.*",
       "chat": "Nem egyedül *szoksz le.*",
       "goals": "Gyűjts valami *igazira.*",
+      "reasons": "Ne feledd, *miért szoksz le.*",
       "merch": "Nyerj *Breezer cuccot.*"
     },
     "overrides": {

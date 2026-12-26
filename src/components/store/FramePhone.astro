@@ -4,19 +4,17 @@
  * knows which screen belongs to which frame. The screenshot route and the
  * header / search / feature graphic route both draw phones through it.
  *
- * - press, stats, quit: the homepage's rebuilt screens in store mode (`bare`);
- * - widgets: the lock screen (WidgetsScreen);
- * - everything else: screens/<Frame>Screen.astro, found by file name.
+ * - widgets: the lock screen (WidgetsScreen), drawn here, it is the system's and not the app's;
+ * - everything else: a photograph of the app's own screen (CaptureScreen).
  */
 import Device from './Device.astro';
-import PressPhone from '../home/PressPhone.astro';
-import StatsPhone from '../home/StatsPhone.astro';
-import QuitPhone from '../home/QuitPhone.astro';
+import CaptureScreen from './CaptureScreen.astro';
 import WidgetsScreen from './WidgetsScreen.astro';
 import { appText } from '../../i18n/appScreens';
+import type { FrameId } from '../../data/storeShots';
 
 interface Props {
-  frame: string;
+  frame: FrameId;
   page: 'default' | 'track' | 'quit';
   lang: string;
   os: 'ios' | 'android';
@@ -30,22 +28,10 @@ const { frame, page, lang, os, screenWidth, deviceId } = Astro.props;
 const tablet = (Astro.locals as { storeTablet?: { width: number } }).storeTablet ?? null;
 const scale = screenWidth / (tablet?.width ?? 261);
 const t = appText(lang);
-
-type Comp = (props: Record<string, unknown>) => unknown;
-const files = import.meta.glob<{ default: Comp }>('./screens/*Screen.astro', { eager: true });
-const screens = Object.fromEntries(
-  Object.entries(files).map(([file, mod]) => {
-    const name = file.split('/').pop()!.replace('Screen.astro', '');
-    return [name.charAt(0).toLowerCase() + name.slice(1), mod.default];
-  }),
-);
-const Screen = screens[frame];
 ---
 
 <Device os={os} screenWidth={screenWidth} tablet={Boolean(tablet)}>
-  {frame === 'press' && <PressPhone t={t} lang={lang as never} bare scale={scale} os={os} />}
-  {frame === 'stats' && <StatsPhone t={t} lang={lang as never} bare scale={scale} os={os} />}
-  {frame === 'quit' && <QuitPhone t={t} lang={lang} bare scale={scale} os={os} />}
-  {frame === 'widgets' && <WidgetsScreen t={t} lang={lang} show={page === 'default' ? 'both' : page} scale={scale} />}
-  {Screen && <Screen lang={lang} page={page} os={os} scale={scale} deviceId={deviceId} />}
+  {frame === 'widgets'
+    ? <WidgetsScreen t={t} lang={lang} show={page === 'default' ? 'both' : page} scale={scale} />
+    : <CaptureScreen frame={frame} page={page} lang={lang} os={os} screenWidth={screenWidth} deviceId={deviceId} />}
 </Device>

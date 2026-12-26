@@ -1,0 +1,86 @@
+---
+/**
+ * The phone content of a store frame: a photograph of the app's own screen, taken in the
+ * simulator with made-up people (scripts/capture-app.mjs, `npm run store:app`), with the
+ * status bar drawn on top. Until 1.6.0 these screens were rebuilt here in HTML, which meant
+ * building every change of the app a second time; the journey, the sea and the diary are
+ * drawings nobody should copy by hand.
+ *
+ * The pictures live in react_Breezer/aso/shots/app/ and are read from disk: this component is
+ * only used by the store routes, which exist in the dev server alone.
+ */
+import { existsSync, readFileSync } from 'node:fs';
+import StatusBar from './StatusBar.astro';
+import type { FrameId, PageId } from '../../data/storeShots';
+
+interface Props {
+  frame: FrameId;
+  page: PageId;
+  lang: string;
+  os: 'ios' | 'android';
+  /** Width of the screen window in px. */
+  screenWidth: number;
+  deviceId?: string;
+}
+const { frame, page, lang, os, screenWidth: sw, deviceId = 'iphone' } = Astro.props;
+const tablet = (Astro.locals as { storeTablet?: { width: number; height: number } }).storeTablet ?? null;
+
+const DIR = `${process.cwd()}/../react_Breezer/aso/shots/app`;
+const device = tablet ? 'ipad' : 'phone';
+// On the track page the squad's room speaks about limits. A chat has its input at the bottom,
+// so it was taken as high as this format shows the phone.
+const name = frame === 'community' && page === 'track' ? 'community-track' : frame;
+const file = [`${name}-${deviceId}`, `${name}-${tablet ? 'ipad' : 'iphone'}`, name]
+  .map((n) => `${DIR}/${device}/${lang}/${n}.png`)
+  .find(existsSync);
+if (!file) throw new Error(`No picture of "${name}" in ${lang} for ${device}. Run \`npm run store:app\` first.`);
+const src = `data:image/png;base64,${readFileSync(file).toString('base64')}`;
+
+/* The app's screen in points: what the pictures were taken on (iPhone 17, iPad Pro 11"). */
+const POINTS = tablet ? 1210 : 402;
+const pt = sw / POINTS;
+const height = tablet ? (tablet.height / tablet.width) * sw : (874 / 402) * sw;
+// An iPhone keeps 62 points free for the Dynamic Island, an Android phone about 32.
+const lift = os === 'android' && !tablet ? 30 * pt : 0;
+const barScale = sw / (tablet?.width ?? 261);
+
+/* Where the PRESS button's middle is, for the hand (frame route): points on the picture. */
+const PRESS = tablet ? { x: 260, y: 427 } : { x: 201, y: 312 };
+---
+
+<div class="capture" style={`width:${sw.toFixed(2)}px;height:${height.toFixed(2)}px`}>
+  <img src={src} alt="" style={`width:${sw.toFixed(2)}px;top:${(-lift).toFixed(2)}px`} />
+  <div class="bar" style={`width:${tablet?.width ?? 261}px;scale:${barScale}`}>
+    <StatusBar os={os} tabletBar={Boolean(tablet)} />
+  </div>
+  {frame === 'press' && (
+    <span data-press-button class="button" style={`left:${(PRESS.x * pt).toFixed(1)}px;top:${(PRESS.y * pt - lift).toFixed(1)}px`} />
+  )}
+</div>
+
+<style>
+  .capture {
+    position: relative;
+    overflow: hidden;
+    background: #161622;
+  }
+
+  .capture img {
+    position: absolute;
+    left: 0;
+    display: block;
+    height: auto;
+    max-width: none;
+  }
+
+  .bar {
+    position: relative;
+    transform-origin: 0 0;
+  }
+
+  .button {
+    position: absolute;
+    width: 0;
+    height: 0;
+  }
+</style>

@@ -119,8 +119,33 @@ Changing a number here means changing the function in the app repo, not this fil
 
 ## Store images and Apple's watch frame
 
-The store screenshots are rendered from `src/pages/dev/store/...` (dev server only, never
-built for breezer.now) by `scripts/capture-store.mjs` into `react_Breezer/aso/shots`.
+**Every picture of the app is a photograph of the app itself** (since 1.6.0, December 2026).
+Before that the screens were rebuilt here in HTML and drifted from the app with every release.
+Three steps, each only when something changed:
+
+1. `npm run store:app -- --device phone|ipad [--lang a,b] [--screen x,y]`
+   (`scripts/capture-app.mjs`): the app's dev route `/store-shots` shows one screen after another
+   in the iOS simulator, with the made-up people of `src/data/storeWorld.ts`, and `simctl`
+   photographs them into `react_Breezer/aso/shots/app` (ignored by git). Needs Metro and a
+   simulator that is not signed in. **Write nothing into `react_Breezer` meanwhile**, Metro would
+   reload the app. A tablet's screen is drawn on its side and turned back, nothing can turn a
+   simulator from outside.
+2. `npm run store -- --page default|track|quit --device iphone|ipad|phone|tablet`
+   (`scripts/capture-store.mjs`, needs `npm run dev`): the store images from
+   `src/pages/dev/store/...` (dev server only, never built for breezer.now), into
+   `react_Breezer/aso/shots`. Change nothing under `src/` meanwhile. It lists headlines that
+   break onto three lines; they come from `react_Breezer/aso/screens-copy` (`npm run sync:store-copy`).
+3. `npm run site:shots` (`scripts/site-shots.mjs`): the same captures with a status bar for
+   this site, `src/assets/images/screens/app/<en|de|sv>`, used by the carousel
+   (`src/data/siteSlides.ts`), the articles and guides, and the three live phones.
+
+**The live phones on the homepage** (`LivePress`, `LiveStats`, `LiveQuit`) are such a picture with
+only what moves laid over it: the PRESS band, count and clock, the period switch, the quit clock and
+the notifications. Positions are in the app's points (402 wide), so a changed layout in the app
+means a new capture and a look at those offsets. The widgets there are `AndroidWidget`, the store's.
+
+Never on a picture for the stores: a can, a brand, a price or a shop. Never anywhere: a real user, or
+anything of Klaus's own phone (a lock screen here once showed the app's revenue).
 
 **The Apple Watch on the App Store widgets image is Apple's own frame** (Apple Design
 Resources, Apple Watch Series 11, 46 mm Jet Black with the black sport band), read from

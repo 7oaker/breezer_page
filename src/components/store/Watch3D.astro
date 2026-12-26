@@ -6,16 +6,16 @@
  *
  * Built in CSS rather than pasted in as a photo: the store wants three times the CSS size,
  * and a rebuilt screen stays sharp at any of them. What the screen shows is the watch app as
- * it is (react_Breezer targets/watch, android/wear): the press button inside the day's ring
- * with the count under it, or the snus free days in a white ring in front of the quit
+ * it is (react_Breezer targets/watch, android/wear): the press button with the day as its
+ * own band and the count under it, or the snus free days in a white ring in front of the quit
  * picture. The figures match the lock screen widgets in the same image (2/7, 24 days).
  *
  * The thickness of the case is a stack of slices behind the front, so turning it shows a
  * real edge instead of a painted one.
  */
 import { Image } from 'astro:assets';
-import pressButton from '../../assets/images/app/press-button-big.png';
-import quitPicture from '../../assets/images/app/quit-bg.jpg';
+import PressDial from './PressDial.astro';
+import quitPicture from '../../assets/images/app/quit-mountains.jpg';
 import type { AppText } from '../../i18n/appScreens';
 
 interface Props {
@@ -26,8 +26,8 @@ interface Props {
 }
 const { variant, size, t } = Astro.props;
 
-// The day's ring: 2 of 7 while tracking, 24 of 30 days toward the next milestone while quitting.
-const fraction = variant === 'track' ? 2 / 7 : 24 / 30;
+// 24 of 30 days toward the next milestone.
+const fraction = 24 / 30;
 const R = 46;
 const circumference = 2 * Math.PI * R;
 const slices = Array.from({ length: 12 }, (_, i) => i + 1);
@@ -54,27 +54,27 @@ const slices = Array.from({ length: 12 }, (_, i) => i + 1);
           }
           <div class="w3d-face">
             <div class="w3d-dial">
-              <svg viewBox="0 0 100 100" class="w3d-ring">
-                <circle cx="50" cy="50" r={R} class="w3d-track"></circle>
-                <circle
-                  cx="50"
-                  cy="50"
-                  r={R}
-                  class="w3d-arc"
-                  stroke-dasharray={`${(circumference * fraction).toFixed(2)} ${circumference.toFixed(2)}`}
-                  transform="rotate(-90 50 50)"></circle>
-              </svg>
-              {
-                variant === 'track' ? (
-                  <Image src={pressButton} width={300} height={300} alt="" class="w3d-press" loading="eager" />
-                ) : (
+              {variant === 'track' ? (
+                <PressDial fraction={2 / 7} width={300} />
+              ) : (
+                <>
+                  <svg viewBox="0 0 100 100" class="w3d-ring">
+                    <circle cx="50" cy="50" r={R} class="w3d-track"></circle>
+                    <circle
+                      cx="50"
+                      cy="50"
+                      r={R}
+                      class="w3d-arc"
+                      stroke-dasharray={`${(circumference * fraction).toFixed(2)} ${circumference.toFixed(2)}`}
+                      transform="rotate(-90 50 50)"></circle>
+                  </svg>
                   <div class="w3d-days">
                     <span class="w3d-days-label">{t.app_widget_quit_streak}</span>
                     <span class="w3d-days-n">24</span>
                     <span class="w3d-days-unit">{t.app_widget_days}</span>
                   </div>
-                )
-              }
+                </>
+              )}
             </div>
             {
               variant === 'track' && (
@@ -296,33 +296,16 @@ const slices = Array.from({ length: 12 }, (_, i) => i + 1);
   .w3d-track,
   .w3d-arc {
     fill: none;
-    stroke-width: 4.6;
+    stroke-width: 2.6;
   }
 
   .w3d-track {
-    stroke: rgb(255 255 255 / 0.14);
+    stroke: rgb(255 255 255 / 0.28);
   }
 
   .w3d-arc {
-    stroke: #5ed5f9;
-    stroke-linecap: round;
-    filter: drop-shadow(0 0 2.5px rgb(94 213 249 / 0.85));
-  }
-
-  .w3d-screen--quit .w3d-track {
-    stroke: rgb(255 255 255 / 0.28);
-    stroke-width: 2.6;
-  }
-
-  .w3d-screen--quit .w3d-arc {
     stroke: #fff;
-    stroke-width: 2.6;
-    filter: none;
-  }
-
-  .w3d-press {
-    width: 86%;
-    height: auto;
+    stroke-linecap: round;
   }
 
   .w3d-count {
