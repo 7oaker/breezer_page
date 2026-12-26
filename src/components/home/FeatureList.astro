@@ -2,9 +2,9 @@
 /**
  * The feature list that sits beside a phone mockup.
  *
- * It is built to look like the app's own list rows — tinted square icon chip,
- * title, one quiet line under it — rather than like a column of marketing
- * bullets. The section already shows the app running inside a device two
+ * It is built to look like the app's own list rows — picture, title, one quiet
+ * line under it — rather than like a column of marketing bullets. The picture is
+ * the Breezer pouch in a mood that fits the row, each mood once per list. The section already shows the app running inside a device two
  * hundred pixels to the right; the list is the same interface unpacked at
  * reading size, which is why the row is the unit and not a card. The treatment
  * before it (a 60px outlined circle per item, 30px of air between them) said
@@ -53,10 +53,11 @@
  * visitor without JavaScript gets the full list instead of a dead corner.
  */
 import FeatureRow from './FeatureRow.astro';
+import type { MascotMood } from '../../data/mascots';
 
 export interface Feature {
-  /** Key from `Icon.astro`'s inlined set. */
-  icon: string;
+  /** Which mood of the Breezer pouch stands beside the row. */
+  mood: MascotMood;
   title: string;
   text: string;
   /** The defining feature of the block. At most one per list. */

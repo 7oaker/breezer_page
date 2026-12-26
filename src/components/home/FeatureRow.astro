@@ -3,8 +3,14 @@
  * One row of a `FeatureList`. Its own file because the list renders two groups —
  * the rows that always show and the rows behind the fold — and a row that was
  * copied into both would drift the first time one of them is touched.
+ *
+ * The mascot stands free, without a chip behind it: the sticker already brings
+ * its own outline, and inside a 44px square the face is too small to read. All
+ * moods share one canvas (404x315), so the pouch is the same size in every row.
+ * The negative margin keeps it from making the row taller than its text does.
  */
-import Icon from '../Icon.astro';
+import { Image } from 'astro:assets';
+import { mascots } from '../../data/mascots';
 import type { Feature } from './FeatureList.astro';
 
 interface Props {
@@ -15,21 +21,21 @@ const { feature } = Astro.props;
 
 <li
   class:list={[
-    'flex items-start gap-4 rounded-[20px] px-4 py-4 sm:px-5',
+    'flex items-start gap-3 rounded-[20px] px-3 py-4 sm:gap-4 sm:px-4',
     feature.lead && 'bg-white shadow-card dark:bg-[#272B44] dark:shadow-card-dark',
   ]}
 >
-  <span
-    class:list={[
-      'flex h-11 w-11 shrink-0 items-center justify-center rounded-[14px]',
-      feature.lead
-        ? 'bg-primary text-white'
-        : 'bg-primary/10 text-primary dark:bg-primary-light/15 dark:text-primary-light',
-    ]}
+  <Image
+    src={mascots[feature.mood]}
+    alt=""
     aria-hidden="true"
-  >
-    <Icon name={feature.icon} size={22} />
-  </span>
+    width={72}
+    height={56}
+    widths={[72, 144, 216]}
+    sizes="72px"
+    class="-my-1 h-14 w-[72px] shrink-0 select-none"
+    draggable="false"
+  />
   <div class="min-w-0 pt-[3px]">
     <h3 class="text-[17px] font-semibold leading-tight text-black dark:text-white">
       {feature.title}

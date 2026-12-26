@@ -1,0 +1,355 @@
+---
+/**
+ * The store reviews, as notes on a board.
+ *
+ * Each note hangs from one pin, and the pin is a Breezer pouch. Every few
+ * seconds a breeze crosses the board from left to right and the notes swing and
+ * settle, one column after the other. Between two gusts nothing moves, so a
+ * review can be read in peace; a note under the pointer stops and straightens.
+ *
+ * Two elements per note, because two things turn it: the slot holds the tilt it
+ * was pinned at and answers the pointer, the note inside it carries the swing.
+ * On one element the running animation would override the hover.
+ *
+ * The breeze blows only while the board is on screen (`data-breeze`, set by the
+ * script below), so it is seen from its first gust and costs nothing otherwise.
+ * Without JavaScript, or with reduced motion, the notes just hang there.
+ *
+ * On a phone the notes hang side by side and the board is swiped along. Stacked,
+ * eight of them were almost two screens of scrolling.
+ *
+ * Quotes, names and star counts are real store reviews. No faces next to them:
+ * the stores do not give us any, and the ones here before were stock photos.
+ */
+import { Image } from 'astro:assets';
+import pin from '../../assets/images/store/widget/pouch.png';
+import { mascots } from '../../data/mascots';
+import type { UI } from '../../i18n/ui';
+import type { Lang } from '../../i18n/routes';
+
+interface Props {
+  t: UI;
+  lang: Lang;
+}
+const { t, lang } = Astro.props;
+
+type Paper = 'white' | 'ice' | 'night';
+
+interface Review {
+  quote: string;
+  name: string;
+  source: string;
+  stars: number;
+  paper: Paper;
+  /** Degrees the note hangs crooked. */
+  tilt: number;
+  /** Pixels it hangs lower than its row, so the rows do not line up. */
+  drop: number;
+  /** Type size of the quote: the shorter it is, the bigger it can speak. */
+  size?: 'big' | 'huge';
+}
+
+const reviews: Review[] = [
+  { quote: t.best_application_on_appstore, name: t.adrianrwtp, source: t.poland_app_store_feb_2026, stars: 5, paper: 'white', tilt: -2.2, drop: 6, size: 'big' },
+  { quote: t.the_best_app_in_the_store, name: t.mihael_doric, source: t.google_play_jun_2026, stars: 5, paper: 'ice', tilt: 1.4, drop: 26 },
+  { quote: t.absolutely_brilliant_the_statistics_make_real, name: t.snusgott69, source: t.austria_app_store_dec_2024, stars: 5, paper: 'white', tilt: -1.2, drop: 0 },
+  { quote: t.the_app_helped_me_control_my, name: t.mko97, source: t.austria_app_store_dec_2024, stars: 4, paper: 'ice', tilt: 1.6, drop: 0 },
+  { quote: t.goat, name: t.mikoaj_koksin, source: t.poland_google_play_oct_2025, stars: 5, paper: 'night', tilt: -2.4, drop: 18, size: 'huge' },
+  { quote: t.i_dont_usually_write_reviews_but, name: t.brotherinlaw07, source: t.austria_app_store_jul_2025, stars: 4, paper: 'white', tilt: 1.8, drop: 4 },
+  { quote: t.great_app_for_tracking_snus_consumption, name: t.maximilian_s, source: t.google_play_jul_2025, stars: 5, paper: 'white', tilt: -1.4, drop: 8 },
+  { quote: t.a_really_good_and_helpful_app, name: t.jakub_gladysz, source: t.poland_google_play_oct_2025, stars: 5, paper: 'ice', tilt: 1.2, drop: 14 },
+];
+
+/** The copy carries its own straight quotation marks; on a note they are clutter. */
+const bare = (quote: string) => quote.trim().replace(/^"|"$/g, '').trim();
+
+const starsLabel: Record<Lang, (n: number) => string> = {
+  en: (n) => `${n} out of 5 stars`,
+  de: (n) => `${n} von 5 Sternen`,
+  sv: (n) => `${n} av 5 stjärnor`,
+};
+---
+
+<div class="wow fadeInUp relative" data-wow-delay=".2s">
+  <div class="review-board bg-gradient-1" data-review-board>
+    <div class="absolute inset-0 bg-texture" aria-hidden="true"></div>
+
+    <svg class="review-wind" viewBox="0 0 1200 800" preserveAspectRatio="none" fill="none" aria-hidden="true">
+      <path pathLength="1" d="M-40 250 C 220 170 420 330 660 262 S 1040 170 1240 236"></path>
+      <path pathLength="1" d="M-40 300 C 240 232 440 372 700 306 S 1060 232 1240 292"></path>
+      <path pathLength="1" d="M-40 530 C 260 450 480 610 720 536 S 1060 470 1240 540"></path>
+    </svg>
+
+    <ul class="review-notes">
+      {reviews.map((review, i) => (
+        <li class="review-slot" style={`--tilt:${review.tilt}deg;--drop:${review.drop}px;--column:${i % 3}`}>
+          <figure class="review-note" data-paper={review.paper}>
+            <Image src={pin} alt="" aria-hidden="true" width={46} height={26} widths={[46, 92, 138]} sizes="46px" class="review-pin" draggable="false" />
+            <blockquote class="review-quote" data-size={review.size}>{bare(review.quote)}</blockquote>
+            <figcaption class="mt-4">
+              <span class="flex items-center justify-between gap-3">
+                <span class="min-w-0 truncate text-sm font-semibold">{review.name}</span>
+                <span class="shrink-0 text-base leading-none" role="img" aria-label={starsLabel[lang](review.stars)}>
+                  <span class="text-[#EABF23]">{'★'.repeat(review.stars)}</span><span class="opacity-25">{'★'.repeat(5 - review.stars)}</span>
+                </span>
+              </span>
+              <span class="review-source mt-0.5 block text-xs">{review.source}</span>
+            </figcaption>
+          </figure>
+        </li>
+      ))}
+    </ul>
+  </div>
+
+  <Image
+    src={mascots.love}
+    alt=""
+    aria-hidden="true"
+    width={220}
+    height={172}
+    widths={[110, 220, 404]}
+    sizes="(min-width: 992px) 204px, 104px"
+    class="review-mascot float-slow"
+    draggable="false"
+  />
+</div>
+
+<style>
+  .review-board {
+    position: relative;
+    overflow: hidden;
+    border-radius: 32px;
+  }
+
+  .review-notes {
+    position: relative;
+    display: flex;
+    gap: 20px;
+    overflow-x: auto;
+    padding: 44px 24px 40px;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+  }
+
+  .review-notes::-webkit-scrollbar {
+    display: none;
+  }
+
+  .review-slot {
+    flex: 0 0 min(80%, 300px);
+    scroll-snap-align: center;
+    transform: rotate(var(--tilt));
+    transform-origin: 50% 0;
+    transition: transform 260ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .review-note {
+    position: relative;
+    border-radius: 16px;
+    padding: 30px 22px 20px;
+    transform-origin: 50% 0;
+    box-shadow:
+      0 1px 2px rgba(8, 30, 80, 0.18),
+      0 14px 28px -10px rgba(8, 30, 80, 0.38);
+  }
+
+  .review-note[data-paper='white'] {
+    background: #ffffff;
+    color: #161622;
+  }
+
+  .review-note[data-paper='ice'] {
+    background: #dcf5ff;
+    color: #161622;
+  }
+
+  .review-note[data-paper='night'] {
+    background: #161622;
+    color: #ffffff;
+  }
+
+  .review-source {
+    color: #59616e;
+  }
+
+  .review-note[data-paper='night'] .review-source {
+    color: #a9b0bd;
+  }
+
+  .review-pin {
+    position: absolute;
+    top: -12px;
+    left: 50%;
+    width: 46px;
+    height: auto;
+    margin-left: -23px;
+    filter: drop-shadow(0 2px 2px rgba(8, 30, 80, 0.4));
+  }
+
+  .review-quote {
+    font-size: 17px;
+    font-weight: 500;
+    line-height: 1.5;
+    text-wrap: balance;
+  }
+
+  .review-quote[data-size='big'] {
+    font-size: 24px;
+    font-weight: 700;
+    line-height: 1.25;
+  }
+
+  .review-quote[data-size='huge'] {
+    font-size: 54px;
+    font-weight: 800;
+    line-height: 1.1;
+    letter-spacing: -0.02em;
+  }
+
+  .review-wind {
+    position: absolute;
+    inset: 0;
+    height: 100%;
+    width: 100%;
+  }
+
+  .review-wind path {
+    stroke: rgba(255, 255, 255, 0.55);
+    stroke-width: 3;
+    stroke-linecap: round;
+    stroke-dasharray: 0.16 2;
+    stroke-dashoffset: 0.2;
+    vector-effect: non-scaling-stroke;
+    opacity: 0;
+  }
+
+  /* Looks over the board's edge until there is a free place on it. */
+  .review-mascot {
+    position: absolute;
+    top: -58px;
+    right: 14px;
+    width: 104px;
+    height: auto;
+    pointer-events: none;
+    user-select: none;
+  }
+
+  @media (min-width: 575px) {
+    .review-notes {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      align-items: start;
+      gap: 34px 36px;
+      overflow: visible;
+      padding: 48px 36px 52px;
+    }
+
+    .review-slot {
+      margin-top: var(--drop);
+    }
+  }
+
+  @media (min-width: 992px) {
+    .review-notes {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 30px 40px;
+      padding: 52px 48px 58px;
+    }
+
+    .review-mascot {
+      top: auto;
+      right: 7.5%;
+      bottom: 34px;
+      width: 204px;
+    }
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .review-slot:hover {
+      z-index: 1;
+      transform: rotate(0deg) scale(1.03);
+    }
+
+    .review-slot:hover .review-note {
+      animation-play-state: paused;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .review-slot {
+      transition: none;
+    }
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    /* One gust in the first third, then calm. Each swing is smaller than the one
+       before it, which is what makes it paper on a pin and not a wobble. */
+    [data-breeze] .review-note {
+      animation: review-swing 8s ease-in-out infinite;
+      animation-delay: calc(0.35s + var(--column) * 0.22s);
+    }
+
+    [data-breeze] .review-wind path {
+      animation: review-gust 8s cubic-bezier(0.4, 0, 0.5, 1) infinite;
+    }
+
+    [data-breeze] .review-wind path:nth-child(2) {
+      animation-delay: 0.14s;
+    }
+
+    [data-breeze] .review-wind path:nth-child(3) {
+      animation-delay: 0.26s;
+    }
+  }
+
+  @keyframes review-swing {
+    0%,
+    34%,
+    100% {
+      transform: rotate(0deg);
+    }
+    5% {
+      transform: rotate(-2.6deg);
+    }
+    11% {
+      transform: rotate(1.8deg);
+    }
+    17% {
+      transform: rotate(-1.1deg);
+    }
+    23% {
+      transform: rotate(0.6deg);
+    }
+    29% {
+      transform: rotate(-0.3deg);
+    }
+  }
+
+  @keyframes review-gust {
+    0% {
+      opacity: 0;
+      stroke-dashoffset: 0.2;
+    }
+    3% {
+      opacity: 1;
+    }
+    15% {
+      opacity: 1;
+    }
+    19%,
+    100% {
+      opacity: 0;
+      stroke-dashoffset: -1.05;
+    }
+  }
+</style>
+
+<script>
+  const board = document.querySelector<HTMLElement>('[data-review-board]');
+  if (board && 'IntersectionObserver' in window) {
+    new IntersectionObserver(
+      ([entry]) => board.toggleAttribute('data-breeze', entry.isIntersecting),
+      { threshold: 0.15 }
+    ).observe(board);
+  }
+</script>
