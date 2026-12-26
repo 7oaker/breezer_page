@@ -107,7 +107,7 @@ const titleSize = W * (layout?.title ?? (ios ? 0.098 : 0.088));
 const handW = unitW * 0.5;
 
 /*
- * The widgets image: the lock screen in the phone, and the home-screen widgets
+ * The widgets image: the lock screen in the phone (on Android the home screen), and the home-screen widgets
  * enlarged in front of it, the one detail the image is about. Both paths side by
  * side on the default page (the one place they meet), one path on a pure page.
  */
@@ -121,17 +121,17 @@ const androidPhone = !ios && !tablet;
 const widgetPaths: ('track' | 'quit')[] = page === 'default' ? (androidPhone ? ['track'] : ['track', 'quit']) : [page];
 // Android shows its own widget (AndroidWidget, redesigned in 1.4.1) in its wide
 // 4x2 layouts, stacked; iOS the small square iOS widgets side by side.
-// On an Android phone the widget makes room for a large watch: narrower, moved left.
-const widgetSize = ios ? unitW * (widgetPaths.length === 2 ? 0.43 : 0.52) : unitW * (androidPhone ? 0.7 : 0.84);
+// On an Android phone the widget makes room for a large watch: narrower, moved left. A tablet
+// has room under its clock for one large widget or two stacked ones.
+const widgetSize = ios ? unitW * (widgetPaths.length === 2 ? 0.43 : 0.52) : unitW * (androidPhone ? 0.7 : widgetPaths.length === 2 ? 1 : 1.3);
 const widgetsShift = androidPhone ? -unitW * 0.1 : 0;
 // On App Store images Apple's own watch frame where it is on this machine (appleWatchBezel.ts),
 // upright and whole, bands included. It stands taller than the CSS watch, so the widgets move
 // up a little on the iPhone and the watch covers their corner, never their figures. On the iPad
 // the watch stands beside them, and the small widgets under the time leave no room to move up.
 const bezel = ios ? appleWatchBezel() : null;
-// On an Android tablet the lock screen's small widgets sit lower than on the phone: the big
-// ones start under them there, or they cover the small row.
-const widgetsShare = androidPhone ? 0.4 : tablet && !ios ? 0.5 : ios || widgetPaths.length === 1 ? (bezel && !tablet ? 0.42 : 0.47) : 0.4;
+// Android has no small row under the clock (WidgetsScreen), so its widgets start right below it.
+const widgetsShare = androidPhone ? 0.34 : tablet && !ios ? 0.42 : ios || widgetPaths.length === 1 ? (bezel && !tablet ? 0.42 : 0.47) : 0.4;
 const widgetsTop = stageTop + screenH * widgetsShare;
 /*
  * The watch on the widgets image (since the watch apps, 12.2026): bottom right, in front of

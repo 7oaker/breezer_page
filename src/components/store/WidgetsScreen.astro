@@ -13,8 +13,13 @@
  * `show` picks which ones: both paths side by side on the default page, one
  * path on a pure page. No carrier name and no other app anywhere, which is why
  * this is rebuilt instead of photographed.
+ *
+ * On Google Play it is a home screen instead (`os`): Breezer has no lock screen widgets on
+ * Android, so the small row, the torch and the camera are left out, and the bar carries
+ * Android's own signs.
  */
 import AppScreen from '../home/AppScreen.astro';
+import StatusBar from './StatusBar.astro';
 import Eraser from './Eraser.astro';
 import type { AppText } from '../../i18n/appScreens';
 
@@ -22,9 +27,11 @@ interface Props {
   t: AppText;
   lang: string;
   show: 'both' | 'track' | 'quit';
+  os?: 'ios' | 'android';
   scale: number;
 }
-const { t, lang, show, scale } = Astro.props;
+const { t, lang, show, scale, os = 'ios' } = Astro.props;
+const android = os === 'android';
 // An iPad's lock screen (Astro.locals.storeTablet): the whole screen, a slimmer status bar,
 // the widgets centred under the clock, and no torch or camera at the bottom.
 const tablet = Boolean((Astro.locals as { storeTablet?: unknown }).storeTablet);
@@ -39,6 +46,7 @@ const saved = `60.8 € ${t.app_widget_saved.toLocaleLowerCase(lang)}`;
   <div class:list={['ls', tablet && 'ls--tablet']} aria-hidden="true">
     <div class="ls-wall"></div>
 
+    {android ? <StatusBar os="android" tabletBar={tablet} /> : (
     <div class="ls-status">
       <span></span>
       <span class="ls-icons">
@@ -56,10 +64,13 @@ const saved = `60.8 € ${t.app_widget_saved.toLocaleLowerCase(lang)}`;
         <span class="ls-battery"><span>100</span></span>
       </span>
     </div>
+    )}
 
     <p class="ls-date">{date}</p>
     <p class="ls-time">9:41</p>
 
+    {!android && (
+    <Fragment>
     <div class:list={['ls-widgets', show === 'quit' && 'ls-widgets--single']}>
       {
         show !== 'quit' && (
@@ -106,6 +117,8 @@ const saved = `60.8 € ${t.app_widget_saved.toLocaleLowerCase(lang)}`;
         >
       </span>
     </div>
+    </Fragment>
+    )}
     <span class="ls-home"></span>
   </div>
 </AppScreen>

@@ -4,7 +4,7 @@
  * knows which screen belongs to which frame. The screenshot route and the
  * header / search / feature graphic route both draw phones through it.
  *
- * - widgets: the lock screen (WidgetsScreen), drawn here, it is the system's and not the app's;
+ * - widgets: the lock screen, on Android the home screen (WidgetsScreen), drawn here, it is the system's and not the app's;
  * - everything else: a photograph of the app's own screen (CaptureScreen).
  */
 import Device from './Device.astro';
@@ -32,6 +32,6 @@ const t = appText(lang);
 
 <Device os={os} screenWidth={screenWidth} tablet={Boolean(tablet)}>
   {frame === 'widgets'
-    ? <WidgetsScreen t={t} lang={lang} show={page === 'default' ? 'both' : page} scale={scale} />
+    ? <WidgetsScreen t={t} lang={lang} show={page === 'default' ? 'both' : page} scale={scale} os={os} />
     : <CaptureScreen frame={frame} page={page} lang={lang} os={os} screenWidth={screenWidth} deviceId={deviceId} />}
 </Device>
